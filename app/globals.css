@@ -156,12 +156,6 @@ label{display:block;margin-top:14px;font-size:13px;color:var(--muted);font-weigh
   .card{padding:24px}
   h1{font-size:44px;letter-spacing:-1.2px;line-height:1.08}
   h2{font-size:30px;letter-spacing:-.6px}
-  body.app{padding-top:72px;padding-bottom:0}
-  /* La barre de navigation passe en haut sur ordinateur. */
-  .tabbar{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line);padding:10px 24px;justify-content:center;gap:8px}
-  .tabbar a{flex:0 0 auto;min-width:110px;font-size:13px;padding:6px 14px;border-radius:12px}
-  .tabbar a span{display:inline;font-size:16px;margin-right:6px}
-  .bar{top:72px;padding:14px 40px}
   .grid{grid-template-columns:repeat(3,1fr)}
   .offers{grid-template-columns:repeat(2,1fr)}
 }
