@@ -379,7 +379,7 @@ export default async function Admin({
           <h3 style={{ marginTop: 22 }}>Formations publiées</h3>
 
           {(cours || []).map((c: any) => (
-            <div key={c.id} className="card row">
+            <div key={c.id} className="card" style={{ display: 'grid', gap: 12, minWidth: 0 }}>
               <div className="grow">
                 <strong>{c.title}</strong>
 
@@ -389,7 +389,7 @@ export default async function Admin({
                 </div>
               </div>
 
-              <form action={supprimerFormation}>
+              <form action={supprimerFormation} style={{ justifySelf: 'start' }}>
                 <input type="hidden" name="id" value={c.id} />
 
                 <button className="btn danger sm" type="submit">
@@ -397,7 +397,7 @@ export default async function Admin({
                 </button>
               </form>
 
-              <details style={{ width: '100%' }}>
+              <details style={{ width: '100%', minWidth: 0 }}>
                 <summary className="muted" style={{ cursor: 'pointer' }}>
                   Modifier la formation et ses modules
                 </summary>
