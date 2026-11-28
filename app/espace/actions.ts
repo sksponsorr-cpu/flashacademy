@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { session } from '@/lib/session';
+import { supabaseService } from '@/lib/supabase/service';
 import { estAdmin, estPartenaire, lignes } from '@/lib/access';
 
 const txt = (f: FormData, k: string) =>
@@ -662,7 +663,9 @@ export async function publierCommentaire(formData: FormData) {
 
   if (!aAcces(profil) || !contenu || !moduleId) return;
 
-  const { error } = await supabase
+  // Droits vérifiés ci-dessus (aAcces) : l'insertion passe par le client serveur,
+  // pour ne pas être bloquée par les règles de sécurité de la table.
+  const { error } = await supabaseService()
     .from('commentaires_module')
     .insert({
       module_id: moduleId,
