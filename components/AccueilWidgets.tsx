@@ -36,7 +36,12 @@ export function AccueilTheme() {
 }
 
 export function AccueilVideo({ url }: { url: string }) {
-  return <LecteurVideo url={url} />;
+  // Largeur limitée sur ordinateur : la vidéo ne doit pas occuper toute la page.
+  return (
+    <div style={{ maxWidth: 720, width: '100%', margin: '0 auto' }}>
+      <LecteurVideo url={url} />
+    </div>
+  );
 }
 
 export function AccueilCompte({
