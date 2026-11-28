@@ -54,7 +54,7 @@ export async function demanderReinitialisation(formData: FormData) {
   // puis envoie vers la page de nouveau mot de passe.
   const site = process.env.NEXT_PUBLIC_SITE_URL || '';
   await supabase.auth.resetPasswordForEmail(txt(formData, 'email'), {
-    redirectTo: `${site}/auth/callback?next=/connexion/nouveau-mot-de-passe`,
+    redirectTo: `${site}/connexion/nouveau-mot-de-passe`,
   });
   redirect('/connexion/mot-de-passe-oublie?envoye=1');
 }
