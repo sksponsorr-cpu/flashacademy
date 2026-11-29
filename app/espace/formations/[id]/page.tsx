@@ -81,6 +81,38 @@ export default async function Cours({ params }: { params: { id: string } }) {
     fait: faits.has(m.id),
   }));
 
+  // Réactions (j'aime / je n'aime pas) par module, et mon vote.
+  const idsModulesR = mods.map((m: any) => m.id);
+  const { data: reactRows } = idsModulesR.length
+    ? await supabase.from('module_reactions').select('module_id,user_id,valeur').in('module_id', idsModulesR)
+    : { data: [] as any[] };
+  const reactions: Record<string, { likes: number; dislikes: number; mon: number }> = {};
+  (reactRows || []).forEach((r: any) => {
+    const k = String(r.module_id);
+    reactions[k] = reactions[k] || { likes: 0, dislikes: 0, mon: 0 };
+    if (r.valeur === 1) reactions[k].likes++;
+    else reactions[k].dislikes++;
+    if (user && r.user_id === user.id) reactions[k].mon = r.valeur;
+  });
+
+  // Abonnements au formateur principal du cours.
+  const formateurPrincipal = (liens || [])[0]?.profile_id as string | undefined;
+  let abonnement: { formateurId: string; nombre: number; moi: boolean } | null = null;
+  if (formateurPrincipal) {
+    const { count } = await supabase
+      .from('abonnements_formateurs')
+      .select('follower_id', { count: 'exact', head: true })
+      .eq('formateur_id', formateurPrincipal);
+    const { data: monAbo } = user
+      ? await supabase
+          .from('abonnements_formateurs')
+          .select('follower_id')
+          .match({ formateur_id: formateurPrincipal, follower_id: user.id })
+          .maybeSingle()
+      : { data: null };
+    abonnement = { formateurId: formateurPrincipal, nombre: count || 0, moi: !!monAbo };
+  }
+
   const userIds = [...new Set((com || []).map((x: any) => x.user_id))];
 
   const idsFormateurs = (liens || []).map((l: any) => l.profile_id);
@@ -197,6 +229,8 @@ export default async function Cours({ params }: { params: { id: string } }) {
         acces={acces}
         formateurs={(formateurs || []) as any[]}
         envoyerCommentaire={publierCommentaire}
+        reactions={reactions}
+        abonnement={abonnement}
         marquerModule={marquerModule}
       />
     </>
