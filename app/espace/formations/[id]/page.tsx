@@ -169,35 +169,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
 
   return (
     <>
-      <nav className="crumbs">
-        <Link href="/espace/formations">Formations</Link>
 
-        {(c as any).niches && (
-          <>
-            {' '}
-            <span>/</span>{' '}
-            <Link
-              href={`/espace/formations/niche/${(c as any).niches.id}`}
-            >
-              {(c as any).niches.nom}
-            </Link>
-          </>
-        )}
-      </nav>
-
-      {/* En-tête compact : la vidéo du module vient juste après */}
-      <div style={{ margin: '10px 0 16px' }}>
-        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 }}>
-          <div>
-            <span className="tag">🎯 {c.level || 'Tous niveaux'}</span>
-            <h1 style={{ margin: '8px 0 0', fontSize: 22 }}>{c.title}</h1>
-          </div>
-          <span className="muted" style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{suivi} % suivi</span>
-        </div>
-        <div style={{ height: 5, background: 'var(--line)', borderRadius: 5, overflow: 'hidden', marginTop: 12 }}>
-          <div style={{ width: `${suivi}%`, height: '100%', background: 'var(--accent)', transition: 'width 1s' }} />
-        </div>
-      </div>
 
       {/* Accès visiteur */}
       {!acces && (
@@ -231,6 +203,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
         formateurs={(formateurs || []) as any[]}
         envoyerCommentaire={publierCommentaire}
         reactions={reactions}
+        suivi={suivi}
         abonnement={abonnement}
         marquerModule={marquerModule}
       />
