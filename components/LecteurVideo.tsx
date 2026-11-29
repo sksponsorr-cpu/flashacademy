@@ -4,7 +4,15 @@ import { useState } from 'react';
 import { lienIntegration } from '@/lib/media';
 
 // Lit la vidéo sur le site : YouTube / Vimeo en lecteur intégré, sinon fichier vidéo direct (mp4, webm, mov, ou tout lien https).
-export default function LecteurVideo({ url, poster }: { url?: string | null; poster?: string | null }) {
+export default function LecteurVideo({
+  url,
+  poster,
+  onFin,
+}: {
+  url?: string | null;
+  poster?: string | null;
+  onFin?: () => void;
+}) {
   const [erreur, setErreur] = useState(false);
 
   if (!url) {
@@ -37,6 +45,7 @@ export default function LecteurVideo({ url, poster }: { url?: string | null; pos
       playsInline
       preload="none"
       onError={() => setErreur(true)}
+      onEnded={() => onFin?.()}
       style={{ width: '100%', height: '100%', background: '#000' }}
     />
   );
