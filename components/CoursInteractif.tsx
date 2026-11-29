@@ -16,6 +16,7 @@ type Module = {
   verrouille: boolean;
   fait: boolean;
   description?: string | null;
+  ressources?: { titre: string; type: string; url: string }[];
 };
 
 type Commentaire = {
@@ -119,6 +120,13 @@ export default function CoursInteractif({
         .yt-apercu .l1{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
         .yt-apercu .l2{display:flex;gap:10px;align-items:center;margin-top:12px}
         .yt-apercu .fake{flex:1;background:var(--soft);border-radius:20px;padding:9px 14px;color:var(--muted);font-size:14px}
+        .yt-ressources{margin-top:16px;display:grid;gap:8px}
+        .yt-ressources h3{font-size:16px;margin:0 0 4px}
+        .yt-res{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
+        .yt-res:hover{border-color:var(--accent)}
+        .yt-res .ico{width:38px;height:38px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex-shrink:0}
+        .yt-res b{display:block;font-size:14px}
+        .yt-res small{font-size:12px;color:var(--muted)}
         .yt-chap{margin-top:22px}
         .yt-chap h3{font-size:16px;margin:0 0 10px}
         .yt-rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
@@ -253,6 +261,22 @@ export default function CoursInteractif({
                 )}
               </div>
             </div>
+
+            {mod.ressources && mod.ressources.length > 0 && (
+              <div className="yt-ressources">
+                <h3>Ressources et skills</h3>
+                {mod.ressources.map((r, i) => (
+                  <a key={i} href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="yt-res">
+                    <span className="ico">{r.type === 'video' ? '🎬' : r.type === 'skill' ? '⚡' : r.type === 'guide' ? '📄' : '🔗'}</span>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <b>{r.titre}</b>
+                      <small>{r.type === 'video' ? 'Vidéo' : r.type === 'skill' ? 'Skill' : r.type === 'guide' ? 'Guide' : 'Lien'}</small>
+                    </span>
+                    <span style={{ color: 'var(--muted)' }}>›</span>
+                  </a>
+                ))}
+              </div>
+            )}
 
             <div style={{ marginTop: 10 }}>
               <ReactionsVideo
