@@ -104,7 +104,8 @@ export default function CoursInteractif({
   return (
     <>
       <style>{`
-        .yt{max-width:760px;margin:0 auto;display:grid;gap:0}
+        .yt{max-width:760px;width:100%;margin:0 auto;display:grid;gap:0;grid-template-columns:minmax(0,1fr);min-width:0;overflow-x:hidden}
+        .yt > *{min-width:0;max-width:100%}
         .yt-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:14px}
         .yt-verrou{height:100%;display:grid;place-items:center;color:#fff;text-align:center;padding:16px}
         .yt-titre{font-size:19px;font-weight:700;line-height:1.3;margin:14px 0 0}
@@ -127,9 +128,9 @@ export default function CoursInteractif({
         .yt-res .ico{width:38px;height:38px;border-radius:10px;background:var(--soft);display:grid;place-items:center;flex-shrink:0}
         .yt-res b{display:block;font-size:14px}
         .yt-res small{font-size:12px;color:var(--muted)}
-        .yt-chap{margin-top:22px}
+        .yt-chap{margin-top:22px;min-width:0;max-width:100%}
         .yt-chap h3{font-size:16px;margin:0 0 10px}
-        .yt-rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+        .yt-rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;min-width:0;max-width:100%;width:100%}
         .yt-carte{width:210px;flex-shrink:0;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit}
         .yt-carte:disabled{opacity:.5;cursor:not-allowed}
         .yt-vign{aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#1c2a4a,#2c1f4d);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;position:relative;outline:2px solid transparent}
@@ -141,7 +142,7 @@ export default function CoursInteractif({
         .yt-fin.on{display:grid}
         .yt-feuille-voile{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
         .yt-feuille-voile.on{opacity:1;pointer-events:auto}
-        .yt-feuille{position:fixed;left:0;right:0;bottom:0;height:88vh;max-width:760px;margin:0 auto;background:#212121;border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:61;display:flex;flex-direction:column;color:var(--text)}
+        .yt-feuille{position:fixed;left:0;right:0;bottom:0;width:100%;height:88vh;max-width:760px;margin:0 auto;background:#212121;border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:61;display:flex;flex-direction:column;color:var(--text)}
         .yt-feuille.on{transform:translateY(0)}
         .yt-feuille .poignee{width:40px;height:4px;background:#666;border-radius:4px;margin:8px auto 0}
         .yt-feuille .tete{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
