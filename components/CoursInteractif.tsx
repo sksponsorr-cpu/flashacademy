@@ -174,6 +174,12 @@ export default function CoursInteractif({
               <LecteurVideo
                 key={mod.id}
                 url={mod.video_url}
+                onFin={() => {
+                  // Fin de la vidéo : on marque le module terminé, une seule fois.
+                  const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
+                  const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
+                  if (f && fait && fait.value === '0') f.requestSubmit();
+                }}
               />
             ) : (
               <div
@@ -228,7 +234,7 @@ export default function CoursInteractif({
                 >
 
                   {acces && (
-                    <form action={marquerModule}>
+                    <form action={marquerModule} id={`fin-${mod.id}`}>
 
                       <input
                         type="hidden"
