@@ -199,6 +199,19 @@ async function admin() {
   return s;
 }
 
+// Ressources d'un module : on ne garde que les lignes complètes, avec un type connu.
+function normaliserRessources(v: any) {
+  if (!Array.isArray(v)) return [];
+  const types = ['guide', 'video', 'skill', 'lien'];
+  return v
+    .filter((r: any) => r && String(r.titre || '').trim() && String(r.url || '').trim())
+    .map((r: any) => ({
+      titre: String(r.titre).trim(),
+      type: types.includes(r.type) ? r.type : 'lien',
+      url: String(r.url).trim(),
+    }));
+}
+
 function parseModules(t: string) {
   try {
     const liste = JSON.parse(t);
@@ -212,6 +225,7 @@ function parseModules(t: string) {
           duration: String(m.duree || '').trim(),
           video_url: String(m.video || '').trim() || null,
           description: String(m.description || '').trim() || null,
+          ressources: normaliserRessources(m.ressources),
         }));
     }
   } catch {}
@@ -770,6 +784,7 @@ export async function modifierFormation(formData: FormData) {
       duration: String(m.duree || '').trim(),
       video_url: String(m.video || '').trim() || null,
       description: String(m.description || '').trim() || null,
+      ressources: normaliserRessources(m.ressources),
     };
 
     if (m.id) {
