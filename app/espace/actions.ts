@@ -211,6 +211,7 @@ function parseModules(t: string) {
           title: String(m.titre).trim(),
           duration: String(m.duree || '').trim(),
           video_url: String(m.video || '').trim() || null,
+          description: String(m.description || '').trim() || null,
         }));
     }
   } catch {}
@@ -768,6 +769,7 @@ export async function modifierFormation(formData: FormData) {
       title: String(m.titre).trim(),
       duration: String(m.duree || '').trim(),
       video_url: String(m.video || '').trim() || null,
+      description: String(m.description || '').trim() || null,
     };
 
     if (m.id) {
