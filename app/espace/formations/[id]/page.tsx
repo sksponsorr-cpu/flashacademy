@@ -21,7 +21,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
 
   const { data: c } = await supabase
     .from('courses')
-    .select('id,title,level,emoji,thumb,niches(id,nom),modules(id,position,title,duration,video_url,gratuit)')
+    .select('id,title,level,emoji,thumb,niches(id,nom),modules(id,position,title,duration,video_url,gratuit,description)')
     .eq('id', params.id)
     .maybeSingle();
 
@@ -74,6 +74,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
     id: m.id,
     title: m.title,
     duration: m.duration,
+    description: m.description,
     // L'URL vidéo n'est jamais envoyée au navigateur pour un module verrouillé.
     video_url: acces || i === 0 || m.gratuit ? m.video_url : null,
     verrouille: !acces && i > 0 && !m.gratuit,
