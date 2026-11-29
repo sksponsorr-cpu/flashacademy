@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Certifie from '@/components/Certifie';
 import FilCommentaires from '@/components/FilCommentaires';
 import LecteurVideo from '@/components/LecteurVideo';
+import ReactionsVideo from '@/components/ReactionsVideo';
+import BoutonAbonnement from '@/components/BoutonAbonnement';
 
 type Module = {
   id: number;
@@ -46,6 +48,8 @@ export default function CoursInteractif({
   formateurs,
   envoyerCommentaire,
   marquerModule,
+  reactions = {},
+  abonnement = null,
 }: {
   courseId: number;
   modules: Module[];
@@ -54,12 +58,16 @@ export default function CoursInteractif({
   formateurs: Formateur[];
   envoyerCommentaire: (fd: FormData) => Promise<void>;
   marquerModule: (fd: FormData) => Promise<void>;
+  reactions?: Record<string, { likes: number; dislikes: number; mon: number }>;
+  abonnement?: { formateurId: string; nombre: number; moi: boolean } | null;
 }) {
   const premier = modules.find((m) => !m.verrouille) || modules[0];
   const [choisi, setChoisi] = useState<number | null>(premier ? premier.id : null);
   const [descOuverte, setDescOuverte] = useState(false);
   const [feuilleOuverte, setFeuilleOuverte] = useState(false);
   const [ordre, setOrdre] = useState<'pop' | 'rec'>('pop');
+  const [finVideo, setFinVideo] = useState(false);
+  const [compte, setCompte] = useState(5);
 
   const index = modules.findIndex((m) => m.id === choisi);
   const mod = index >= 0 ? modules[index] : null;
@@ -74,6 +82,23 @@ export default function CoursInteractif({
       ? [...liste].sort((a, b) => (b.likes || 0) - (a.likes || 0))
       : [...liste].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   const formateur = formateurs[0];
+
+  // Après la fin d'une vidéo : compte à rebours de 5 secondes avant le module suivant.
+  useEffect(() => {
+    setFinVideo(false);
+    setCompte(5);
+  }, [choisi]);
+
+  useEffect(() => {
+    if (!finVideo || !suivant) return;
+    if (compte <= 0) {
+      setChoisi(suivant.id);
+      setFinVideo(false);
+      return;
+    }
+    const t = setTimeout(() => setCompte((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [finVideo, compte, suivant]);
 
   return (
     <>
@@ -137,10 +162,29 @@ export default function CoursInteractif({
                 const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
                 const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
                 if (f && fait && fait.value === '0') f.requestSubmit();
+                if (suivant) setFinVideo(true);
               }}
             />
           ) : (
             <div className="yt-verrou">🔒 Module verrouillé. Abonnez-vous pour accéder à cette vidéo.</div>
+          )}
+          {finVideo && suivant && (
+            <div className="yt-fin on">
+              <div>
+                <p style={{ margin: '0 0 6px', fontWeight: 700 }}>Module terminé</p>
+                <p style={{ margin: '0 0 12px', color: '#ddd', fontSize: 14 }}>
+                  Le module suivant commence dans {compte} seconde{compte > 1 ? 's' : ''}.
+                </p>
+                <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <button type="button" className="btn sm" onClick={() => { setChoisi(suivant.id); setFinVideo(false); }}>
+                    Passer maintenant
+                  </button>
+                  <button type="button" className="btn ghost sm" onClick={() => setFinVideo(false)}>
+                    Rester ici
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
         </div>
 
@@ -183,6 +227,15 @@ export default function CoursInteractif({
                 <div />
               )}
               <div className="yt-actions">
+                {abonnement && formateur && abonnement.formateurId === formateur.id && (
+                  <BoutonAbonnement
+                    formateur={abonnement.formateurId}
+                    cours={String(courseId)}
+                    nombre={abonnement.nombre}
+                    moi={abonnement.moi}
+                    connecte={acces}
+                  />
+                )}
                 {acces && (
                   <form action={marquerModule} id={`fin-${mod.id}`}>
                     <input type="hidden" name="module" value={mod.id} />
@@ -199,6 +252,17 @@ export default function CoursInteractif({
                   </button>
                 )}
               </div>
+            </div>
+
+            <div style={{ marginTop: 10 }}>
+              <ReactionsVideo
+                module={mod.id}
+                cours={String(courseId)}
+                likes={reactions[String(mod.id)]?.likes || 0}
+                dislikes={reactions[String(mod.id)]?.dislikes || 0}
+                monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
+                acces={acces}
+              />
             </div>
 
             {/* APERÇU DES COMMENTAIRES, JUSTE SOUS LES ACTIONS */}
