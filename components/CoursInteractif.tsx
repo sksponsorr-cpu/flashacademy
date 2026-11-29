@@ -51,6 +51,7 @@ export default function CoursInteractif({
   marquerModule,
   reactions = {},
   abonnement = null,
+  suivi = 0,
 }: {
   courseId: number;
   modules: Module[];
@@ -61,6 +62,7 @@ export default function CoursInteractif({
   marquerModule: (fd: FormData) => Promise<void>;
   reactions?: Record<string, { likes: number; dislikes: number; mon: number }>;
   abonnement?: { formateurId: string; nombre: number; moi: boolean } | null;
+  suivi?: number;
 }) {
   const premier = modules.find((m) => !m.verrouille) || modules[0];
   const [choisi, setChoisi] = useState<number | null>(premier ? premier.id : null);
@@ -106,7 +108,13 @@ export default function CoursInteractif({
       <style>{`
         .yt{max-width:760px;width:100%;margin:0 auto;display:grid;gap:0;grid-template-columns:minmax(0,1fr);min-width:0;overflow-x:hidden}
         .yt > *{min-width:0;max-width:100%}
-        .yt-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:14px}
+        .yt-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:0}
+        .yt-abo button{background:#f1f1f1 !important;color:#0f0f0f !important;border-radius:18px !important;box-shadow:none !important;font-weight:600}
+        .yt-abo button.btn.ghost{background:#272727 !important;color:#f1f1f1 !important}
+        .yt-pills{margin-top:12px;display:flex;gap:8px}
+        .yt-pills .btn{background:#272727 !important;color:#f1f1f1 !important;border:0 !important;border-radius:18px !important;box-shadow:none !important}
+        .yt-pills .btn:not(.ghost){background:#f1f1f1 !important;color:#0f0f0f !important}
+        .yt-apercu-txt{font-size:13px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .yt-verrou{height:100%;display:grid;place-items:center;color:#fff;text-align:center;padding:16px}
         .yt-titre{font-size:19px;font-weight:700;line-height:1.3;margin:14px 0 0}
         .yt-meta{font-size:13px;color:var(--muted);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -140,9 +148,9 @@ export default function CoursInteractif({
         .yt-carte.fait .s::after{content:' · Terminé';color:var(--green)}
         .yt-fin{position:absolute;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;text-align:center;padding:18px}
         .yt-fin.on{display:grid}
-        .yt-feuille-voile{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+        .yt-feuille-voile{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:299}
         .yt-feuille-voile.on{opacity:1;pointer-events:auto}
-        .yt-feuille{position:fixed;left:0;right:0;bottom:0;width:100%;height:88vh;max-width:760px;margin:0 auto;background:#212121;border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:61;display:flex;flex-direction:column;color:var(--text)}
+        .yt-feuille{position:fixed;left:0;right:0;bottom:0;width:100%;height:88vh;max-width:760px;margin:0 auto;background:#212121;border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:300;display:flex;flex-direction:column;color:var(--text)}
         .yt-feuille.on{transform:translateY(0)}
         .yt-feuille .poignee{width:40px;height:4px;background:#666;border-radius:4px;margin:8px auto 0}
         .yt-feuille .tete{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
@@ -153,7 +161,7 @@ export default function CoursInteractif({
         .yt-onglets button.on{background:#f1f1f1;color:#0f0f0f}
         .yt-courtoisie{background:#2a2a2a;padding:12px 16px;font-size:13px;color:#ddd;line-height:1.4}
         .yt-liste{flex:1;overflow-y:auto;padding:4px 16px 16px}
-        .yt-saisie{display:flex;gap:10px;align-items:center;padding:10px 12px 14px;border-top:1px solid #333;background:#212121}
+        .yt-saisie{display:flex;gap:10px;align-items:center;padding:10px 12px calc(14px + 70px);border-top:1px solid #333;background:#212121}
         .yt-saisie textarea{flex:1;background:#303030;border:0;border-radius:20px;color:var(--text);padding:10px 16px;font:inherit;font-size:14px;resize:none;min-height:42px}
         .yt-saisie button{background:var(--accent);color:#fff;border:0;border-radius:18px;padding:9px 14px;font-weight:600;font-size:13px;cursor:pointer}
       `}</style>
@@ -201,7 +209,8 @@ export default function CoursInteractif({
           <>
             <h2 className="yt-titre">{mod.title}</h2>
             <div className="yt-meta">
-              <span>{mod.duration}</span>
+              <span>Module {index + 1} sur {modules.length}</span>
+              <span>· {suivi} % suivi</span>
               {mod.description && (
                 <button className="yt-plus" onClick={() => setDescOuverte(!descOuverte)}>
                   {descOuverte ? 'Moins' : '…plus'}
@@ -237,6 +246,7 @@ export default function CoursInteractif({
               )}
               <div className="yt-actions">
                 {abonnement && formateur && abonnement.formateurId === formateur.id && (
+                  <div className="yt-abo">
                   <BoutonAbonnement
                     formateur={abonnement.formateurId}
                     cours={String(courseId)}
@@ -244,6 +254,7 @@ export default function CoursInteractif({
                     moi={abonnement.moi}
                     connecte={acces}
                   />
+                  </div>
                 )}
                 {acces && (
                   <form action={marquerModule} id={`fin-${mod.id}`}>
@@ -280,6 +291,7 @@ export default function CoursInteractif({
             )}
 
             <div style={{ marginTop: 10 }}>
+              <div className="yt-pills">
               <ReactionsVideo
                 module={mod.id}
                 cours={String(courseId)}
@@ -288,6 +300,7 @@ export default function CoursInteractif({
                 monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
                 acces={acces}
               />
+              </div>
             </div>
 
             {/* APERÇU DES COMMENTAIRES, JUSTE SOUS LES ACTIONS */}
@@ -302,6 +315,9 @@ export default function CoursInteractif({
                 </div>
                 <div className="fake">{acces ? 'Commenter…' : 'Abonnez-vous pour commenter'}</div>
               </div>
+              {liste[0] && (
+                <div className="yt-apercu-txt">@{liste[0].auteur} : {liste[0].contenu}</div>
+              )}
             </div>
           </>
         )}
