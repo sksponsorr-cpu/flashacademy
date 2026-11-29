@@ -85,7 +85,7 @@ export default async function Admin({
     supabase
       .from('courses')
       .select(
-        'id,title,level,niche_id,thumb,modules(id,position,title,duration,video_url)'
+        'id,title,level,niche_id,thumb,modules(id,position,title,duration,video_url,description,ressources)'
       )
       .order('id'),
 
@@ -447,6 +447,8 @@ export default async function Admin({
                         titre: m.title || '',
                         duree: m.duration || '',
                         video: m.video_url || '',
+                        description: m.description || '',
+                        ressources: m.ressources || [],
                       }))}
                   />
 
