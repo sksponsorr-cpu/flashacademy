@@ -61,7 +61,7 @@ export default function CoursInteractif({
   envoyerCommentaire: (fd: FormData) => Promise<void>;
   marquerModule: (fd: FormData) => Promise<void>;
   reactions?: Record<string, { likes: number; dislikes: number; mon: number }>;
-  abonnement?: { formateurId: string; nombre: number; moi: boolean } | null;
+  abonnement?: { formateurId: string; nombre: number; moi: boolean; estSoi?: boolean } | null;
   suivi?: number;
 }) {
   const premier = modules.find((m) => !m.verrouille) || modules[0];
@@ -111,7 +111,8 @@ export default function CoursInteractif({
         .yt-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:0}
         .yt-abo button{background:#f1f1f1 !important;color:#0f0f0f !important;border-radius:18px !important;box-shadow:none !important;font-weight:600}
         .yt-abo button.btn.ghost{background:#272727 !important;color:#f1f1f1 !important}
-        .yt-pills{margin-top:12px;display:flex;gap:8px}
+        .yt-pills-ligne{margin-top:12px}
+        .yt-pills{display:flex;gap:8px;flex-wrap:wrap}
         .yt-pills .btn{background:#272727 !important;color:#f1f1f1 !important;border:0 !important;border-radius:18px !important;box-shadow:none !important}
         .yt-pills .btn:not(.ghost){background:#f1f1f1 !important;color:#0f0f0f !important}
         .yt-apercu-txt{font-size:13px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -253,6 +254,7 @@ export default function CoursInteractif({
                     nombre={abonnement.nombre}
                     moi={abonnement.moi}
                     connecte={acces}
+                    estSoi={abonnement.estSoi}
                   />
                   </div>
                 )}
@@ -274,6 +276,19 @@ export default function CoursInteractif({
               </div>
             </div>
 
+            <div className="yt-pills-ligne">
+              <div className="yt-pills">
+              <ReactionsVideo
+                module={mod.id}
+                cours={String(courseId)}
+                likes={reactions[String(mod.id)]?.likes || 0}
+                dislikes={reactions[String(mod.id)]?.dislikes || 0}
+                monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
+                acces={acces}
+              />
+              </div>
+            </div>
+
             {mod.ressources && mod.ressources.length > 0 && (
               <div className="yt-ressources">
                 <h3>Ressources et skills</h3>
@@ -290,18 +305,6 @@ export default function CoursInteractif({
               </div>
             )}
 
-            <div style={{ marginTop: 10 }}>
-              <div className="yt-pills">
-              <ReactionsVideo
-                module={mod.id}
-                cours={String(courseId)}
-                likes={reactions[String(mod.id)]?.likes || 0}
-                dislikes={reactions[String(mod.id)]?.dislikes || 0}
-                monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
-                acces={acces}
-              />
-              </div>
-            </div>
 
             {/* APERÇU DES COMMENTAIRES, JUSTE SOUS LES ACTIONS */}
             <div className="yt-apercu" onClick={() => setFeuilleOuverte(true)} role="button" tabIndex={0}>
