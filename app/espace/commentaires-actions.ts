@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { session } from '@/lib/session';
 import { peutAcceder } from '@/lib/access';
+import { supabaseService } from '@/lib/supabase/service';
 
 export async function repondreCommentaire(formData: FormData) {
   const { supabase, user, profil } = await session();
@@ -32,16 +33,18 @@ export async function basculerLike(formData: FormData) {
   const cours = String(formData.get('cours') || '');
   if (!comment) return;
 
-  const { data: existant } = await supabase
+  // Droits vérifiés ci-dessus : l'écriture passe par le client serveur.
+  const db = supabaseService();
+  const { data: existant } = await db
     .from('comment_likes')
     .select('comment_id')
     .match({ comment_id: comment, user_id: user.id })
     .maybeSingle();
 
   if (existant) {
-    await supabase.from('comment_likes').delete().match({ comment_id: comment, user_id: user.id });
+    await db.from('comment_likes').delete().match({ comment_id: comment, user_id: user.id });
   } else {
-    await supabase.from('comment_likes').insert({ comment_id: comment, user_id: user.id });
+    await db.from('comment_likes').insert({ comment_id: comment, user_id: user.id });
   }
 
   revalidatePath(`/espace/formations/${cours}`);
