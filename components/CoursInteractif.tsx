@@ -13,6 +13,7 @@ type Module = {
   video_url?: string | null;
   verrouille: boolean;
   fait: boolean;
+  description?: string | null;
 };
 
 type Commentaire = {
@@ -37,14 +38,6 @@ type Formateur = {
   reseaux?: Record<string, string>;
 };
 
-const RESEAUX: Record<string, string> = {
-  site: 'Site',
-  instagram: 'Instagram',
-  youtube: 'YouTube',
-  tiktok: 'TikTok',
-  linkedin: 'LinkedIn',
-};
-
 export default function CoursInteractif({
   courseId,
   modules,
@@ -63,481 +56,246 @@ export default function CoursInteractif({
   marquerModule: (fd: FormData) => Promise<void>;
 }) {
   const premier = modules.find((m) => !m.verrouille) || modules[0];
-
-  const [choisi, setChoisi] = useState<number | null>(
-    premier ? premier.id : null
-  );
+  const [choisi, setChoisi] = useState<number | null>(premier ? premier.id : null);
+  const [descOuverte, setDescOuverte] = useState(false);
+  const [feuilleOuverte, setFeuilleOuverte] = useState(false);
+  const [ordre, setOrdre] = useState<'pop' | 'rec'>('pop');
 
   const index = modules.findIndex((m) => m.id === choisi);
-
   const mod = index >= 0 ? modules[index] : null;
-
   const suivant =
-    index >= 0 &&
-    index + 1 < modules.length &&
-    !modules[index + 1].verrouille
+    index >= 0 && index + 1 < modules.length && !modules[index + 1].verrouille
       ? modules[index + 1]
       : null;
 
-  const liste = commentaires.filter(
-    (c) => c.module_id === choisi
-  );
+  const liste = commentaires.filter((c) => c.module_id === choisi);
+  const listeTriee =
+    ordre === 'pop'
+      ? [...liste].sort((a, b) => (b.likes || 0) - (a.likes || 0))
+      : [...liste].sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+  const formateur = formateurs[0];
 
   return (
     <>
       <style>{`
-        .yt-grid {
-          display: grid;
-          gap: 20px;
-          grid-template-columns: 1fr;
-        }
-
-        @media (min-width:960px) {
-          .yt-grid {
-            grid-template-columns: minmax(0,1fr) 380px;
-            align-items: start;
-          }
-        }
-
-        .yt-grid > * {
-          min-width: 0;
-        }
-
-        .yt-player {
-          aspect-ratio: 16/9;
-          background: #000;
-          border-radius: 14px;
-          overflow: hidden;
-        }
-
-        .yt-mods {
-          display: grid;
-          gap: 4px;
-          max-height: 560px;
-          overflow: auto;
-          padding-right: 4px;
-        }
-
-        .yt-mod {
-          width: 100%;
-          text-align: left;
-          background: none;
-          border: 0;
-          padding: 10px;
-          border-radius: 10px;
-          cursor: pointer;
-          color: inherit;
-          display: flex;
-          gap: 10px;
-          align-items: flex-start;
-        }
-
-        .yt-mod:hover {
-          background: var(--soft);
-        }
-
-        .yt-mod.actif {
-          background: var(--soft);
-          font-weight: 600;
-        }
-
-        .yt-mod:disabled {
-          opacity: .5;
-          cursor: not-allowed;
-        }
-
-        .yt-num {
-          min-width: 26px;
-          height: 26px;
-          border-radius: 99px;
-          display: grid;
-          place-items: center;
-          font-size: 12px;
-          background: var(--line);
-        }
-
-        .yt-mod.fait .yt-num {
-          background: var(--accent);
-          color: #fff;
-        }
+        .yt{max-width:760px;margin:0 auto;display:grid;gap:0}
+        .yt-player{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;border-radius:14px}
+        .yt-verrou{height:100%;display:grid;place-items:center;color:#fff;text-align:center;padding:16px}
+        .yt-titre{font-size:19px;font-weight:700;line-height:1.3;margin:14px 0 0}
+        .yt-meta{font-size:13px;color:var(--muted);margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+        .yt-plus{font-weight:700;color:var(--text);background:none;border:0;padding:0;font-size:13px;cursor:pointer}
+        .yt-desc{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+        .yt-desc a{color:var(--accent);text-decoration:underline}
+        .yt-form{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+        .yt-formateur{display:flex;gap:12px;align-items:center;color:inherit;text-decoration:none;min-width:0}
+        .yt-formateur .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0}
+        .yt-actions{display:flex;gap:8px;flex-wrap:wrap}
+        .yt-apercu{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+        .yt-apercu .l1{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+        .yt-apercu .l2{display:flex;gap:10px;align-items:center;margin-top:12px}
+        .yt-apercu .fake{flex:1;background:var(--soft);border-radius:20px;padding:9px 14px;color:var(--muted);font-size:14px}
+        .yt-chap{margin-top:22px}
+        .yt-chap h3{font-size:16px;margin:0 0 10px}
+        .yt-rail{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+        .yt-carte{width:210px;flex-shrink:0;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit}
+        .yt-carte:disabled{opacity:.5;cursor:not-allowed}
+        .yt-vign{aspect-ratio:16/9;border-radius:10px;background:linear-gradient(135deg,#1c2a4a,#2c1f4d);display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;position:relative;outline:2px solid transparent}
+        .yt-carte.actif .yt-vign{outline-color:var(--text)}
+        .yt-carte .t{font-size:13px;font-weight:600;margin-top:8px;line-height:1.3}
+        .yt-carte .s{font-size:12px;color:var(--muted);margin-top:2px}
+        .yt-carte.fait .s::after{content:' · Terminé';color:var(--green)}
+        .yt-fin{position:absolute;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;text-align:center;padding:18px}
+        .yt-fin.on{display:grid}
+        .yt-feuille-voile{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+        .yt-feuille-voile.on{opacity:1;pointer-events:auto}
+        .yt-feuille{position:fixed;left:0;right:0;bottom:0;height:88vh;max-width:760px;margin:0 auto;background:#212121;border-radius:14px 14px 0 0;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:61;display:flex;flex-direction:column;color:var(--text)}
+        .yt-feuille.on{transform:translateY(0)}
+        .yt-feuille .poignee{width:40px;height:4px;background:#666;border-radius:4px;margin:8px auto 0}
+        .yt-feuille .tete{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px}
+        .yt-feuille .tete h2{margin:0;font-size:18px;font-weight:600}
+        .yt-feuille .tete button{background:none;border:0;font-size:20px;color:var(--text);width:36px;height:36px;cursor:pointer}
+        .yt-onglets{display:flex;gap:8px;padding:8px 16px 12px;border-bottom:1px solid #333}
+        .yt-onglets button{background:var(--s1,#272727);color:var(--text);border:0;border-radius:8px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+        .yt-onglets button.on{background:#f1f1f1;color:#0f0f0f}
+        .yt-courtoisie{background:#2a2a2a;padding:12px 16px;font-size:13px;color:#ddd;line-height:1.4}
+        .yt-liste{flex:1;overflow-y:auto;padding:4px 16px 16px}
+        .yt-saisie{display:flex;gap:10px;align-items:center;padding:10px 12px 14px;border-top:1px solid #333;background:#212121}
+        .yt-saisie textarea{flex:1;background:#303030;border:0;border-radius:20px;color:var(--text);padding:10px 16px;font:inherit;font-size:14px;resize:none;min-height:42px}
+        .yt-saisie button{background:var(--accent);color:#fff;border:0;border-radius:18px;padding:9px 14px;font-weight:600;font-size:13px;cursor:pointer}
       `}</style>
 
-      <div className="yt-grid">
+      <div className="yt">
 
-        {/* LECTEUR ET CONTENU PRINCIPAL */}
-
-        <div style={{ display: 'grid', gap: 16 }}>
-
-          <div className="yt-player">
-
-            {mod && !mod.verrouille ? (
-              <LecteurVideo
-                key={mod.id}
-                url={mod.video_url}
-                onFin={() => {
-                  // Fin de la vidéo : on marque le module terminé, une seule fois.
-                  const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
-                  const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
-                  if (f && fait && fait.value === '0') f.requestSubmit();
-                }}
-              />
-            ) : (
-              <div
-                style={{
-                  height: '100%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  color: '#fff',
-                }}
-              >
-                🔒 Module verrouillé
-              </div>
-            )}
-
-          </div>
-
-          {mod && (
-            <div style={{ display: 'grid', gap: 10 }}>
-
-              <h2
-                style={{
-                  margin: 0,
-                  fontSize: 20,
-                  lineHeight: 1.3,
-                }}
-              >
-                {mod.title}
-              </h2>
-
-              <div
-                className="row"
-                style={{
-                  gap: 10,
-                  flexWrap: 'wrap',
-                  justifyContent: 'space-between',
-                }}
-              >
-
-                <span
-                  className="muted"
-                  style={{ fontSize: 14 }}
-                >
-                  {mod.duration}
-                </span>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: 8,
-                    flexWrap: 'wrap',
-                  }}
-                >
-
-                  {acces && (
-                    <form action={marquerModule} id={`fin-${mod.id}`}>
-
-                      <input
-                        type="hidden"
-                        name="module"
-                        value={mod.id}
-                      />
-
-                      <input
-                        type="hidden"
-                        name="cours"
-                        value={courseId}
-                      />
-
-                      <input
-                        type="hidden"
-                        name="fait"
-                        value={mod.fait ? '1' : '0'}
-                      />
-
-                      <button
-                        className="btn ghost sm"
-                        type="submit"
-                      >
-                        {mod.fait
-                          ? '✓ Terminé · revoir'
-                          : 'Marquer comme terminé'}
-                      </button>
-
-                    </form>
-                  )}
-
-                  {suivant && (
-                    <button
-                      className="btn sm"
-                      type="button"
-                      onClick={() => setChoisi(suivant.id)}
-                    >
-                      Module suivant →
-                    </button>
-                  )}
-
-                </div>
-              </div>
-            </div>
+        {/* LECTEUR */}
+        <div className="yt-player">
+          {mod && !mod.verrouille ? (
+            <LecteurVideo
+              key={mod.id}
+              url={mod.video_url}
+              onFin={() => {
+                // Fin de la vidéo : on marque le module terminé, une seule fois.
+                const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
+                const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
+                if (f && fait && fait.value === '0') f.requestSubmit();
+              }}
+            />
+          ) : (
+            <div className="yt-verrou">🔒 Module verrouillé. Abonnez-vous pour accéder à cette vidéo.</div>
           )}
-
-          {/* COMMENTAIRES */}
-
-          <div
-            className="card"
-            style={{ margin: 0 }}
-          >
-
-            <h3 style={{ marginTop: 0 }}>
-              Commentaires
-            </h3>
-
-            {!mod || mod.verrouille ? (
-              <p className="muted">
-                Les commentaires s'ouvrent avec le module choisi.
-              </p>
-            ) : (
-              <>
-
-                {acces ? (
-                  <form
-                    action={envoyerCommentaire}
-                    style={{
-                      display: 'grid',
-                      gap: 8,
-                      marginBottom: 16,
-                    }}
-                  >
-
-                    <input
-                      type="hidden"
-                      name="module"
-                      value={mod.id}
-                    />
-
-                    <input
-                      type="hidden"
-                      name="cours"
-                      value={courseId}
-                    />
-
-                    <textarea
-                      name="contenu"
-                      rows={2}
-                      placeholder="Ajouter un commentaire…"
-                      required
-                      style={{ marginTop: 0 }}
-                    />
-
-                    <button
-                      className="btn sm"
-                      type="submit"
-                      style={{ justifySelf: 'end' }}
-                    >
-                      Publier
-                    </button>
-
-                  </form>
-                ) : (
-                  <p className="muted">
-                    Débloquez la formation pour commenter.
-                  </p>
-                )}
-
-                <FilCommentaires items={liste as any} cours={String(courseId)} module={mod.id} acces={acces} />
-              </>
-            )}
-
-          </div>
-
         </div>
 
-        {/* LISTE DES MODULES ET FORMATEURS */}
-
-        <aside
-          style={{
-            display: 'grid',
-            gap: 16,
-          }}
-        >
-
-          {/* MODULES */}
-
-          <div
-            className="card"
-            style={{
-              margin: 0,
-              padding: 12,
-            }}
-          >
-
-            <h3
-              style={{
-                margin: '4px 8px 10px',
-              }}
-            >
-              Contenu du cours
-            </h3>
-
-            <div className="yt-mods">
-
-              {modules.map((m, i) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`yt-mod ${
-                    choisi === m.id ? 'actif' : ''
-                  } ${m.fait ? 'fait' : ''}`}
-                  disabled={m.verrouille}
-                  onClick={() => setChoisi(m.id)}
-                >
-
-                  <span className="yt-num">
-                    {m.verrouille
-                      ? '🔒'
-                      : m.fait
-                      ? '✓'
-                      : i + 1}
-                  </span>
-
-                  <span
-                    style={{
-                      flex: 1,
-                      minWidth: 0,
-                    }}
-                  >
-
-                    <span
-                      style={{
-                        display: 'block',
-                        overflowWrap: 'anywhere',
-                      }}
-                    >
-                      {m.title}
-                    </span>
-
-                    <span
-                      className="muted"
-                      style={{ fontSize: 12 }}
-                    >
-                      {m.duration}
-                    </span>
-
-                  </span>
-
+        {mod && (
+          <>
+            <h2 className="yt-titre">{mod.title}</h2>
+            <div className="yt-meta">
+              <span>{mod.duration}</span>
+              {mod.description && (
+                <button className="yt-plus" onClick={() => setDescOuverte(!descOuverte)}>
+                  {descOuverte ? 'Moins' : '…plus'}
                 </button>
-              ))}
-
+              )}
             </div>
-
-          </div>
-
-          {/* FORMATEURS */}
-
-          {formateurs.length > 0 && (
-            <div
-              className="card"
-              style={{ margin: 0 }}
-            >
-
-              <h3 style={{ marginTop: 0 }}>
-                Formateurs
-              </h3>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gap: 14,
-                }}
-              >
-
-                {formateurs.map((f) => {
-
-                  const liensRes = Object.entries(
-                    f.reseaux || {}
-                  ).filter(
-                    ([, v]) => v
-                  ) as [string, string][];
-
-                  return (
-                    <div
-                      key={f.id}
-                      style={{
-                        display: 'grid',
-                        gap: 8,
-                      }}
-                    >
-
-                      <div
-                        className="row"
-                        style={{ gap: 12 }}
-                      >
-
-                        <div className="avatar">
-                          {(f.name || '?')
-                            .charAt(0)
-                            .toUpperCase()}
-                        </div>
-
-                        <div>
-
-                          <Link href={`/espace/membres/${f.id}`} style={{ color: 'inherit' }}><strong>{f.name}</strong></Link>
-                          <Certifie certifie={f.certifie} role={f.role} />
-
-                          {f.certifie && (
-                            <div
-                              style={{
-                                fontSize: 12,
-                                color: 'var(--accent)',
-                                fontWeight: 600,
-                              }}
-                            >
-                              ✓ {f.role === 'partenaire'
-                                ? 'Partenaire certifié'
-                                : 'Formateur certifié'}
-                            </div>
-                          )}
-
-                        </div>
-
-                      </div>
-
-                      {liensRes.length > 0 && (
-                        <div
-                          style={{
-                            display: 'flex',
-                            gap: 8,
-                            flexWrap: 'wrap',
-                          }}
-                        >
-
-                          {liensRes.map(([cle, url]) => (
-                            <a
-                              key={cle}
-                              className="btn ghost sm"
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {RESEAUX[cle] || cle}
-                            </a>
-                          ))}
-
-                        </div>
-                      )}
-
-                    </div>
-                  );
-                })}
-
+            {descOuverte && mod.description && (
+              <div className="yt-desc">
+                {mod.description.split(/(https?:\/\/[^\s]+)/g).map((m, i) =>
+                  /^https?:\/\//.test(m) ? (
+                    <a key={i} href={m} target="_blank" rel="noopener noreferrer nofollow">{m}</a>
+                  ) : (
+                    <span key={i}>{m}</span>
+                  )
+                )}
               </div>
+            )}
 
+            <div className="yt-form">
+              {formateur ? (
+                <Link href={`/espace/membres/${formateur.id}`} className="yt-formateur">
+                  <div className="av">{(formateur.name || '?').charAt(0).toUpperCase()}</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 700 }}>
+                      {formateur.name}
+                      <Certifie certifie={formateur.certifie} role={formateur.role} />
+                    </div>
+                    <div className="muted" style={{ fontSize: 13 }}>Voir le profil</div>
+                  </div>
+                </Link>
+              ) : (
+                <div />
+              )}
+              <div className="yt-actions">
+                {acces && (
+                  <form action={marquerModule} id={`fin-${mod.id}`}>
+                    <input type="hidden" name="module" value={mod.id} />
+                    <input type="hidden" name="cours" value={courseId} />
+                    <input type="hidden" name="fait" value={mod.fait ? '1' : '0'} />
+                    <button className="btn ghost sm" type="submit">
+                      {mod.fait ? '✓ Terminé · revoir' : 'Marquer comme terminé'}
+                    </button>
+                  </form>
+                )}
+                {suivant && (
+                  <button className="btn sm" type="button" onClick={() => setChoisi(suivant.id)}>
+                    Module suivant →
+                  </button>
+                )}
+              </div>
             </div>
+
+            {/* APERÇU DES COMMENTAIRES, JUSTE SOUS LES ACTIONS */}
+            <div className="yt-apercu" onClick={() => setFeuilleOuverte(true)} role="button" tabIndex={0}>
+              <div className="l1">
+                <span>Commentaires · {liste.length}</span>
+                <span>⌄</span>
+              </div>
+              <div className="l2">
+                <div className="av" style={{ width: 30, height: 30, borderRadius: '50%', background: 'linear-gradient(135deg,var(--accent),var(--accent2))', display: 'grid', placeItems: 'center', color: '#fff', fontSize: 13, fontWeight: 700, flexShrink: 0 }}>
+                  {acces ? '+' : '🔒'}
+                </div>
+                <div className="fake">{acces ? 'Commenter…' : 'Abonnez-vous pour commenter'}</div>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* CHAPITRES */}
+        <div className="yt-chap">
+          <h3>Chapitres</h3>
+          <div className="yt-rail">
+            {modules.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={`yt-carte ${m.id === choisi ? 'actif' : ''} ${m.fait ? 'fait' : ''}`}
+                disabled={m.verrouille}
+                onClick={() => setChoisi(m.id)}
+              >
+                <div className="yt-vign">
+                  {m.verrouille ? '🔒' : m.id === choisi ? '▶ En cours' : `Module ${modules.indexOf(m) + 1}`}
+                </div>
+                <div className="t">{m.title}</div>
+                <div className="s">{m.duration}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* FORMATEURS (liens réseaux) */}
+        {formateurs.length > 0 && (
+          <div style={{ marginTop: 22 }}>
+            <h3 style={{ fontSize: 16, margin: '0 0 10px' }}>Formateurs</h3>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {formateurs.map((f) => {
+                const liens = Object.entries(f.reseaux || {}).filter(([, v]) => v) as [string, string][];
+                return (
+                  <div key={f.id} className="card" style={{ margin: 0 }}>
+                    <Link href={`/espace/membres/${f.id}`} style={{ color: 'inherit' }}>
+                      <strong>{f.name}</strong>
+                    </Link>
+                    <Certifie certifie={f.certifie} role={f.role} />
+                    {liens.length > 0 && (
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                        {liens.map(([cle, url]) => (
+                          <a key={cle} className="btn ghost sm" href={url} target="_blank" rel="noopener noreferrer">{cle}</a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* PANNEAU DES COMMENTAIRES */}
+      <div className={`yt-feuille-voile ${feuilleOuverte ? 'on' : ''}`} onClick={() => setFeuilleOuverte(false)} />
+      <div className={`yt-feuille ${feuilleOuverte ? 'on' : ''}`} role="dialog" aria-label="Commentaires">
+        <div className="poignee" />
+        <div className="tete">
+          <h2>Commentaires <span style={{ color: 'var(--muted)', fontWeight: 400, fontSize: 15 }}>{liste.length}</span></h2>
+          <button type="button" onClick={() => setFeuilleOuverte(false)} aria-label="Fermer">✕</button>
+        </div>
+        <div className="yt-onglets">
+          <button type="button" className={ordre === 'pop' ? 'on' : ''} onClick={() => setOrdre('pop')}>Les plus populaires</button>
+          <button type="button" className={ordre === 'rec' ? 'on' : ''} onClick={() => setOrdre('rec')}>Les plus récents</button>
+        </div>
+        <div className="yt-courtoisie">Soyez toujours courtois dans vos commentaires et respectez le règlement de la communauté.</div>
+        <div className="yt-liste">
+          {!mod || mod.verrouille ? (
+            <p className="muted">Les commentaires s'ouvrent avec le module choisi.</p>
+          ) : (
+            <FilCommentaires items={listeTriee as any} cours={String(courseId)} module={mod.id} acces={acces} />
           )}
-
-        </aside>
-
+        </div>
+        {mod && !mod.verrouille && acces && (
+          <form action={envoyerCommentaire} className="yt-saisie">
+            <input type="hidden" name="module" value={mod.id} />
+            <input type="hidden" name="cours" value={courseId} />
+            <textarea name="contenu" rows={1} placeholder="Commenter…" required />
+            <button type="submit">Envoyer</button>
+          </form>
+        )}
       </div>
     </>
   );
-              }
+}
