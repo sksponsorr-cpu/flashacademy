@@ -16,28 +16,39 @@ export default function NouveauMotDePasse() {
 
   useEffect(() => {
     const sb = supabaseNavigateur();
-    const params = new URLSearchParams(window.location.search);
-    const jetons = new URLSearchParams(window.location.hash.slice(1));
-    const code = params.get('code');
-    const accessToken = jetons.get('access_token');
-    const refreshToken = jetons.get('refresh_token');
-
-    (async () => {
-      let ok = false;
-      if (code) {
-        const { error } = await sb.auth.exchangeCodeForSession(code);
-        ok = !error;
-      } else if (accessToken && refreshToken) {
-        const { error } = await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
-        ok = !error;
-      } else {
-        const { data } = await sb.auth.getSession();
-        ok = !!data.session;
-      }
-      // On retire le code ou les jetons de l'adresse, pour ne pas les garder dans l'historique.
+    let fini = false;
+    const finir = (ok: boolean) => {
+      if (fini) return;
+      fini = true;
+      // On retire le code ou les jetons de l'adresse.
       window.history.replaceState(null, '', window.location.pathname);
       setEtat(ok ? 'pret' : 'expire');
-    })();
+    };
+
+    // Supabase lit les jetons du lien et déclenche cet événement quand la session est ouverte.
+    const { data: abonnement } = sb.auth.onAuthStateChange((_event, session) => {
+      if (session) finir(true);
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    if (code) {
+      sb.auth.exchangeCodeForSession(code).then(({ error }) => {
+        if (error) finir(false);
+        else finir(true);
+      });
+    } else {
+      sb.auth.getSession().then(({ data }) => {
+        if (data.session) finir(true);
+      });
+    }
+
+    // Si rien ne se passe, on affiche le message au lieu de rester bloqué.
+    const delai = setTimeout(() => finir(false), 8000);
+    return () => {
+      abonnement.subscription.unsubscribe();
+      clearTimeout(delai);
+    };
   }, []);
 
   async function enregistrer(e: FormEvent<HTMLFormElement>) {
