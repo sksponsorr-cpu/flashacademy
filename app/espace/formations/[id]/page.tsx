@@ -111,7 +111,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
           .match({ formateur_id: formateurPrincipal, follower_id: user.id })
           .maybeSingle()
       : { data: null };
-    abonnement = { formateurId: formateurPrincipal, nombre: count || 0, moi: !!monAbo };
+    abonnement = { formateurId: formateurPrincipal, nombre: count || 0, moi: !!monAbo, estSoi: !!user && user.id === formateurPrincipal };
   }
 
   const userIds = [...new Set((com || []).map((x: any) => x.user_id))];
