@@ -24,7 +24,7 @@ export async function accorderAccesManuel(formData: FormData) {
 
   if (cible.includes('@')) {
     const { data } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    const u = data?.users.find((x) => x.email?.toLowerCase() === cible.toLowerCase());
+    const u = ((data?.users || []) as any[]).find((x) => x.email?.toLowerCase() === cible.toLowerCase());
     if (!u) throw new Error('Aucun compte avec cet e-mail');
     userId = u.id;
   }
