@@ -13,7 +13,7 @@ export default async function Transactions() {
   // La politique RLS « paiements propres » ne renvoie que les lignes de l'utilisateur connecté.
   const { data: paiements } = await supabase
     .from('paiements')
-    .select('id,montant,pays,transaction_id,flashpay_ref,created_at,offers(name)')
+    .select('id,montant,pays,transaction_id,flashpay_ref,status,created_at,offers(name)')
     .order('created_at', { ascending: false });
 
   const liste = (paiements || []) as any[];
@@ -52,7 +52,7 @@ export default async function Transactions() {
               <div style={{ textAlign: 'right' }}>
                 <strong>{fcfa(t.montant)}</strong>
                 <p className="lock" style={{ margin: '4px 0 0' }}>
-                  {t.flashpay_ref ? 'Confirmé' : 'En attente'}
+                  {t.status === 'paid' ? 'Confirmé' : t.status === 'failed' || t.status === 'cancelled' || t.status === 'expired' ? 'Échoué' : 'En attente'}
                 </p>
               </div>
             </div>
