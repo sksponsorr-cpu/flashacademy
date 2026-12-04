@@ -21,7 +21,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
 
   const { data: c } = await supabase
     .from('courses')
-    .select('id,title,level,emoji,thumb,niches(id,nom),modules(id,position,title,duration,video_url,gratuit,description,ressources)')
+    .select('id,title,level,emoji,thumb,niches(id,nom),modules_gratuits,modules(id,position,title,duration,video_url,gratuit,description,ressources)')
     .eq('id', params.id)
     .maybeSingle();
 
@@ -68,17 +68,20 @@ export default async function Cours({ params }: { params: { id: string } }) {
 
   const min = offres?.[0]?.price;
 
-  // Le premier module est gratuit.
-  // Les modules suivants nécessitent un abonnement.
+  // Les N premiers modules sont gratuits (N choisi par le formateur, 0 à 10).
+  // Un module marqué « gratuit » par l'admin reste gratuit en plus.
+  const nbGratuits = Number.isInteger(c.modules_gratuits) ? c.modules_gratuits : 1;
+  const estGratuit = (m: any, i: number) => i < nbGratuits || !!m.gratuit;
+
   const modulesUI = mods.map((m: any, i: number) => ({
     id: m.id,
     title: m.title,
     duration: m.duration,
     description: m.description,
-    ressources: acces || i === 0 || m.gratuit ? (m.ressources || []) : [],
+    ressources: acces || estGratuit(m, i) ? (m.ressources || []) : [],
     // L'URL vidéo n'est jamais envoyée au navigateur pour un module verrouillé.
-    video_url: acces || i === 0 || m.gratuit ? m.video_url : null,
-    verrouille: !acces && i > 0 && !m.gratuit,
+    video_url: acces || estGratuit(m, i) ? m.video_url : null,
+    verrouille: !acces && !estGratuit(m, i),
     fait: faits.has(m.id),
   }));
 
@@ -98,7 +101,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
 
   // Abonnements au formateur principal du cours.
   const formateurPrincipal = (liens || [])[0]?.profile_id as string | undefined;
-  let abonnement: { formateurId: string; nombre: number; moi: boolean } | null = null;
+  let abonnement: { formateurId: string; nombre: number; moi: boolean; estSoi: boolean } | null = null;
   if (formateurPrincipal) {
     const { count } = await supabase
       .from('abonnements_formateurs')
@@ -184,8 +187,9 @@ export default async function Cours({ params }: { params: { id: string } }) {
           <strong>Accès visiteur</strong>
 
           <p className="muted">
-            Premier module accessible gratuitement. Débloquez les autres
-            pour continuer.
+            {nbGratuits > 0
+              ? `${nbGratuits} module${nbGratuits > 1 ? 's' : ''} accessible${nbGratuits > 1 ? 's' : ''} gratuitement. Débloquez les autres pour continuer.`
+              : 'Cette formation est entièrement réservée aux abonnés. Débloquez-la pour y accéder.'}
           </p>
 
           <Link className="btn block" href="/espace/offres">
