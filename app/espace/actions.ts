@@ -9,6 +9,18 @@ import { estAdmin, estPartenaire, lignes } from '@/lib/access';
 const txt = (f: FormData, k: string) =>
   String(f.get(k) ?? '').trim();
 
+// Nombre de modules gratuits : entier de 0 à 10, validé côté serveur.
+// Champ absent ou vide : 1 (comportement historique : le premier module est gratuit).
+const lireModulesGratuits = (f: FormData): number => {
+  const brut = txt(f, 'modules_gratuits');
+  if (brut === '') return 1;
+  const n = Number(brut);
+  if (!Number.isInteger(n) || n < 0 || n > 10) {
+    throw new Error('Le nombre de modules gratuits doit être compris entre 0 et 10.');
+  }
+  return n;
+};
+
 const aAcces = (p: any) => !!p && (p.sub || p.role === 'admin');
 
 function verifierErreur(error: any, operation: string) {
@@ -150,6 +162,15 @@ export async function marquerModule(formData: FormData) {
   if (!aAcces(profil)) return;
   if (!moduleId) return;
 
+  // Le module doit réellement appartenir à la formation indiquée (le client n'est pas fiable).
+  const { data: module } = await supabase
+    .from('modules')
+    .select('id')
+    .match({ id: moduleId, course_id: Number(courseId) })
+    .maybeSingle();
+
+  if (!module) return;
+
   if (txt(formData, 'fait') === '1') {
     const { error } = await supabase
       .from('progress')
@@ -161,14 +182,23 @@ export async function marquerModule(formData: FormData) {
 
     verifierErreur(error, 'Modification de progression impossible');
   } else {
-    const { error } = await supabase
+    // Pas de doublon : une seule ligne de progression par utilisateur et module.
+    const { data: deja } = await supabase
       .from('progress')
-      .insert({
-        user_id: user.id,
-        module_id: moduleId,
-      });
+      .select('module_id')
+      .match({ user_id: user.id, module_id: moduleId })
+      .maybeSingle();
 
-    verifierErreur(error, 'Enregistrement de progression impossible');
+    if (!deja) {
+      const { error } = await supabase
+        .from('progress')
+        .insert({
+          user_id: user.id,
+          module_id: moduleId,
+        });
+
+      verifierErreur(error, 'Enregistrement de progression impossible');
+    }
   }
 
   revalidatePath(`/espace/formations/${courseId}`);
@@ -276,6 +306,7 @@ async function enregistrerFormation(
       thumb: txt(formData, 'miniature') || null,
       partner_id: partenaireId,
       niche_id: nicheId,
+      modules_gratuits: lireModulesGratuits(formData),
     })
     .select('id')
     .single();
@@ -312,6 +343,36 @@ export async function ajouterFormation(formData: FormData) {
   await enregistrerFormation(formData, null);
 
   revalidatePath('/espace/admin');
+}
+
+// Un formateur ne peut changer le nombre de modules gratuits que de ses propres formations.
+export async function modifierModulesGratuitsPartenaire(formData: FormData) {
+  const { supabase, profil } = await session();
+
+  if (!estPartenaire(profil)) {
+    throw new Error('Non autorisé.');
+  }
+
+  const id = Number(txt(formData, 'id'));
+  if (!Number.isInteger(id) || id <= 0) throw new Error('Identifiant de formation invalide.');
+
+  const { data: propre } = await supabase
+    .from('courses')
+    .select('id')
+    .match({ id, partner_id: profil.id })
+    .maybeSingle();
+
+  if (!propre) throw new Error('Cette formation ne vous appartient pas.');
+
+  const { error } = await supabase
+    .from('courses')
+    .update({ modules_gratuits: lireModulesGratuits(formData) })
+    .match({ id, partner_id: profil.id });
+
+  verifierErreur(error, 'Mise à jour impossible');
+
+  revalidatePath('/espace/partenaire');
+  revalidatePath(`/espace/formations/${id}`);
 }
 
 export async function creerFormationPartenaire(formData: FormData) {
@@ -424,6 +485,10 @@ export async function basculerMembre(formData: FormData) {
 
   if (champ === 'sub') {
     modification = { sub: !p.sub };
+  }
+
+  if (champ === 'partenaire' && p.role === 'admin') {
+    throw new Error('Le rôle administrateur ne peut pas être modifié ici.');
   }
 
   if (champ === 'partenaire') {
@@ -746,6 +811,7 @@ export async function modifierFormation(formData: FormData) {
       level: txt(formData, 'niveau') || 'Débutant',
       thumb: txt(formData, 'miniature'),
       niche_id: Number(txt(formData, 'niche')) || null,
+      ...(formData.has('modules_gratuits') ? { modules_gratuits: lireModulesGratuits(formData) } : {}),
     })
     .eq('id', id);
 
