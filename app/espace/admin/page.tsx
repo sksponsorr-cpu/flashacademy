@@ -6,6 +6,7 @@ import ModulesEditor from '@/components/ModulesEditor';
 import { session } from '@/lib/session';
 import { estAdmin, fcfa } from '@/lib/access';
 import AccesManuel from '@/components/AccesManuel';
+import ChoixModulesGratuits from '@/components/ChoixModulesGratuits';
 import {
   ajouterFormation,
   modifierFormation,
@@ -85,7 +86,7 @@ export default async function Admin({
     supabase
       .from('courses')
       .select(
-        'id,title,level,niche_id,thumb,modules(id,position,title,duration,video_url,description,ressources)'
+        'id,title,level,niche_id,thumb,modules_gratuits,modules(id,position,title,duration,video_url,description,ressources)'
       )
       .order('id'),
 
@@ -416,6 +417,8 @@ export default async function Admin({
                       </option>
                     ))}
                   </select>
+
+                  <ChoixModulesGratuits defaut={c.modules_gratuits ?? 1} />
 
                   <label>Titre de la formation</label>
                   <input name="titre" required defaultValue={c.title} />
