@@ -1,0 +1,367 @@
+/* Fiche formation : mise en page mobile d'abord. Toutes les classes sont préfixées cf- pour ne rien toucher ailleurs. */
+
+.cf {
+  --cf-text: var(--text, #f4f4f8);
+  --cf-muted: var(--muted, #8e91a0);
+  --cf-card: var(--card, rgba(255, 255, 255, 0.045));
+  --cf-line: var(--line, rgba(255, 255, 255, 0.09));
+  --cf-accent: var(--accent, #713cff);
+  --cf-accent-2: var(--accent2, #a06bff);
+  --cf-ok: #3ddc97;
+  color: var(--cf-text);
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 14px;
+  overflow-x: hidden;
+}
+
+/* En-tête de formation */
+.cf-titre {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0 8px;
+}
+.cf-titre h1 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.cf-retour {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-card);
+  color: var(--cf-text);
+  text-decoration: none;
+}
+.cf-kicker {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+
+/* Vidéo : pleine largeur, ratio 16/9 conservé, jamais plus haute que l'écran sur mobile */
+.cf-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #000;
+}
+.cf-video > * {
+  position: absolute !important;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cf-verrou {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--cf-muted);
+  font-size: 14px;
+  background: linear-gradient(135deg, #14121f, #0b0c12);
+}
+
+/* Informations de la leçon */
+.cf-info {
+  padding: 14px 0 6px;
+}
+.cf-info h2 {
+  margin: 4px 0 10px;
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.cf-formateur {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cf-avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--cf-accent), var(--cf-accent-2));
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cf-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-size: 14px;
+}
+.cf-who a {
+  color: inherit;
+  text-decoration: none;
+}
+.cf-who small {
+  color: var(--cf-muted);
+  font-size: 12px;
+}
+
+.cf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cf-actions form {
+  margin: 0;
+}
+.cf-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-card);
+  color: var(--cf-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.cf-btn:active {
+  transform: scale(0.97);
+}
+.cf-btn.primary {
+  background: linear-gradient(135deg, var(--cf-accent), var(--cf-accent-2));
+  border-color: transparent;
+  color: #fff;
+}
+.cf-btn.ok {
+  color: var(--cf-ok);
+  border-color: rgba(61, 220, 151, 0.35);
+}
+
+/* Onglets */
+.cf-tabs {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+  border-bottom: 1px solid var(--cf-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cf-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cf-tabs button {
+  flex: none;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--cf-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
+  transition: color 0.2s ease, box-shadow 0.2s ease;
+}
+.cf-tabs button.on {
+  color: var(--cf-text);
+  box-shadow: inset 0 -2px 0 var(--cf-accent);
+}
+
+/* Progression et liste des leçons */
+.cf-progress {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 8px;
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+.cf-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.cf-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--cf-accent), var(--cf-accent-2));
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cf-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.cf-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-card);
+  color: var(--cf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.cf-row:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.cf-row.actif {
+  border-color: rgba(113, 60, 255, 0.65);
+  background: rgba(113, 60, 255, 0.09);
+}
+.cf-dot {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--cf-muted);
+}
+.cf-row.fait .cf-dot {
+  background: rgba(61, 220, 151, 0.16);
+  color: var(--cf-ok);
+}
+.cf-row.actif .cf-dot {
+  background: var(--cf-accent);
+  color: #fff;
+}
+.cf-rowtxt {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.cf-rowtxt b {
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.cf-rowtxt small {
+  color: var(--cf-muted);
+  font-size: 12px;
+}
+.cf-desc {
+  margin: 14px 0 0;
+  color: var(--cf-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* Ressources */
+.cf-res {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.cf-res li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-card);
+}
+.cf-res-ico {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(113, 60, 255, 0.16);
+  color: var(--cf-accent-2);
+}
+.cf-link {
+  flex: none;
+  color: var(--cf-accent-2);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cf-empty {
+  color: var(--cf-muted);
+  font-size: 14px;
+  padding: 12px 2px;
+  list-style: none;
+}
+
+/* Avis */
+.cf-avis {
+  margin-top: 12px;
+}
+.cf-compose {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.cf-compose textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--cf-line);
+  background: var(--cf-card);
+  color: var(--cf-text);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+.cf-compose .cf-btn {
+  justify-self: end;
+}
+
+/* Ordinateur : vidéo et informations côte à côte à partir de 960 px, sans débordement */
+@media (min-width: 960px) {
+  .cf {
+    max-width: 1120px;
+    padding: 0 24px;
+  }
+  .cf-titre h1 {
+    font-size: 24px;
+  }
+  .cf-info h2 {
+    font-size: 24px;
+  }
+  .cf-video {
+    border-radius: 18px;
+  }
+}
+
+/* Espace réservé pour la barre de navigation fixe */
+.cf-safe {
+  height: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf * {
+    transition: none !important;
+  }
+}
