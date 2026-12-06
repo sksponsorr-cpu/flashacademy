@@ -42,11 +42,12 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
       <nav className={`drawer ${ouvert ? 'open' : ''}`}>
         <h4>Accueil</h4>
         {lien('/espace', '🏠', 'Actualités')}
-        {lien('/espace/ressources/live', '🔴', 'Sessions live', true)}
 
         <h4>Espace formation</h4>
         {categories.map((c) => lien(`/espace/formations/categorie/${c.slug}`, c.emoji, c.nom))}
         {lien('/espace/formations', '🔎', 'Rechercher une niche')}
+        {lien('/espace/favoris', '♥', 'Mes favoris')}
+        {lien('/espace/statistiques', '📊', 'Mes statistiques')}
 
         <h4>Communauté</h4>
         {lien('/espace/membres', '👥', 'Membres')}
@@ -54,9 +55,6 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
 
         <h4>Ressources</h4>
         {lien('/espace/recettes', '🍲', 'Recettes')}
-        {lien('/espace/ressources/replays', '🎬', 'Replays', true)}
-        {lien('/espace/ressources/partenariats', '🤝', 'Partenariats', true)}
-        {lien('/espace/ressources/evenements', '📅', 'Événements')}
 
         <h4>Agence Ami</h4>
         {lien('/espace/ami', '🤖', 'Poser une question', true)}
