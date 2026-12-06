@@ -1,21 +1,32 @@
 import { redirect } from 'next/navigation';
+import Link from 'next/link';
 import { session } from '@/lib/session';
 import { estPartenaire } from '@/lib/access';
 import { creerFormationPartenaire, modifierModulesGratuitsPartenaire } from '../actions';
 import ChoixModulesGratuits, { libelleModulesGratuits } from '@/components/ChoixModulesGratuits';
+import { libelleStatut } from '@/lib/statuts';
 
 export const dynamic = 'force-dynamic';
 
 export default async function Partenaire() {
   const { supabase, profil } = await session();
   if (!estPartenaire(profil)) redirect('/espace');
-  const { data } = await supabase.from('courses').select('id,title,modules_gratuits,modules(id)').eq('partner_id', profil.id);
+  const { data } = await supabase.from('courses').select('id,title,modules_gratuits,statut,modules(id)').eq('partner_id', profil.id);
 
   return (
     <>
       <h1>Espace partenaire</h1>
+      <Link href="/espace/partenaire/vue" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+        <strong>Vue générale</strong>
+        <div className="muted">Formations, publications et statuts</div>
+      </Link>
+      <Link href="/espace/partenaire/revenus" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+        <strong>Mes revenus</strong>
+        <div className="muted">Période en cours et historique des montants validés</div>
+      </Link>
       <details className="card" open>
         <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--accent)' }}>Publier une formation</summary>
+        <p className="muted" style={{ margin: '8px 0 0' }}>Votre formation est envoyée à l’administration. Elle devient visible dès sa validation.</p>
         <form action={creerFormationPartenaire}>
           <label>Titre</label>
           <input name="titre" required />
@@ -36,6 +47,7 @@ export default async function Partenaire() {
           <strong>{c.title}</strong>
           <div className="muted">
             {(c.modules || []).length} modules · {libelleModulesGratuits(c.modules_gratuits ?? 1)}
+            <div><span className="tag">{libelleStatut(c.statut)}</span></div>
           </div>
           <details style={{ marginTop: 8 }}>
             <summary style={{ cursor: 'pointer', color: 'var(--accent)' }}>Modifier les modules gratuits</summary>
