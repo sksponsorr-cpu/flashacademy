@@ -29,15 +29,7 @@ export default async function Flux() {
         </div>
       )}
 
-      {!profil?.validated && (
-        <div className="card row">
-          <div className="grow">
-            <strong>Validez votre profil (20 %)</strong>
-            <div className="muted">Ajoutez votre photo, votre titre et votre biographie.</div>
-          </div>
-          <Link className="btn sm" href="/espace/profil">Compléter</Link>
-        </div>
-      )}
+      
 
       {!acces && (
         <div className="card row">
