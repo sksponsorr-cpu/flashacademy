@@ -1,0 +1,47 @@
+/* CORRECTIFS DE MISE EN PAGE
+   À COLLER À LA FIN DE app/globals.css (après toutes les autres règles, pour qu'elles l'emportent).
+   Chemin : app/globals.css, en dernier. */
+
+/* 1. En-tête opaque : le contenu ne passe plus à travers la barre du haut.
+   La règle .bar est déclarée 3 fois dans globals.css ; celle-ci la remplace toutes. */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #05060b;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.09));
+}
+:root:not([data-theme="dark"]) .bar {
+  background: #ffffff;
+}
+
+/* 2. Barre du bas opaque : le texte derrière ne se mélange plus avec les icônes. */
+.tabbar {
+  background: #0c0e18;
+}
+:root:not([data-theme="dark"]) .tabbar {
+  background: #ffffff;
+}
+
+/* 3. Espace en bas de page : rien ne passe sous la barre du bas. */
+main,
+section {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 4. Titres compacts sur téléphone : le contenu utile remonte. */
+@media (max-width: 600px) {
+  main h1 {
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+}
+
+/* 5. Fil d'Ariane sur une seule ligne, sans répéter le titre. */
+.crumbs {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
