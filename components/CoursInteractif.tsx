@@ -220,7 +220,9 @@ export default function CoursInteractif({
                   <span className="cf-dot">{m.fait ? '✓' : m.id === choisi ? '▶' : i + 1}</span>
                   <span className="cf-rowtxt">
                     <b>{m.title}</b>
-                    <small>{m.verrouille ? 'Réservé aux abonnés' : m.duration || '—'}</small>
+                    {(m.verrouille || m.duration) && (
+                      <small>{m.verrouille ? 'Réservé aux abonnés' : m.duration}</small>
+                    )}
                   </span>
                 </button>
               </li>
