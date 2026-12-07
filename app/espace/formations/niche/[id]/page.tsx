@@ -53,18 +53,15 @@ export default async function Niche({ params }: { params: { id: string } }) {
             <Link href={`/espace/formations/categorie/${cat.slug}`}>
               {cat.nom}
             </Link>
-            <span>/</span>
           </>
         )}
-
-        {niche.nom}
       </nav>
 
       <div style={{ margin: '10px 0 18px' }}>
         <h1 style={{ margin: 0 }}>{niche.nom}</h1>
 
         {niche.description && (
-          <p className="muted" style={{ margin: '6px 0 0' }}>
+          <p className="muted" style={{ margin: '6px 0 0', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
             {niche.description}
           </p>
         )}
