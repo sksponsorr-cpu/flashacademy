@@ -140,8 +140,8 @@ export default async function Accueil() {
         </div>
       </nav>
 
+      <HeroVideo />
       <header className="hero">
-        <HeroVideo />
         <div className="glow" />
         <div className="container" style={{ position: 'relative' }}>
           <span className="pill"><span className="dot" /><b>Nouveau</b> Formations TikTok, Instagram et vente en ligne</span>

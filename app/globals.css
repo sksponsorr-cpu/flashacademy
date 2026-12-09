@@ -91,7 +91,7 @@ label{display:block;margin-top:14px;font-size:13px;color:var(--muted);font-weigh
 .burger.open i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;opacity:0;pointer-events:none;transition:opacity .3s}
 .overlay.open{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:84vw;background:var(--card);z-index:20;padding:calc(env(safe-area-inset-top,0px) + 84px) 14px 24px;overflow-y:auto;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:84vw;background:var(--card);z-index:20;padding:calc(env(safe-area-inset-top,0px) + 16px) 14px 24px;overflow-y:auto;border-right:1px solid var(--line);transform:translateX(-105%);transition:transform .45s cubic-bezier(.22,1,.36,1)}
 .drawer.open{transform:none}
 .drawer h4{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin:18px 10px 6px}
 .nav-item{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;font-size:15px}

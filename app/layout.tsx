@@ -2,8 +2,21 @@ import './globals.css';
 import './apple-motion.css';
 
 export const metadata = {
-  title: 'Flash Academy',
-  description: 'Formations en ligne, sessions live et communauté pour lancer vos revenus en ligne.',
+  metadataBase: new URL('https://flashacademy-rho.vercel.app'),
+  title: {
+    default: 'Flash Academy · Formations pour créer et monétiser en ligne',
+    template: '%s · Flash Academy',
+  },
+  description:
+    'Formations pas à pas pour créer des contenus, monétiser sur TikTok et YouTube, vendre en ligne et lancer votre activité. Modules courts, communauté active et accompagnement.',
+  keywords: ['formation en ligne', 'monétisation TikTok', 'montage vidéo', 'vente en ligne', 'SaaS', 'Flash Academy'],
+  openGraph: {
+    title: 'Flash Academy · Lancez votre activité en ligne, pas à pas',
+    description: 'Formations claires, modules à votre rythme et une communauté qui avance avec vous.',
+    siteName: 'Flash Academy',
+    locale: 'fr_FR',
+    type: 'website',
+  },
 };
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
