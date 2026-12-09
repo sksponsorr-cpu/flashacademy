@@ -16,6 +16,11 @@ export default async function Partenaire() {
   return (
     <>
       <h1>Espace partenaire</h1>
+      <p className="muted" style={{ marginTop: -6 }}>Bienvenue. Suis tes formations et tes revenus au même endroit.</p>
+      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', margin: '18px 0' }}>
+        <div className="card"><span className="muted" style={{ fontSize: 13 }}>Formations</span><strong style={{ display: 'block', fontSize: 26 }}>{(data || []).length}</strong></div>
+        <div className="card"><span className="muted" style={{ fontSize: 13 }}>Publiées</span><strong style={{ display: 'block', fontSize: 26 }}>{(data || []).filter((c: any) => (c.statut || 'published') === 'published').length}</strong></div>
+      </div>
       <Link href="/espace/partenaire/vue" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
         <strong>Vue générale</strong>
         <div className="muted">Formations, publications et statuts</div>

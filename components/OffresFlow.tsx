@@ -111,6 +111,17 @@ export default function OffresFlow({
                 <h3 style={{ margin: 0 }}>{o.name}</h3>
                 <div className="prix">{fcfa(o.price)}</div>
                 <div className="muted">{o.per}</div>
+                {(o.feat || []).length > 0 && (
+                  <div style={{ display: 'grid', gap: 8, marginTop: 16, textAlign: 'left' }}>
+                    {(o.feat || []).slice(0, 4).map((f, k) => (
+                      <div key={k} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14 }}>
+                        <span style={{ width: 18, height: 18, borderRadius: '50%', background: 'var(--accent)', color: '#fff', display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, flexShrink: 0 }}>✓</span>
+                        <span>{f}</span>
+                      </div>
+                    ))}
+                    {(o.feat || []).length > 4 && <span className="muted" style={{ fontSize: 13 }}>+ {(o.feat || []).length - 4} autres avantages</span>}
+                  </div>
+                )}
                 <div style={{ marginTop: 18, color: 'var(--accent)', fontWeight: 700 }}>Voir ce que j’obtiens →</div>
               </button>
             ))}

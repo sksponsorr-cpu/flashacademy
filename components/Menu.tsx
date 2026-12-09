@@ -63,9 +63,13 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         <h4>Abonnement</h4>
         {lien('/espace/offres', '✨', 'Offres')}
 
-        {(admin || partenaire) && <h4>Espaces</h4>}
+        {partenaire && <h4>Espace partenaire</h4>}
+        {partenaire && lien('/espace/partenaire', '💼', 'Mon espace partenaire')}
+        {!partenaire && lien('/espace/devenir-partenaire', '🚀', 'Devenir partenaire')}
+
+        {admin && <h4>Administration</h4>}
         {admin && lien('/espace/admin', '🛠️', 'Bureau administrateur')}
-        {partenaire && lien('/espace/partenaire', '💼', 'Espace partenaire')}
+        {admin && lien('/espace/admin/partenaires', '📋', 'Demandes partenaires')}
 
         <h4>Compte</h4>
         {lien('/espace/profil', '👤', 'Mon profil')}
