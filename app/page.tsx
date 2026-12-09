@@ -28,7 +28,10 @@ export default async function Accueil() {
   return (
     <div className="lp">
       <style>{`
-        .lp{--bg:#05060b;--card:#0f1220;--line:rgba(255,255,255,.08);--text:#f4f5f8;--muted:#9aa1b5;--blue:#4f8cff;--violet:#8b5cf6;--ease:cubic-bezier(.16,1,.3,1);background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;margin:-24px -20px;overflow-x:clip;max-width:100vw;box-sizing:border-box}
+        .lp{--bg:#05060b;--card:#0f1220;--line:rgba(255,255,255,.08);--text:#f4f5f8;--muted:#9aa1b5;--blue:#4f8cff;--violet:#8b5cf6;--ease:cubic-bezier(.16,1,.3,1);background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;margin:0;overflow-x:clip;max-width:100%;box-sizing:border-box}
+        /* Annule les règles globales (main/section à 720 px) : la page d'accueil occupe toute la largeur */
+        .lp main,.lp section{max-width:none;margin:0;padding:0;animation:none}
+        .lp section.bloc{padding:clamp(56px,9vw,110px) 0}
         .lp *{box-sizing:border-box}
         .lp a{color:inherit;text-decoration:none}
         .lp .container{width:min(1180px,calc(100% - 40px));margin:0 auto}
@@ -133,8 +136,8 @@ export default async function Accueil() {
         <div className="container nav-in">
           <Link className="logo" href="/"><i />Flash Academy</Link>
           <div className="links">
-            <a href="#formations">Formations</a>
-            <a href="#offres">Offres</a>
+            <a href="/formations">Formations</a>
+            <a href="/offres">Offres</a>
             <Link href="/connexion">Connexion</Link>
           </div>
           <Link className="btn btn-main btn-sm" href="/connexion">Rejoindre</Link>
@@ -156,8 +159,8 @@ export default async function Accueil() {
           </h1>
           <p className="sub">Des formations claires, des modules à votre rythme et une communauté qui avance avec vous. Passez de l’idée à vos premiers résultats.</p>
           <div className="ctas">
-            <Link className="btn btn-main" href="#offres">Commencer maintenant →</Link>
-            <Link className="btn btn-ghost" href="#formations">Voir les formations</Link>
+            <Link className="btn btn-main" href="/offres">Commencer maintenant →</Link>
+            <Link className="btn btn-ghost" href="/formations">Voir les formations</Link>
           </div>
 
           <div className="scene">
