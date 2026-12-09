@@ -134,7 +134,7 @@ export default async function Accueil() {
 
       <nav className="nav" id="lp-nav">
         <div className="container nav-in">
-          <Link className="logo" href="/"><i />Flash Academy</Link>
+          <Link className="logo" href="/"><img src="/logo.svg" alt="" width={26} height={26} style={{ borderRadius: 8 }} />Flash Academy</Link>
           <div className="links">
             <a href="/formations">Formations</a>
             <a href="/offres">Offres</a>
@@ -148,7 +148,7 @@ export default async function Accueil() {
       <header className="hero">
         <div className="glow" />
         <div className="container" style={{ position: 'relative' }}>
-          <span className="pill"><span className="dot" /><b>Nouveau</b> Formations TikTok, Instagram et vente en ligne</span>
+          <span className="pill"><span className="dot" /><b>Nouveau</b> Formations TikTok, SaaS et vente en ligne</span>
           <h1>
             {TITRE_MOTS.map((m, i) => (
               <span key={m} className="mot" style={{ ['--d' as any]: `${0.1 + i * 0.15}s` }}>{m}</span>
