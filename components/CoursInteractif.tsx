@@ -117,6 +117,8 @@ export default function CoursInteractif({
               <LecteurVideo
                 key={mod.id}
                 url={mod.video_url}
+                moduleId={mod.id}
+                courseId={courseId}
                 onFin={() => {
                   const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
                   const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
