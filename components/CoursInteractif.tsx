@@ -58,6 +58,8 @@ export default function CoursInteractif({
   abonnement = null,
   suivi = 0,
   notes,
+  moiId,
+  estAdmin = false,
 }: {
   courseId: number;
   titre?: string;
@@ -73,6 +75,8 @@ export default function CoursInteractif({
   reactions?: Record<string, { likes: number; dislikes: number; mon: number }>;
   abonnement?: { formateurId: string; nombre: number; moi: boolean; estSoi?: boolean } | null;
   suivi?: number;
+  moiId?: string;
+  estAdmin?: boolean;
   notes?: Record<string, string>;
 }) {
   const premier = modules.find((m) => !m.verrouille) || modules[0];
@@ -256,7 +260,7 @@ export default function CoursInteractif({
             <p className="cf-empty">Les commentaires s’ouvrent avec le module choisi.</p>
           ) : (
             <>
-              <FilCommentaires items={avisDuModule as any} cours={String(courseId)} module={mod.id} acces={acces} />
+              <FilCommentaires items={avisDuModule as any} cours={String(courseId)} module={mod.id} acces={acces} moiId={moiId} admin={estAdmin} />
               {acces && (
                 <form action={envoyerCommentaire} className="cf-compose">
                   <input type="hidden" name="module" value={mod.id} />

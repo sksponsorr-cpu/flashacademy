@@ -210,6 +210,8 @@ export default async function Cours({ params }: { params: { id: string } }) {
         suivi={suivi}
         abonnement={abonnement}
         marquerModule={marquerModule}
+        moiId={user?.id}
+        estAdmin={profil?.role === 'admin'}
       />
     </>
   );
