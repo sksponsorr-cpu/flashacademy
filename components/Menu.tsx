@@ -71,6 +71,7 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         {admin && <h4>Administration</h4>}
         {admin && lien('/espace/admin', '🛠️', 'Bureau administrateur')}
         {admin && lien('/espace/admin/partenaires', '📋', 'Demandes partenaires')}
+        {admin && lien('/espace/admin/commissions', '💰', 'Clôture des revenus')}
 
         <h4>Compte</h4>
         {lien('/espace/progression', '📈', 'Ma progression')}
