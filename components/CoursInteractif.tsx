@@ -1,11 +1,13 @@
 'use client';
 
-// Remplace components/CoursInteractif.tsx. Mêmes props : page.tsx ne change pas.
-// Aucune donnée fictive : tout vient des props (base réelle). Une valeur absente s'affiche « — » ou un état vide.
+// Fiche formation : deux colonnes sur ordinateur (vidéo + onglets à gauche, modules à droite),
+// une colonne sur téléphone. Mêmes props que page.tsx : aucune modification nécessaire.
+// Aucune donnée fictive : tout vient des props (base réelle).
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import './cours-fiche.css';
+import './cours-pro.css';
 import Certifie from '@/components/Certifie';
 import FilCommentaires from '@/components/FilCommentaires';
 import LecteurVideo from '@/components/LecteurVideo';
@@ -38,6 +40,7 @@ type Commentaire = {
   created_at: string;
 };
 type Formateur = { id: string; name: string; role?: string; certifie?: boolean; reseaux?: Record<string, string> };
+type Onglet = 'description' | 'ressources' | 'avis' | 'notes';
 
 const icone = (t: string) => (t === 'video' ? '▶' : t === 'skill' ? '⚡' : t === 'guide' ? '≡' : '↗');
 const libelle = (t: string) => (t === 'video' ? 'Vidéo' : t === 'skill' ? 'Skill' : t === 'guide' ? 'Guide' : 'Lien');
@@ -81,7 +84,7 @@ export default function CoursInteractif({
 }) {
   const premier = modules.find((m) => !m.verrouille) || modules[0];
   const [choisi, setChoisi] = useState<number | null>(premier ? premier.id : null);
-  const [onglet, setOnglet] = useState<'lecons' | 'ressources' | 'avis' | 'notes'>('lecons');
+  const [onglet, setOnglet] = useState<Onglet>('description');
 
   const index = modules.findIndex((m) => m.id === choisi);
   const mod = index >= 0 ? modules[index] : null;
@@ -106,105 +109,159 @@ export default function CoursInteractif({
         </div>
       )}
 
-      {/* Vidéo en haut, pleine largeur, format 16/9 conservé */}
-      <div className="cf-video">
-        {mod && !mod.verrouille ? (
-          <LecteurVideo
-            key={mod.id}
-            url={mod.video_url}
-            onFin={() => {
-              const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
-              const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
-              if (f && fait && fait.value === '0') f.requestSubmit();
-            }}
-          />
-        ) : (
-          <div className="cf-verrou">Module réservé aux abonnés</div>
-        )}
-      </div>
+      <div className="cf-layout">
+        <div className="cf-main">
+          {/* Vidéo */}
+          <div className="cf-video">
+            {mod && !mod.verrouille ? (
+              <LecteurVideo
+                key={mod.id}
+                url={mod.video_url}
+                onFin={() => {
+                  const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
+                  const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
+                  if (f && fait && fait.value === '0') f.requestSubmit();
+                }}
+              />
+            ) : (
+              <div className="cf-verrou">Module réservé aux abonnés</div>
+            )}
+          </div>
 
-      {mod && (
-        <section className="cf-info">
-          <p className="cf-kicker">Module {index + 1} sur {modules.length}{mod.duration ? ` · ${mod.duration}` : ''} · {suivi} % suivi</p>
-          <h2>{mod.title}</h2>
+          {/* Infos du module en cours */}
+          {mod && (
+            <section className="cf-info">
+              <p className="cf-kicker">
+                Module {index + 1} sur {modules.length}{mod.duration ? ` · ${mod.duration}` : ''} · {suivi} % suivi
+              </p>
+              <h2>{mod.title}</h2>
 
-          {formateur || formateurNom ? (
-            <div className="cf-formateur">
-              {formateur ? (
+              {formateur || formateurNom ? (
+                <div className="cf-formateur">
+                  {formateur ? (
+                    <>
+                      <Link href={`/espace/membres/${formateur.id}`} className="cf-avatar">
+                        {formateur.name.charAt(0).toUpperCase()}
+                      </Link>
+                      <div className="cf-who">
+                        <Link href={`/espace/membres/${formateur.id}`}>
+                          <strong>{formateur.name}</strong> <Certifie certifie={formateur.certifie} role={formateur.role} />
+                        </Link>
+                        <small>Voir le profil</small>
+                      </div>
+                      {abonnement && abonnement.formateurId === formateur.id && (
+                        <BoutonAbonnement
+                          formateur={abonnement.formateurId}
+                          cours={String(courseId)}
+                          nombre={abonnement.nombre}
+                          moi={abonnement.moi}
+                          connecte={acces}
+                          estSoi={abonnement.estSoi}
+                        />
+                      )}
+                    </>
+                  ) : (
+                    <span className="cf-who"><strong>{formateurNom}</strong></span>
+                  )}
+                </div>
+              ) : null}
+
+              <div className="cf-actions">
+                {acces && (
+                  <form id={`fin-${mod.id}`} action={marquerModule}>
+                    <input type="hidden" name="module" value={mod.id} />
+                    <input type="hidden" name="cours" value={courseId} />
+                    <input type="hidden" name="fait" value={mod.fait ? '1' : '0'} />
+                    <button className={`cf-btn ${mod.fait ? 'ok' : 'primary'}`} type="submit">
+                      {mod.fait ? '✓ Terminé' : 'Marquer comme terminé'}
+                    </button>
+                  </form>
+                )}
+                {suivant && (
+                  <button className="cf-btn" type="button" onClick={() => setChoisi(suivant.id)}>Module suivant →</button>
+                )}
+                {barreFavori}
+                <ReactionsVideo
+                  module={mod.id}
+                  cours={String(courseId)}
+                  likes={reactions[String(mod.id)]?.likes || 0}
+                  dislikes={reactions[String(mod.id)]?.dislikes || 0}
+                  monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
+                  acces={acces}
+                />
+              </div>
+            </section>
+          )}
+
+          {/* Onglets : Description, Ressources, Avis, Notes */}
+          <nav className="cf-tabs" role="tablist">
+            <button role="tab" aria-selected={onglet === 'description'} className={onglet === 'description' ? 'on' : ''} onClick={() => setOnglet('description')}>
+              Description
+            </button>
+            <button role="tab" aria-selected={onglet === 'ressources'} className={onglet === 'ressources' ? 'on' : ''} onClick={() => setOnglet('ressources')}>
+              Ressources
+            </button>
+            <button role="tab" aria-selected={onglet === 'avis'} className={onglet === 'avis' ? 'on' : ''} onClick={() => setOnglet('avis')}>
+              Commentaires ({commentaires.length})
+            </button>
+            {notes && (
+              <button role="tab" aria-selected={onglet === 'notes'} className={onglet === 'notes' ? 'on' : ''} onClick={() => setOnglet('notes')}>
+                Mes notes
+              </button>
+            )}
+          </nav>
+
+          {onglet === 'description' && (
+            <p className="cf-desc" style={{ whiteSpace: 'pre-line' }}>
+              {mod?.description || 'Aucune description pour ce module.'}
+            </p>
+          )}
+
+          {onglet === 'ressources' && (
+            <ul className="cf-res">
+              {(acces ? toutesRessources : ressourcesModule).length === 0 && (
+                <li className="cf-empty">Aucune ressource pour cette formation.</li>
+              )}
+              {(acces ? toutesRessources : ressourcesModule).map((r: any, i: number) => (
+                <li key={`${r.url}-${i}`}>
+                  <span className="cf-res-ico">{icone(r.type)}</span>
+                  <span className="cf-rowtxt">
+                    <b>{r.titre}</b>
+                    <small>{libelle(r.type)}{r.module ? ` · ${r.module}` : ''}</small>
+                  </span>
+                  <a className="cf-link" href={r.url} target="_blank" rel="noopener noreferrer nofollow">Ouvrir</a>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {onglet === 'avis' && (
+            <div className="cf-avis">
+              {!mod || mod.verrouille ? (
+                <p className="cf-empty">Les commentaires s’ouvrent avec le module choisi.</p>
+              ) : (
                 <>
-                  <Link href={`/espace/membres/${formateur.id}`} className="cf-avatar">
-                    {formateur.name.charAt(0).toUpperCase()}
-                  </Link>
-                  <div className="cf-who">
-                    <Link href={`/espace/membres/${formateur.id}`}>
-                      <strong>{formateur.name}</strong> <Certifie certifie={formateur.certifie} role={formateur.role} />
-                    </Link>
-                    <small>Voir le profil</small>
-                  </div>
-                  {abonnement && abonnement.formateurId === formateur.id && (
-                    <BoutonAbonnement
-                      formateur={abonnement.formateurId}
-                      cours={String(courseId)}
-                      nombre={abonnement.nombre}
-                      moi={abonnement.moi}
-                      connecte={acces}
-                      estSoi={abonnement.estSoi}
-                    />
+                  <FilCommentaires items={avisDuModule as any} cours={String(courseId)} module={mod.id} acces={acces} moiId={moiId} admin={estAdmin} />
+                  {acces && (
+                    <form action={envoyerCommentaire} className="cf-compose">
+                      <input type="hidden" name="module" value={mod.id} />
+                      <input type="hidden" name="cours" value={courseId} />
+                      <textarea name="contenu" rows={2} placeholder="Écrire un commentaire" required />
+                      <button className="cf-btn primary" type="submit">Publier</button>
+                    </form>
                   )}
                 </>
-              ) : (
-                <span className="cf-who"><strong>{formateurNom}</strong></span>
               )}
             </div>
-          ) : null}
+          )}
 
-          <div className="cf-actions">
-            {acces && (
-              <form id={`fin-${mod.id}`} action={marquerModule}>
-                <input type="hidden" name="module" value={mod.id} />
-                <input type="hidden" name="cours" value={courseId} />
-                <input type="hidden" name="fait" value={mod.fait ? '1' : '0'} />
-                <button className={`cf-btn ${mod.fait ? 'ok' : 'primary'}`} type="submit">
-                  {mod.fait ? '✓ Terminé' : 'Marquer comme terminé'}
-                </button>
-              </form>
-            )}
-            {suivant && (
-              <button className="cf-btn" type="button" onClick={() => setChoisi(suivant.id)}>Module suivant →</button>
-            )}
-            {barreFavori}
-            <ReactionsVideo
-              module={mod.id}
-              cours={String(courseId)}
-              likes={reactions[String(mod.id)]?.likes || 0}
-              dislikes={reactions[String(mod.id)]?.dislikes || 0}
-              monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
-              acces={acces}
-            />
-          </div>
-        </section>
-      )}
+          {onglet === 'notes' && notes && mod && (
+            <NotesModule key={mod.id} moduleId={mod.id} initial={notes[String(mod.id)] || ''} />
+          )}
+        </div>
 
-      {/* Onglets : Leçons, Ressources, Avis, Notes */}
-      <nav className="cf-tabs" role="tablist">
-        <button role="tab" aria-selected={onglet === 'lecons'} className={onglet === 'lecons' ? 'on' : ''} onClick={() => setOnglet('lecons')}>
-          Leçons ({total})
-        </button>
-        <button role="tab" aria-selected={onglet === 'ressources'} className={onglet === 'ressources' ? 'on' : ''} onClick={() => setOnglet('ressources')}>
-          Ressources
-        </button>
-        <button role="tab" aria-selected={onglet === 'avis'} className={onglet === 'avis' ? 'on' : ''} onClick={() => setOnglet('avis')}>
-          Avis ({commentaires.length})
-        </button>
-        {notes && (
-          <button role="tab" aria-selected={onglet === 'notes'} className={onglet === 'notes' ? 'on' : ''} onClick={() => setOnglet('notes')}>
-            Mes notes
-          </button>
-        )}
-      </nav>
-
-      {onglet === 'lecons' && (
-        <>
+        {/* Colonne des modules : toujours visible sur ordinateur */}
+        <aside className="cf-side">
           <div className="cf-progress">
             <span>{nbFaits} / {total} terminées</span>
             <div className="cf-bar"><i style={{ width: `${suivi}%` }} /></div>
@@ -218,10 +275,11 @@ export default function CoursInteractif({
                   disabled={m.verrouille}
                   onClick={() => {
                     setChoisi(m.id);
+                    setOnglet('description');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                 >
-                  <span className="cf-dot">{m.fait ? '✓' : m.id === choisi ? '▶' : i + 1}</span>
+                  <span className="cf-dot">{m.fait ? '✓' : m.verrouille ? '🔒' : m.id === choisi ? '▶' : i + 1}</span>
                   <span className="cf-rowtxt">
                     <b>{m.title}</b>
                     {(m.verrouille || m.duration) && (
@@ -232,51 +290,8 @@ export default function CoursInteractif({
               </li>
             ))}
           </ol>
-          {mod?.description && <p className="cf-desc" style={{ whiteSpace: 'pre-line' }}>{mod.description}</p>}
-        </>
-      )}
-
-      {onglet === 'ressources' && (
-        <ul className="cf-res">
-          {(acces ? toutesRessources : ressourcesModule).length === 0 && (
-            <li className="cf-empty">Aucune ressource pour cette formation.</li>
-          )}
-          {(acces ? toutesRessources : ressourcesModule).map((r: any, i: number) => (
-            <li key={`${r.url}-${i}`}>
-              <span className="cf-res-ico">{icone(r.type)}</span>
-              <span className="cf-rowtxt">
-                <b>{r.titre}</b>
-                <small>{libelle(r.type)}{r.module ? ` · ${r.module}` : ''}</small>
-              </span>
-              <a className="cf-link" href={r.url} target="_blank" rel="noopener noreferrer nofollow">Ouvrir</a>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {onglet === 'avis' && (
-        <div className="cf-avis">
-          {!mod || mod.verrouille ? (
-            <p className="cf-empty">Les commentaires s’ouvrent avec le module choisi.</p>
-          ) : (
-            <>
-              <FilCommentaires items={avisDuModule as any} cours={String(courseId)} module={mod.id} acces={acces} moiId={moiId} admin={estAdmin} />
-              {acces && (
-                <form action={envoyerCommentaire} className="cf-compose">
-                  <input type="hidden" name="module" value={mod.id} />
-                  <input type="hidden" name="cours" value={courseId} />
-                  <textarea name="contenu" rows={2} placeholder="Écrire un commentaire" required />
-                  <button className="cf-btn primary" type="submit">Publier</button>
-                </form>
-              )}
-            </>
-          )}
-        </div>
-      )}
-
-      {onglet === 'notes' && notes && mod && (
-        <NotesModule key={mod.id} moduleId={mod.id} initial={notes[String(mod.id)] || ''} />
-      )}
+        </aside>
+      </div>
 
       <div className="cf-safe" />
     </div>

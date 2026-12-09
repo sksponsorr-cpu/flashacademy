@@ -1,0 +1,16 @@
+/* Mise en page « deux colonnes » de la fiche formation. S'ajoute à cours-fiche.css. */
+.cf-layout { display: grid; gap: 20px; }
+.cf-main { min-width: 0; }
+.cf-side {
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e6e8f0);
+  border-radius: 16px;
+  padding: 16px;
+}
+.cf-side .cf-progress { margin-top: 0; }
+.cf-side .cf-list { margin: 0; }
+.cf-tabs { margin-top: 18px; }
+@media (min-width: 900px) {
+  .cf-layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+  .cf-side { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto; }
+}
