@@ -15,7 +15,8 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 h1, h2, h3 { letter-spacing: -.02em; }
-h1 { font-weight: 700; }
+h1 { font-weight: 700; font-size: clamp(26px, 5.4vw, 34px); line-height: 1.15; }
+h2 { font-size: clamp(19px, 3.8vw, 24px); }
 p { line-height: 1.55; }
 
 /* Cartes : surface translucide, bord fin, ombre douce */

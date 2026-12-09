@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import ThemeToggle from '@/components/ThemeToggle';
+import Icone from '@/components/Icone';
 import { initiale } from '@/lib/access';
 
 type Categorie = { slug: string; nom: string; emoji: string };
@@ -14,7 +15,7 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
 
   const lien = (href: string, icone: string, libelle: string, verrouille = false) => (
     <Link key={href + libelle} href={href} onClick={fermer} className="nav-item">
-      <span className="ico">{icone}</span>
+      <span className="ico"><Icone e={icone} /></span>
       {libelle}
       {verrouille && !acces && <span className="lock">🔒</span>}
     </Link>
@@ -74,7 +75,7 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         <h4>Compte</h4>
         {lien('/espace/profil', '👤', 'Mon profil')}
         <a href="/deconnexion" className="nav-item">
-          <span className="ico">🚪</span>Se déconnecter
+          <span className="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg></span>Se déconnecter
         </a>
       </nav>
     </>

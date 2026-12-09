@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Icone from '@/components/Icone';
 
 const liens = [
   ['/espace', '🏠', 'Accueil'],
@@ -13,7 +14,7 @@ export default function BottomNav() {
     <nav className="tabbar">
       {liens.map(([href, ico, label]) => (
         <Link key={href} href={href}>
-          <span>{ico}</span>
+          <span><Icone e={ico} /></span>
           {label}
         </Link>
       ))}
