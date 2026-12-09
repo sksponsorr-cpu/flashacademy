@@ -69,7 +69,7 @@ export default function HeroVideo() {
       />
       <div ref={voile} className="hero-veil" aria-hidden="true" />
       <style>{`
-        .hero-video{position:fixed;inset:0;width:100vw;height:100vh;height:100svh;object-fit:cover;object-position:center 30%;z-index:0;pointer-events:none;opacity:.9}
+        .hero-video{position:fixed;inset:0;width:100%;height:100vh;height:100svh;object-fit:cover;object-position:center 30%;z-index:0;pointer-events:none;opacity:.9}
         .hero-veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.35) 0%,rgba(5,6,11,.55) 60%,#05060b 100%)}
         .lp .hero{position:relative;z-index:1}
       `}</style>

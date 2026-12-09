@@ -28,7 +28,7 @@ export default async function Accueil() {
   return (
     <div className="lp">
       <style>{`
-        .lp{--bg:#05060b;--card:#0f1220;--line:rgba(255,255,255,.08);--text:#f4f5f8;--muted:#9aa1b5;--blue:#4f8cff;--violet:#8b5cf6;--ease:cubic-bezier(.16,1,.3,1);background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;margin:-24px -20px;overflow-x:hidden}
+        .lp{--bg:#05060b;--card:#0f1220;--line:rgba(255,255,255,.08);--text:#f4f5f8;--muted:#9aa1b5;--blue:#4f8cff;--violet:#8b5cf6;--ease:cubic-bezier(.16,1,.3,1);background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;margin:-24px -20px;overflow-x:clip;max-width:100vw;box-sizing:border-box}
         .lp *{box-sizing:border-box}
         .lp a{color:inherit;text-decoration:none}
         .lp .container{width:min(1180px,calc(100% - 40px));margin:0 auto}
