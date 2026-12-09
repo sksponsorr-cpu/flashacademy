@@ -1,0 +1,80 @@
+/* Style « Apple » : mouvements doux, surfaces translucides, typographie nette.
+   S'ajoute à globals.css. Respecte le réglage « réduire les animations » du téléphone. */
+
+:root {
+  --ease-apple: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --surface: color-mix(in srgb, var(--card) 82%, transparent);
+  --ombre-douce: 0 1px 2px rgba(0, 0, 0, .04), 0 10px 34px rgba(0, 0, 0, .08);
+}
+
+/* Typographie : titres plus serrés, lecture plus aérée */
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv11", "ss01";
+}
+h1, h2, h3 { letter-spacing: -.02em; }
+h1 { font-weight: 700; }
+p { line-height: 1.55; }
+
+/* Cartes : surface translucide, bord fin, ombre douce */
+.card {
+  background: var(--surface);
+  -webkit-backdrop-filter: saturate(170%) blur(18px);
+  backdrop-filter: saturate(170%) blur(18px);
+  border: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  border-radius: 22px;
+  box-shadow: var(--ombre-douce);
+  transition: transform .45s var(--ease-apple), box-shadow .45s var(--ease-apple), border-color .3s;
+}
+.card.lift:hover {
+  transform: translateY(-4px) scale(1.005);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .05), 0 22px 48px rgba(0, 0, 0, .14);
+}
+
+/* Entrée des contenus : léger glissement, sans bloquer la lecture */
+@keyframes apple-entree {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.card, h1, .steps, .bar {
+  animation: apple-entree .7s var(--ease-apple) both;
+}
+.card:nth-of-type(2) { animation-delay: .05s; }
+.card:nth-of-type(3) { animation-delay: .1s; }
+.card:nth-of-type(4) { animation-delay: .15s; }
+
+/* Boutons : retour tactile fluide */
+.btn {
+  transition: transform .25s var(--ease-spring), filter .25s, box-shadow .3s var(--ease-apple);
+}
+.btn:hover { box-shadow: 0 12px 28px rgba(79, 140, 255, .32); }
+.btn:active { transform: scale(.96); }
+.btn.ghost:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+
+/* Navigation : pastilles et liens qui se teintent doucement */
+.steps a, .adm-nav a {
+  transition: background .3s var(--ease-apple), color .3s, transform .3s var(--ease-apple);
+}
+.steps a:active, .adm-nav a:active { transform: scale(.97); }
+
+/* Champs : bord qui s'éclaire au toucher */
+input, select, textarea {
+  transition: border-color .25s, box-shadow .25s;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* Réduire les animations si le téléphone le demande */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

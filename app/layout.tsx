@@ -1,4 +1,5 @@
 import './globals.css';
+import './apple-motion.css';
 
 export const metadata = {
   title: 'Flash Academy',
