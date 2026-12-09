@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import Certifie from '@/components/Certifie';
+import BoutonJaime from '@/components/BoutonJaime';
 import {
   repondreCommentaire,
-  basculerLike,
   modifierCommentaire,
   supprimerCommentaire,
 } from '@/app/espace/commentaires-actions';
@@ -59,13 +59,7 @@ function Ligne({
         <p className="fc-txt">{c.contenu}</p>
         <div className="fc-actions">
           {acces ? (
-            <form action={basculerLike}>
-              <input type="hidden" name="comment" value={c.id} />
-              <input type="hidden" name="cours" value={cours} />
-              <button type="submit" className={`fc-like ${c.aime ? 'on' : ''}`}>
-                {c.aime ? '♥' : '♡'} {c.likes || 0}
-              </button>
-            </form>
+            <BoutonJaime commentId={c.id} cours={cours} aime={!!c.aime} total={c.likes || 0} />
           ) : (
             <span className="fc-like">♡ {c.likes || 0}</span>
           )}

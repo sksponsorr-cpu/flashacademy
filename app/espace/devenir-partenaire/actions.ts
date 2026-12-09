@@ -1,7 +1,7 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { session } from '@/lib/session';
 import { supabaseService } from '@/lib/supabase/service';
 import { estAdmin } from '@/lib/access';
@@ -15,7 +15,15 @@ const txt = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const liste = (f: FormData, k: string) => f.getAll(k).map(String).filter(Boolean);
 
 // Envoi d'une demande : tout est revérifié côté serveur, jamais seulement dans le navigateur.
-export async function enregistrerDemande(formData: FormData) {
+export async function enregistrerDemande(formData: FormData): Promise<{ ok: boolean; message?: string }> {
+  try {
+    return await enregistrerDemandeInterne(formData);
+  } catch (e: any) {
+    return { ok: false, message: e?.message || 'Une erreur est survenue.' };
+  }
+}
+
+async function enregistrerDemandeInterne(formData: FormData): Promise<{ ok: boolean; message?: string }> {
   const { supabase, user } = await session();
   if (!user) redirect('/connexion');
 
@@ -67,6 +75,7 @@ export async function enregistrerDemande(formData: FormData) {
     date_preuve: datePreuve,
   });
   if (error) throw new Error('Envoi impossible : ' + error.message);
+  return { ok: true };
 
 }
 

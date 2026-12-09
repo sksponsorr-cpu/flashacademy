@@ -74,10 +74,14 @@ export default function DevenirPartenaire({ userId }: Props) {
       fd.set('video_camera', cheminCamera);
       fd.set('video_ecran', cheminEcran);
       fd.set('date_preuve', datePreuve);
-      await enregistrerDemande(fd);
-
+      const r = await enregistrerDemande(fd);
+      if (!r.ok) {
+        setEnvoi('erreur');
+        setMessage(r.message || 'Envoi impossible.');
+        return;
+      }
       setEnvoi('ok');
-      setEtape(TOTAL);
+      setEtape(8);
     } catch (e: any) {
       setEnvoi('erreur');
       setMessage(e?.message || 'Une erreur est survenue.');
@@ -249,7 +253,7 @@ export default function DevenirPartenaire({ userId }: Props) {
         </section>
       )}
 
-      {etape === TOTAL && (
+      {etape === 8 && (
         <section style={{ textAlign: 'center', padding: '30px 0' }}>
           <h1>Demande reçue.</h1>
           <p className="muted">L’équipe vérifie tes vidéos. Tu recevras une réponse dans les 48 heures.</p>

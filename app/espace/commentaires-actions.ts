@@ -89,31 +89,30 @@ export async function supprimerCommentaire(formData: FormData) {
   revalidatePath(`/espace/formations/${cours}`);
 }
 
-// J'aime / je n'aime plus. Les droits sont vérifiés ici, puis l'écriture passe par le
-// client à privilèges élevés (table comment_likes protégée aussi par schema.sql).
-export async function basculerLike(formData: FormData) {
+// J'aime / je n'aime plus. Renvoie le nouvel état pour une mise à jour instantanée côté navigateur.
+export async function basculerLike(comment: string, cours: string, aimeActuel: boolean) {
   const { supabase, user, profil } = await session();
-  if (!user) return;
+  if (!user) return { ok: false as const, aime: aimeActuel, total: 0 };
 
-  const comment = String(formData.get('comment') || '');
-  const cours = String(formData.get('cours') || '');
-  if (!comment) return;
+  const id = String(comment || '');
+  if (!id) return { ok: false as const, aime: aimeActuel, total: 0 };
 
-  const { data: c } = await supabase.from('commentaires_module').select('module_id').eq('id', comment).maybeSingle();
-  if (!c || !(await peutCommenterModule(supabase, Number(c.module_id), profil))) return;
-
-  const db = supabaseService();
-  const { data: existant } = await db
-    .from('comment_likes')
-    .select('comment_id')
-    .match({ comment_id: comment, user_id: user.id })
-    .maybeSingle();
-
-  if (existant) {
-    await db.from('comment_likes').delete().match({ comment_id: comment, user_id: user.id });
-  } else {
-    await db.from('comment_likes').insert({ comment_id: comment, user_id: user.id });
+  const { data: c } = await supabase.from('commentaires_module').select('module_id').eq('id', id).maybeSingle();
+  if (!c || !(await peutCommenterModule(supabase, Number(c.module_id), profil))) {
+    return { ok: false as const, aime: aimeActuel, total: 0 };
   }
 
-  revalidatePath(`/espace/formations/${cours}`);
+  const db = supabaseService();
+  let ok: boolean;
+  if (aimeActuel) {
+    const { error } = await db.from('comment_likes').delete().match({ comment_id: id, user_id: user.id });
+    ok = !error;
+  } else {
+    const { error } = await db.from('comment_likes').insert({ comment_id: id, user_id: user.id });
+    ok = !error;
+  }
+
+  const { count } = await db.from('comment_likes').select('user_id', { count: 'exact', head: true }).eq('comment_id', id);
+  void cours;
+  return { ok, aime: ok ? !aimeActuel : aimeActuel, total: count ?? 0 };
 }
