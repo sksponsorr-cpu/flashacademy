@@ -1,5 +1,7 @@
 'use client';
 
+import { avantagesAffiches } from '@/lib/offres-avantages';
+
 import { useState } from 'react';
 import { fcfa } from '@/lib/access';
 import { TAUX, convertir } from '@/lib/devises';
@@ -140,14 +142,14 @@ export default function OffresFlow({
           </div>
           <h3 className="anim" style={{ ['--d' as any]: '200ms', marginTop: 26 }}>Ce que vous recevez</h3>
           <ul className="liste-avantages">
-            {(choisie.feat || []).map((f, i) => (
+            {avantagesAffiches(choisie.feat, choisie.name, choisie.per).map((f, i) => (
               <li key={f} className="anim" style={{ ['--d' as any]: `${300 + i * 140}ms` }}>
                 <span className="coche">✓</span>
                 <span>{f}</span>
               </li>
             ))}
           </ul>
-          <div className="anim" style={{ ['--d' as any]: `${400 + (choisie.feat || []).length * 140}ms`, marginTop: 30 }}>
+          <div className="anim" style={{ ['--d' as any]: `${400 + avantagesAffiches(choisie.feat, choisie.name, choisie.per).length * 140}ms`, marginTop: 30 }}>
             <button type="button" className="bouton-principal" onClick={() => setEtape('paiement')}>
               Continuer
             </button>

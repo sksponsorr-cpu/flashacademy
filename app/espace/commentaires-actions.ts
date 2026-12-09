@@ -4,19 +4,21 @@ import { revalidatePath } from 'next/cache';
 import { session } from '@/lib/session';
 import { peutAcceder, estAdmin } from '@/lib/access';
 import { supabaseService } from '@/lib/supabase/service';
+import { peutCommenterModule } from '@/lib/commentaires-acces';
 
 const CONTENU_MAX = 1000;
 
 // Réponse à un commentaire de premier niveau, toujours rattachée au même module.
 export async function repondreCommentaire(formData: FormData) {
   const { supabase, user, profil } = await session();
-  if (!user || !peutAcceder(profil)) return;
+  if (!user) return;
 
   const module = Number(formData.get('module'));
   const parent = String(formData.get('parent') || '');
   const cours = String(formData.get('cours') || '');
   const contenu = String(formData.get('contenu') || '').trim().slice(0, CONTENU_MAX);
   if (!module || !parent || !contenu) return;
+  if (!(await peutCommenterModule(supabase, module, profil))) return;
 
   // Le commentaire parent doit exister, être sur CE module, et être de premier niveau.
   const { data: parentRow } = await supabase
@@ -90,12 +92,15 @@ export async function supprimerCommentaire(formData: FormData) {
 // J'aime / je n'aime plus. Les droits sont vérifiés ici, puis l'écriture passe par le
 // client à privilèges élevés (table comment_likes protégée aussi par schema.sql).
 export async function basculerLike(formData: FormData) {
-  const { user, profil } = await session();
-  if (!user || !peutAcceder(profil)) return;
+  const { supabase, user, profil } = await session();
+  if (!user) return;
 
   const comment = String(formData.get('comment') || '');
   const cours = String(formData.get('cours') || '');
   if (!comment) return;
+
+  const { data: c } = await supabase.from('commentaires_module').select('module_id').eq('id', comment).maybeSingle();
+  if (!c || !(await peutCommenterModule(supabase, Number(c.module_id), profil))) return;
 
   const db = supabaseService();
   const { data: existant } = await db

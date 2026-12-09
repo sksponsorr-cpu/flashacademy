@@ -243,8 +243,8 @@ export default function CoursInteractif({
                 <p className="cf-empty">Les commentaires s’ouvrent avec le module choisi.</p>
               ) : (
                 <>
-                  <FilCommentaires items={avisDuModule as any} cours={String(courseId)} module={mod.id} acces={acces} moiId={moiId} admin={estAdmin} />
-                  {acces && (
+                  <FilCommentaires items={avisDuModule as any} cours={String(courseId)} module={mod.id} acces={!!moiId} moiId={moiId} admin={estAdmin} />
+                  {!!moiId && (
                     <form action={envoyerCommentaire} className="cf-compose">
                       <input type="hidden" name="module" value={mod.id} />
                       <input type="hidden" name="cours" value={courseId} />

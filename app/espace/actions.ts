@@ -1,5 +1,7 @@
 'use server';
 
+import { peutCommenterModule } from '@/lib/commentaires-acces';
+
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { session } from '@/lib/session';
@@ -754,12 +756,13 @@ export async function sauverCertification(formData: FormData) {
 
 export async function publierCommentaire(formData: FormData) {
   const { supabase, user, profil } = await session();
-  if (!user || !aAcces(profil)) return;
+  if (!user) return;
 
   const moduleId = Number(txt(formData, 'module'));
   const courseId = txt(formData, 'cours');
   const contenu = txt(formData, 'contenu').slice(0, 1000);
   if (!contenu || !moduleId) return;
+  if (!(await peutCommenterModule(supabase, moduleId, profil))) return;
 
   // Insertion avec la session de la personne : les règles de la base (schema.sql) s'appliquent.
   const { error } = await supabase

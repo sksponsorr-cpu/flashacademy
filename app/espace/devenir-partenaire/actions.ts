@@ -68,7 +68,6 @@ export async function enregistrerDemande(formData: FormData) {
   });
   if (error) throw new Error('Envoi impossible : ' + error.message);
 
-  revalidatePath('/espace/devenir-partenaire');
 }
 
 // Décision de l'administrateur. Une validation donne le rôle partenaire.
