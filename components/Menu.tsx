@@ -73,7 +73,10 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         {admin && lien('/espace/admin/partenaires', '📋', 'Demandes partenaires')}
 
         <h4>Compte</h4>
+        {lien('/espace/progression', '📈', 'Ma progression')}
         {lien('/espace/profil', '👤', 'Mon profil')}
+        {partenaire && lien('/espace/formateur/statistiques', '📊', 'Mes statistiques formateur')}
+        {lien('/aide', '❔', 'Aide et FAQ')}
         <a href="/deconnexion" className="nav-item">
           <span className="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg></span>Se déconnecter
         </a>
