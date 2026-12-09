@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { AccueilVideo, AccueilCompte } from '@/components/AccueilWidgets';
 import StatsAccueil from '@/components/StatsAccueil';
 import Reveal from '@/components/Reveal';
+import HeroVideo from '@/components/HeroVideo';
 import { createClient } from '@/lib/supabase/server';
 import { fcfa } from '@/lib/access';
 
@@ -140,6 +141,7 @@ export default async function Accueil() {
       </nav>
 
       <header className="hero">
+        <HeroVideo />
         <div className="glow" />
         <div className="container" style={{ position: 'relative' }}>
           <span className="pill"><span className="dot" /><b>Nouveau</b> Formations TikTok, Instagram et vente en ligne</span>
