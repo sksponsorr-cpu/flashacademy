@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { avantagesAffiches } from '@/lib/offres-avantages';
 import { AccueilVideo, AccueilCompte } from '@/components/AccueilWidgets';
 import StatsAccueil from '@/components/StatsAccueil';
 import Reveal from '@/components/Reveal';
@@ -17,7 +18,7 @@ export default async function Accueil() {
   const [{ data: reg }, { data: offres }, { data: cours }] = await Promise.all([
     supabase.from('settings').select('value').eq('key', 'accueil').maybeSingle(),
     supabase.from('offers').select('id,name,price,per,feat,best').order('price'),
-    supabase.from('courses').select('id,title,level,emoji').order('id').limit(3),
+    supabase.from('courses').select('id,title,level,emoji,thumb').eq('statut','published').order('id').limit(6),
   ]);
 
   const saisi: any = reg?.value || {};
@@ -215,12 +216,19 @@ export default async function Accueil() {
             {(cours || []).map((c: any, i: number) => (
               <Reveal key={c.id} delai={i * 120}>
                 <Link className="carte" href={`/espace/formations/${c.id}`}>
-                  <div className="ico">{c.emoji || '🎓'}</div>
+                  {c.thumb ? (
+                    <img src={c.thumb} alt={c.title} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 14, marginBottom: 14 }} />
+                  ) : (
+                    <div className="ico">{c.emoji || '🎓'}</div>
+                  )}
                   <h3>{c.title}</h3>
                   <p>{c.level || 'Tous niveaux'} · Découvrir la formation →</p>
                 </Link>
               </Reveal>
             ))}
+          </div>
+          <div style={{ textAlign: 'center', marginTop: 28 }}>
+            <Link className="btn btn-ghost" href="/formations">Voir toutes les formations →</Link>
           </div>
         </div>
       </section>
@@ -267,7 +275,7 @@ export default async function Accueil() {
                 <h3>{o.name}</h3>
                 <div className="prix">{fcfa(o.price)} <small>{o.per}</small></div>
                 <ul>
-                  {(o.feat || []).map((f: string) => (
+                  {avantagesAffiches(o.feat, o.name, o.per).map((f: string) => (
                     <li key={f}>{f}</li>
                   ))}
                 </ul>

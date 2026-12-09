@@ -1,21 +1,22 @@
 import { createClient } from '@/lib/supabase/server';
 import Compteur from '@/components/Compteur';
 
-type Stats = { membres?: number; modules_termines?: number; formations?: number };
-
 // Chiffres réels, lus depuis la base à chaque visite de l'accueil.
+// Le nombre de formations est compté directement (formations publiées), sans dépendre d'une fonction.
 export default async function StatsAccueil() {
   const supabase = createClient();
-  const { data, error } = await supabase.rpc('stats_publiques');
+  const [{ data, error }, { count: formations }] = await Promise.all([
+    supabase.rpc('stats_publiques'),
+    supabase.from('courses').select('id', { count: 'exact', head: true }).eq('statut', 'published'),
+  ]);
 
-  // Si la fonction n'est pas encore installée, on n'affiche rien plutôt qu'un faux chiffre.
   if (error || !data) return null;
 
-  const s = data as Stats;
+  const s = data as { membres?: number; modules_termines?: number };
   const items: [string, number][] = [
     ['membres inscrits', s.membres ?? 0],
     ['modules terminés', s.modules_termines ?? 0],
-    ['formations disponibles', s.formations ?? 0],
+    ['formations disponibles', formations ?? 0],
   ];
 
   return (
