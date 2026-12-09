@@ -1,6 +1,11 @@
 import Link from 'next/link';
 import Certifie from '@/components/Certifie';
-import { repondreCommentaire, basculerLike } from '@/app/espace/commentaires-actions';
+import {
+  repondreCommentaire,
+  basculerLike,
+  modifierCommentaire,
+  supprimerCommentaire,
+} from '@/app/espace/commentaires-actions';
 
 export type Fil = {
   id: string;
@@ -24,7 +29,24 @@ const quand = (d: string) => {
   return x.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 };
 
-function Ligne({ c, cours, module, acces }: { c: Fil; cours: string; module: number; acces: boolean }) {
+function Ligne({
+  c,
+  cours,
+  module,
+  acces,
+  moiId,
+  admin,
+}: {
+  c: Fil;
+  cours: string;
+  module: number;
+  acces: boolean;
+  moiId?: string;
+  admin?: boolean;
+}) {
+  const estAuteur = !!moiId && moiId === c.auteur_id;
+  const peutSupprimer = estAuteur || !!admin;
+
   return (
     <div className="fc-ligne">
       <div className="fc-av">{(c.auteur || '?').charAt(0).toUpperCase()}</div>
@@ -54,8 +76,29 @@ function Ligne({ c, cours, module, acces }: { c: Fil; cours: string; module: num
                 <input type="hidden" name="parent" value={c.id} />
                 <input type="hidden" name="module" value={module} />
                 <input type="hidden" name="cours" value={cours} />
-                <textarea name="contenu" rows={2} required placeholder={`Répondre à ${c.auteur}…`} />
+                <textarea name="contenu" rows={2} required maxLength={1000} placeholder={`Répondre à ${c.auteur}…`} />
                 <button className="btn sm" type="submit">Envoyer</button>
+              </form>
+            </details>
+          )}
+          {estAuteur && (
+            <details className="fc-rep">
+              <summary>Modifier</summary>
+              <form action={modifierCommentaire}>
+                <input type="hidden" name="id" value={c.id} />
+                <input type="hidden" name="cours" value={cours} />
+                <textarea name="contenu" rows={2} required maxLength={1000} defaultValue={c.contenu} />
+                <button className="btn sm" type="submit">Enregistrer</button>
+              </form>
+            </details>
+          )}
+          {peutSupprimer && (
+            <details className="fc-rep">
+              <summary>Supprimer</summary>
+              <form action={supprimerCommentaire}>
+                <input type="hidden" name="id" value={c.id} />
+                <input type="hidden" name="cours" value={cours} />
+                <button className="btn sm" type="submit">Confirmer la suppression</button>
               </form>
             </details>
           )}
@@ -70,11 +113,15 @@ export default function FilCommentaires({
   cours,
   module,
   acces,
+  moiId,
+  admin,
 }: {
   items: Fil[];
   cours: string;
   module: number;
   acces: boolean;
+  moiId?: string;
+  admin?: boolean;
 }) {
   if (items.length === 0) {
     return <p className="muted">Soyez le premier à commenter ce module.</p>;
@@ -107,11 +154,11 @@ export default function FilCommentaires({
       `}</style>
       {racines.map((r) => (
         <div key={r.id}>
-          <Ligne c={r} cours={cours} module={module} acces={acces} />
+          <Ligne c={r} cours={cours} module={module} acces={acces} moiId={moiId} admin={admin} />
           {reponsesDe(r.id).length > 0 && (
             <div className="fc-reps">
               {reponsesDe(r.id).map((x) => (
-                <Ligne key={x.id} c={x} cours={cours} module={module} acces={acces} />
+                <Ligne key={x.id} c={x} cours={cours} module={module} acces={acces} moiId={moiId} admin={admin} />
               ))}
             </div>
           )}
