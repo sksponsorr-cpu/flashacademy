@@ -81,25 +81,32 @@ function Ligne({
               </form>
             </details>
           )}
-          {estAuteur && (
-            <details className="fc-rep">
-              <summary>Modifier</summary>
-              <form action={modifierCommentaire}>
-                <input type="hidden" name="id" value={c.id} />
-                <input type="hidden" name="cours" value={cours} />
-                <textarea name="contenu" rows={2} required maxLength={1000} defaultValue={c.contenu} />
-                <button className="btn sm" type="submit">Enregistrer</button>
-              </form>
-            </details>
-          )}
-          {peutSupprimer && (
-            <details className="fc-rep">
-              <summary>Supprimer</summary>
-              <form action={supprimerCommentaire}>
-                <input type="hidden" name="id" value={c.id} />
-                <input type="hidden" name="cours" value={cours} />
-                <button className="btn sm" type="submit">Confirmer la suppression</button>
-              </form>
+          {(estAuteur || peutSupprimer) && (
+            <details className="fc-menu">
+              <summary aria-label="Options du commentaire">⋯</summary>
+              <div className="fc-pop" role="menu">
+                {estAuteur && (
+                  <details className="fc-item">
+                    <summary>Modifier</summary>
+                    <form action={modifierCommentaire}>
+                      <input type="hidden" name="id" value={c.id} />
+                      <input type="hidden" name="cours" value={cours} />
+                      <textarea name="contenu" rows={3} required maxLength={1000} defaultValue={c.contenu} />
+                      <button className="fc-enreg" type="submit">Enregistrer</button>
+                    </form>
+                  </details>
+                )}
+                {peutSupprimer && (
+                  <details className="fc-item fc-danger">
+                    <summary>Supprimer</summary>
+                    <form action={supprimerCommentaire}>
+                      <input type="hidden" name="id" value={c.id} />
+                      <input type="hidden" name="cours" value={cours} />
+                      <button className="fc-enreg danger" type="submit">Confirmer la suppression</button>
+                    </form>
+                  </details>
+                )}
+              </div>
             </details>
           )}
         </div>
@@ -150,6 +157,22 @@ export default function FilCommentaires({
         .fc-rep form{display:grid;gap:8px;margin-top:10px}
         .fc-rep textarea{margin-top:0}
         .fc-rep button{justify-self:end}
+        .fc-menu{position:relative;margin-left:auto}
+        .fc-menu>summary{list-style:none;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:18px;line-height:1;background:transparent;transition:background .2s}
+        .fc-menu>summary::-webkit-details-marker{display:none}
+        .fc-menu>summary:hover{background:var(--soft)}
+        .fc-pop{position:absolute;right:0;top:34px;z-index:5;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.18);animation:fc-in .25s cubic-bezier(.22,1,.36,1)}
+        @keyframes fc-in{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+        .fc-item>summary{list-style:none;cursor:pointer;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--text)}
+        .fc-item>summary::-webkit-details-marker{display:none}
+        .fc-item>summary:hover{background:var(--soft)}
+        .fc-item[open]{padding-bottom:8px}
+        .fc-item form{display:grid;gap:8px;padding:4px 10px 0}
+        .fc-item textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;font-size:14px;background:var(--bg);color:var(--text);resize:vertical}
+        .fc-item textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
+        .fc-enreg{justify-self:end;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--accent);cursor:pointer}
+        .fc-enreg.danger{background:var(--red)}
+        .fc-danger>summary{color:var(--red)}
         .fc-reps{margin:12px 0 0 50px;display:grid;gap:14px;padding-left:14px;border-left:2px solid var(--line)}
       `}</style>
       {racines.map((r) => (

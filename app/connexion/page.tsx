@@ -8,7 +8,7 @@ const ERREURS: Record<string, string> = {
   motdepasse: 'Le mot de passe doit contenir au moins 8 caractères.',
 };
 
-export default function Connexion({ searchParams }: { searchParams: { erreur?: string; onglet?: string } }) {
+export default function Connexion({ searchParams }: { searchParams: { erreur?: string; onglet?: string; next?: string } }) {
   const inscription = searchParams.onglet === 'inscription';
   return (
     <>
@@ -46,6 +46,7 @@ export default function Connexion({ searchParams }: { searchParams: { erreur?: s
             </form>
           ) : (
             <form action={seConnecter}>
+              <input type="hidden" name="next" value={searchParams.next && searchParams.next.startsWith('/') && !searchParams.next.startsWith('//') ? searchParams.next : '/espace'} />
               <label>Adresse email</label>
               <input name="email" type="email" required autoComplete="email" placeholder="vous@exemple.com" />
               <label>Mot de passe</label>

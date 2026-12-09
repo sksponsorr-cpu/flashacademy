@@ -5,15 +5,20 @@ import { createClient } from '@/lib/supabase/server';
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
+// N'accepte que les chemins internes du site (pas de lien vers un autre domaine).
+const cheminSur = (v: string) => (v.startsWith('/') && !v.startsWith('//') ? v : '/espace');
+
 export async function seConnecter(formData: FormData) {
   const supabase = createClient();
   const email = txt(formData, 'email');
+  const suite = cheminSur(txt(formData, 'next'));
   const { error } = await supabase.auth.signInWithPassword({ email, password: txt(formData, 'motdepasse') });
   if (error) {
+    const retour = suite !== '/espace' ? `&next=${encodeURIComponent(suite)}` : '';
     if (/confirm/i.test(error.message)) redirect('/connexion?info=confirme');
-    redirect('/connexion?erreur=identifiants');
+    redirect(`/connexion?erreur=identifiants${retour}`);
   }
-  redirect('/espace');
+  redirect(suite);
 }
 
 export async function creerCompte(formData: FormData) {

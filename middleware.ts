@@ -20,7 +20,12 @@ export async function middleware(request: NextRequest) {
       },
     }
   );
-  await supabase.auth.getUser();
+  const { data } = await supabase.auth.getUser();
+  const chemin = request.nextUrl.pathname;
+  if (!data.user && chemin.startsWith('/espace')) {
+    const dest = chemin + request.nextUrl.search;
+    return NextResponse.redirect(new URL(`/connexion?next=${encodeURIComponent(dest)}`, request.url));
+  }
   return response;
 }
 
