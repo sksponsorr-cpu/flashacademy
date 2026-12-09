@@ -134,7 +134,7 @@ export default async function Accueil() {
 
       <nav className="nav" id="lp-nav">
         <div className="container nav-in">
-          <Link className="logo" href="/"><img src="/logo.svg" alt="" width={26} height={26} style={{ borderRadius: 8 }} />Flash Academy</Link>
+          <Link className="logo" href="/"><img src="/logo-512.png" alt="" width={34} height={34} style={{ borderRadius: 10, objectFit: 'cover' }} />Flash Academy</Link>
           <div className="links">
             <a href="/formations">Formations</a>
             <a href="/offres">Offres</a>
