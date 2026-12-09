@@ -409,12 +409,30 @@ export async function supprimerFormation(formData: FormData) {
 
 // ---------- Offres ----------
 
+// Prix saisi avec espaces ou séparateurs (« 10 000 », « 10.000 ») : converti en nombre.
+function parsePrix(v: string): number {
+  return Number(v.replace(/[\s\u00a0.,]/g, ''));
+}
+
+// Avantages suggérés quand l'administrateur n'en a pas saisi : évite de tout retaper.
+const AVANTAGES_PRO = ['Toutes les formations incluses', 'Accompagnement personnalisé', 'Accès aux replays des sessions live', 'Priorité sur les nouvelles formations', 'Badge membre pro'];
+const AVANTAGES_ANNUEL = ['Toutes les formations incluses', 'Accès aux sessions live', 'Replays illimités', 'Deux mois offerts par rapport au mensuel', 'Accès à la communauté'];
+const AVANTAGES_MENSUEL = ['Accès aux formations', 'Accès à la communauté', 'Sans engagement, résiliable à tout moment'];
+
+function avantagesPourOffre(feat: string[], nom: string, per: string): string[] {
+  if (feat.length) return feat;
+  const t = `${nom} ${per}`.toLowerCase();
+  if (t.includes('pro')) return AVANTAGES_PRO;
+  if (t.includes('annuel') || t.includes('an')) return AVANTAGES_ANNUEL;
+  return AVANTAGES_MENSUEL;
+}
+
 export async function ajouterOffre(formData: FormData) {
   const { supabase } = await admin();
 
   const best = formData.get('meilleure') === 'on';
   const nom = txt(formData, 'nom');
-  const prix = Number(txt(formData, 'prix'));
+  const prix = parsePrix(txt(formData, 'prix'));
 
   if (!nom || !Number.isFinite(prix) || prix <= 0) {
     throw new Error('Nom ou prix invalide.');
@@ -435,7 +453,7 @@ export async function ajouterOffre(formData: FormData) {
       name: nom,
       price: prix,
       per: txt(formData, 'periode'),
-      feat: lignes(txt(formData, 'avantages')),
+      feat: avantagesPourOffre(lignes(txt(formData, 'avantages')), nom, txt(formData, 'periode')),
       best,
     });
 
@@ -760,6 +778,8 @@ export async function modifierOffre(formData: FormData) {
 
   const id = txt(formData, 'id');
   const best = formData.get('meilleure') === 'on';
+  const prix = parsePrix(txt(formData, 'prix'));
+  if (!Number.isFinite(prix) || prix <= 0) throw new Error('Prix invalide : saisis un montant, par exemple 10000.');
 
   if (best) {
     const { error } = await supabase
@@ -774,9 +794,9 @@ export async function modifierOffre(formData: FormData) {
     .from('offers')
     .update({
       name: txt(formData, 'nom'),
-      price: Number(txt(formData, 'prix')) || 0,
+      price: prix,
       per: txt(formData, 'periode'),
-      feat: lignes(txt(formData, 'avantages')),
+      feat: avantagesPourOffre(lignes(txt(formData, 'avantages')), txt(formData, 'nom'), txt(formData, 'periode')),
       best,
     })
     .eq('id', id);

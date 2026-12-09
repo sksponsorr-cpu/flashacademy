@@ -231,6 +231,20 @@ export default async function Accueil() {
         </div>
       </section>
 
+      {(saisi.fondateur_nom || saisi.fondateur) && (
+        <section className="bloc" style={{ paddingTop: 40 }}>
+          <div style={{ maxWidth: 900, margin: '0 auto', display: 'grid', gap: 24, alignItems: 'center', gridTemplateColumns: 'minmax(0,1fr)' }}>
+            {saisi.fondateur_photo && (
+              <img src={saisi.fondateur_photo} alt={saisi.fondateur_nom || 'Fondateur'} style={{ width: 'min(320px,70vw)', justifySelf: 'center', borderRadius: 24, objectFit: 'cover', aspectRatio: '4 / 5' }} />
+            )}
+            <div style={{ textAlign: 'center' }}>
+              <p className="pill" style={{ display: 'inline-block' }}>Le fondateur</p>
+              {saisi.fondateur_nom && <h2 style={{ fontSize: 'clamp(26px,4vw,36px)', margin: '12px 0 14px', letterSpacing: '-.02em' }}>{saisi.fondateur_nom}</h2>}
+              {saisi.fondateur && <p className="sub" style={{ margin: '0 auto', maxWidth: 640, whiteSpace: 'pre-line' }}>{saisi.fondateur}</p>}
+            </div>
+          </div>
+        </section>
+      )}
       <section className="bloc" id="offres">
         <div className="container">
           <Reveal className="titre-sec">
