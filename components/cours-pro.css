@@ -14,3 +14,7 @@
   .cf-layout { grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
   .cf-side { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow: auto; }
 }
+
+/* Titre de la formation : taille modérée, pour ne pas écraser le contenu */
+.cf-titre h1 { font-size: clamp(20px, 4.2vw, 26px); line-height: 1.2; letter-spacing: -.02em; margin: 2px 0 0; }
+.cf-titre .cf-kicker { margin: 0 0 4px; }

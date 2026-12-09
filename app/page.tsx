@@ -53,7 +53,7 @@ export default async function Accueil() {
         .lp .dot{width:7px;height:7px;border-radius:50%;background:#30d158;box-shadow:0 0 10px #30d158;animation:lp-clignote 2s infinite}
         @keyframes lp-clignote{50%{opacity:.4}}
         .lp h1{font-size:clamp(42px,6.4vw,84px);line-height:1.02;letter-spacing:-2.4px;font-weight:750;margin:26px auto 22px;max-width:1000px}
-        .lp h1 .mot{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(8px);animation:lp-mot 1s var(--ease) forwards;animation-delay:var(--d)}
+        .lp h1 .mot{display:inline-block;margin-right:.28em;opacity:0;transform:translateY(.35em);filter:blur(8px);animation:lp-mot 1s var(--ease) forwards;animation-delay:var(--d)}
         @keyframes lp-mot{to{opacity:1;transform:none;filter:none}}
         .lp .grad{background:linear-gradient(120deg,var(--blue) 0%,#a78bfa 55%,var(--violet) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
         .lp .sub{font-size:clamp(16px,1.6vw,19px);color:var(--muted);line-height:1.6;max-width:640px;margin:0 auto 34px;opacity:0;animation:lp-monte 1s var(--ease) .9s forwards}
@@ -147,10 +147,10 @@ export default async function Accueil() {
           <span className="pill"><span className="dot" /><b>Nouveau</b> Formations TikTok, Instagram et vente en ligne</span>
           <h1>
             {TITRE_MOTS.map((m, i) => (
-              <span key={m} className="mot" style={{ ['--d' as any]: `${0.1 + i * 0.15}s` }}>{m} </span>
+              <span key={m} className="mot" style={{ ['--d' as any]: `${0.1 + i * 0.15}s` }}>{m}</span>
             ))}
             {TITRE_COULEUR.map((m, i) => (
-              <span key={m} className="mot grad" style={{ ['--d' as any]: `${0.85 + i * 0.15}s` }}>{m} </span>
+              <span key={m} className="mot grad" style={{ ['--d' as any]: `${0.85 + i * 0.15}s` }}>{m}</span>
             ))}
           </h1>
           <p className="sub">Des formations claires, des modules à votre rythme et une communauté qui avance avec vous. Passez de l’idée à vos premiers résultats.</p>
