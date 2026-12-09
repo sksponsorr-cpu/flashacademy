@@ -251,7 +251,12 @@ export default async function Accueil() {
             <div style={{ textAlign: 'center' }}>
               <p className="pill" style={{ display: 'inline-block' }}>Le fondateur</p>
               {saisi.fondateur_nom && <h2 style={{ fontSize: 'clamp(26px,4vw,36px)', margin: '12px 0 14px', letterSpacing: '-.02em' }}>{saisi.fondateur_nom}</h2>}
-              {saisi.fondateur && <p className="sub" style={{ margin: '0 auto', maxWidth: 640, whiteSpace: 'pre-line' }}>{saisi.fondateur}</p>}
+              {saisi.fondateur && (saisi.fondateur.length > 220 ? (
+                <details style={{ maxWidth: 640, margin: '0 auto' }}>
+                  <summary className="sub" style={{ cursor: 'pointer', listStyle: 'none', margin: 0 }}>{saisi.fondateur.slice(0, 200).trimEnd()}… <span style={{ color: '#4f8cff', fontWeight: 600 }}>Lire la suite</span></summary>
+                  <p className="sub" style={{ margin: '12px 0 0', whiteSpace: 'pre-line' }}>{saisi.fondateur}</p>
+                </details>
+              ) : <p className="sub" style={{ margin: '0 auto', maxWidth: 640, whiteSpace: 'pre-line' }}>{saisi.fondateur}</p>)}
             </div>
           </div>
         </section>

@@ -18,6 +18,20 @@ export default function HeroVideo() {
     const reduit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let pret = false;
     let attente = false;
+    const cible = { current: 0 };
+    let lisse = 0;
+    let image = 0;
+
+    // Lissage : la position suit la cible en douceur, image après image (pas de saut).
+    const boucle = () => {
+      image = 0;
+      if (!pret || reduit || !isFinite(v.duration)) return;
+      lisse += (cible.current - lisse) * 0.18;
+      const t = lisse * v.duration;
+      if (!v.seeking && Math.abs(v.currentTime - t) > 0.02) v.currentTime = t;
+      if (Math.abs(cible.current - lisse) > 0.0005) demarrer();
+    };
+    const demarrer = () => { if (!image) image = requestAnimationFrame(boucle); };
 
     const rendre = () => {
       attente = false;
@@ -25,11 +39,8 @@ export default function HeroVideo() {
       const y = window.scrollY;
 
       // Progression : toute la vidéo est parcourue sur 2,4 écrans de défilement.
-      const p = Math.min(1, Math.max(0, y / (h * 2.4)));
-      if (pret && !reduit && isFinite(v.duration)) {
-        const cible = p * v.duration;
-        if (Math.abs(v.currentTime - cible) > 0.03) v.currentTime = cible;
-      }
+      cible.current = Math.min(1, Math.max(0, y / (h * 2.4)));
+      demarrer();
 
       // Estompage : la vidéo disparaît quand on a dépassé le héros.
       const sortie = Math.min(1, Math.max(0, (y - h * 1.1) / (h * 0.7)));
@@ -50,6 +61,7 @@ export default function HeroVideo() {
     rendre();
 
     return () => {
+      cancelAnimationFrame(image);
       v.removeEventListener('loadeddata', onPret);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
