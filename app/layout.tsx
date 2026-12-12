@@ -1,4 +1,5 @@
 import './globals.css';
+import ReactiviteFormulaires from '@/components/ReactiviteFormulaires';
 import './apple-motion.css';
 
 export const metadata = {
@@ -29,7 +30,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: script }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <ReactiviteFormulaires />{children}</body>
     </html>
   );
 }
