@@ -47,8 +47,6 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         <h4>Espace formation</h4>
         {categories.map((c) => lien(`/espace/formations/categorie/${c.slug}`, c.emoji, c.nom))}
         {lien('/espace/formations', '🔎', 'Rechercher une niche')}
-        {lien('/espace/favoris', '♥', 'Mes favoris')}
-        {lien('/espace/statistiques', '📊', 'Mes statistiques')}
 
         <h4>Communauté</h4>
         {lien('/espace/membres', '👥', 'Membres')}
@@ -75,7 +73,6 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
 
         <h4>Compte</h4>
         {lien('/espace/progression', '📈', 'Ma progression')}
-        {lien('/espace/profil', '👤', 'Mon profil')}
         {partenaire && lien('/espace/formateur/statistiques', '📊', 'Mes statistiques formateur')}
         {lien('/aide', '❔', 'Aide et FAQ')}
         <a href="/deconnexion" className="nav-item">
