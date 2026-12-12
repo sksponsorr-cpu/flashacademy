@@ -14,6 +14,7 @@ export default function ConstructeurFormation({ action, children }: { action: (f
   const [titre, setTitre] = useState('');
   const [niveau, setNiveau] = useState('Débutant');
   const [miniature, setMiniature] = useState('');
+  const [sens, setSens] = useState<'avance' | 'recule'>('avance');
   const [modules, setModules] = useState<Module[]>([{ ...VIDE }]);
 
   const modulesValides = useMemo(() => modules.filter((m) => m.titre.trim()), [modules]);
@@ -38,6 +39,13 @@ export default function ConstructeurFormation({ action, children }: { action: (f
 
   return (
     <form action={action} style={{ display: 'grid', gap: 18 }}>
+      <style>{`
+        @keyframes etape-entree { from { opacity: 0; transform: translateX(18px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+        @keyframes etape-entree-inverse { from { opacity: 0; transform: translateX(-18px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+        .etape-avance { animation: etape-entree .55s cubic-bezier(.22,1,.36,1) both; }
+        .etape-recule { animation: etape-entree-inverse .55s cubic-bezier(.22,1,.36,1) both; }
+        @media (prefers-reduced-motion: reduce) { .etape-avance, .etape-recule { animation: none; } }
+      `}</style>
       <input type="hidden" name="modules" value={JSON.stringify(modulesValides.map((m) => ({ titre: m.titre.trim(), duree: m.duree.trim(), video: m.video.trim(), description: m.description.trim() })))} />
       <input type="hidden" name="titre" value={titre} />
       <input type="hidden" name="niveau" value={niveau} />
@@ -46,14 +54,14 @@ export default function ConstructeurFormation({ action, children }: { action: (f
       <div style={{ display: 'flex', gap: 8 }}>
         {ETAPES.map((nom, i) => (
           <div key={nom} style={{ flex: 1, textAlign: 'center' }}>
-            <div style={{ height: 4, borderRadius: 99, background: i <= etape ? 'linear-gradient(90deg,#4f8cff,#8b5cf6)' : 'var(--line)', transition: 'background .4s' }} />
+            <div style={{ height: 4, borderRadius: 99, background: 'var(--line)', overflow: 'hidden' }}><div style={{ height: '100%', width: i < etape ? '100%' : i === etape ? '100%' : '0%', background: 'linear-gradient(90deg,#4f8cff,#8b5cf6)', transform: i <= etape ? 'scaleX(1)' : 'scaleX(0)', transformOrigin: 'left', transition: 'transform .6s cubic-bezier(.22,1,.36,1)' }} /></div>
             <small style={{ color: i === etape ? 'inherit' : 'var(--muted)', fontWeight: i === etape ? 700 : 500 }}>{i + 1}. {nom}</small>
           </div>
         ))}
       </div>
 
       {etape === 0 && (
-        <section style={{ display: 'grid', gap: 14, animation: 'fc-in .4s cubic-bezier(.22,1,.36,1)' }}>
+        <section key={`e0-${sens}`} className={sens === 'avance' ? 'etape-avance' : 'etape-recule'} style={{ display: 'grid', gap: 14 }}>
           <label>Titre de la formation<input style={champ} value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex : Monétiser sur TikTok" /></label>
           <label>Niveau
             <select style={champ} value={niveau} onChange={(e) => setNiveau(e.target.value)}>
@@ -65,7 +73,7 @@ export default function ConstructeurFormation({ action, children }: { action: (f
       )}
 
       {etape === 1 && (
-        <section style={{ display: 'grid', gap: 14 }}>
+        <section key={`e1-${sens}`} className={sens === 'avance' ? 'etape-avance' : 'etape-recule'} style={{ display: 'grid', gap: 14 }}>
           {modules.map((m, i) => (
             <div key={i} style={{ border: '1px solid var(--line)', borderRadius: 20, padding: 18, display: 'grid', gap: 10, background: 'var(--card, #0f1220)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -89,7 +97,7 @@ export default function ConstructeurFormation({ action, children }: { action: (f
       )}
 
       {etape === 2 && (
-        <section style={{ display: 'grid', gap: 12 }}>
+        <section key={`e2-${sens}`} className={sens === 'avance' ? 'etape-avance' : 'etape-recule'} style={{ display: 'grid', gap: 12 }}>
           <div className="card"><strong>{titre || 'Sans titre'}</strong><div className="muted">{niveau} · {modulesValides.length} module(s)</div></div>
           {modulesValides.map((m, i) => (
             <div key={i} className="card" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
@@ -103,9 +111,9 @@ export default function ConstructeurFormation({ action, children }: { action: (f
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
-        {etape > 0 ? <button type="button" style={bouton(true)} onClick={() => setEtape(etape - 1)}>← Retour</button> : <span />}
+        {etape > 0 ? <button type="button" style={bouton(true)} onClick={() => { setSens('recule'); setEtape(etape - 1); }}>← Retour</button> : <span />}
         {etape < 2 ? (
-          <button type="button" style={{ ...bouton(), opacity: peutAller ? 1 : 0.4 }} disabled={!peutAller} onClick={() => setEtape(etape + 1)}>Continuer →</button>
+          <button type="button" style={{ ...bouton(), opacity: peutAller ? 1 : 0.4 }} disabled={!peutAller} onClick={() => { setSens('avance'); setEtape(etape + 1); }}>Continuer →</button>
         ) : (
           <button type="submit" style={bouton()}>Envoyer pour validation</button>
         )}
