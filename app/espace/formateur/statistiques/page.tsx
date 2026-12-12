@@ -1,45 +1,68 @@
 import { redirect } from 'next/navigation';
 import { session } from '@/lib/session';
+import { BarreTitre, TuilesDefilantes, GraphiqueLigne, CarteSolde, BarreProgres } from '@/components/dashboard/Dashboard';
 
 export const dynamic = 'force-dynamic';
 
 const fcfa = (n: number) => `${Math.round(n).toLocaleString('fr-FR')} FCFA`;
+const heures = (s: number) => (s >= 3600 ? `${(s / 3600).toFixed(1)} h` : `${Math.round(s / 60)} min`);
 
-export default async function Statistiques() {
+export default async function StatistiquesFormateur() {
   const { supabase, user, profil } = await session();
   if (!user) redirect('/connexion');
   if (profil?.role !== 'partenaire' && profil?.role !== 'admin') redirect('/espace');
 
-  const [{ count: abonnes }, { data: formations }, { data: lignes }] = await Promise.all([
+  const { data: cours } = await supabase.from('courses').select('id, title').eq('partner_id', user.id);
+  const ids = (cours || []).map((c: any) => c.id);
+  const jours = Array.from({ length: 14 }, (_, i) => new Date(Date.now() - (13 - i) * 86400000));
+
+  const [{ count: abonnes }, { data: revenus }, { data: visions }] = await Promise.all([
     supabase.from('abonnements_formateurs').select('*', { count: 'exact', head: true }).eq('formateur_id', user.id),
-    supabase.from('courses').select('id, title').eq('partner_id', user.id),
     supabase.from('lignes_commission').select('montant').eq('formateur_id', user.id),
+    ids.length ? supabase.from('visionnages').select('course_id, secondes, created_at').in('course_id', ids) : Promise.resolve({ data: [] as any[] }),
   ]);
 
-  const revenus = (lignes || []).reduce((a: number, l: any) => a + (l.montant || 0), 0);
+  const totalRevenu = (revenus || []).reduce((a: number, l: any) => a + (l.montant || 0), 0);
+  const totalSecondes = (visions || []).reduce((a: number, v: any) => a + (v.secondes || 0), 0);
+  const parJour = jours.map((d) => {
+    const debut = new Date(d); debut.setHours(0, 0, 0, 0);
+    const fin = new Date(debut.getTime() + 86400000);
+    return (visions || []).filter((v: any) => new Date(v.created_at) >= debut && new Date(v.created_at) < fin).reduce((a: number, v: any) => a + (v.secondes || 0), 0);
+  });
+  const parCours = (cours || []).map((c: any) => ({ titre: c.title, s: (visions || []).filter((v: any) => v.course_id === c.id).reduce((a: number, v: any) => a + (v.secondes || 0), 0) }));
+  const maxCours = Math.max(1, ...parCours.map((c) => c.s));
 
   return (
-    <>
-      <h1>Mes statistiques</h1>
-      <p className="muted">Une vue d’ensemble de tes formations, de ton audience et de tes revenus.</p>
+    <div style={{ display: 'grid', gap: 18 }}>
+      <BarreTitre titre="Statistiques" sous="14 derniers jours" retour="/espace/partenaire" />
 
-      <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))', margin: '20px 0' }}>
-        <div className="card"><span className="muted" style={{ fontSize: 13 }}>Formations</span><strong style={{ display: 'block', fontSize: 28 }}>{(formations || []).length}</strong></div>
-        <div className="card"><span className="muted" style={{ fontSize: 13 }}>Abonnés</span><strong style={{ display: 'block', fontSize: 28 }}>{abonnes || 0}</strong></div>
-        <div className="card"><span className="muted" style={{ fontSize: 13 }}>Revenus validés</span><strong style={{ display: 'block', fontSize: 22 }}>{fcfa(revenus)}</strong></div>
-      </div>
+      <TuilesDefilantes items={[
+        { libelle: 'Temps regardé', valeur: heures(totalSecondes), icone: '👁', actif: true },
+        { libelle: 'Revenus', valeur: fcfa(totalRevenu), icone: '＄' },
+        { libelle: 'Abonnés', valeur: String(abonnes || 0), icone: '👥' },
+        { libelle: 'Formations', valeur: String((cours || []).length), icone: '🎓' },
+      ]} />
 
-      <h2>Par formation</h2>
-      {(formations || []).length === 0 && <p className="muted">Tu n’as pas encore publié de formation.</p>}
-      {(formations || []).map((f: any) => (
-        <div key={f.id} className="card" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-          <span>{f.title}</span>
-          <span className="muted" style={{ fontSize: 14 }}>Vues : non suivies pour l’instant</span>
-        </div>
-      ))}
-      <p className="muted" style={{ fontSize: 14, marginTop: 18 }}>
-        Les vues par formation et le détail des revenus seront disponibles après la mise en place du suivi des visionnages et de la clôture des périodes.
-      </p>
-    </>
+      <section className="card" style={{ padding: 18 }}>
+        <div style={{ fontWeight: 700, marginBottom: 8 }}>Temps regardé par jour</div>
+        <GraphiqueLigne valeurs={parJour} libelles={[jours[0], jours[6], jours[13]].map((d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))} />
+      </section>
+
+      <CarteSolde titre="Revenus validés" montant={fcfa(totalRevenu)} texte="Montants des périodes clôturées par l’administration. Les revenus en cours apparaissent après clôture." />
+
+      <section>
+        <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 10 }}>Par formation</div>
+        {parCours.length === 0 && <p className="muted">Publie une formation pour voir ses statistiques ici.</p>}
+        {parCours.map((c) => (
+          <div key={c.titre} className="card" style={{ marginBottom: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, fontSize: 15 }}>
+              <span style={{ wordBreak: 'break-word' }}>{c.titre}</span>
+              <span className="muted">{heures(c.s)}</span>
+            </div>
+            <div style={{ marginTop: 10 }}><BarreProgres valeur={(c.s / maxCours) * 100} /></div>
+          </div>
+        ))}
+      </section>
+    </div>
   );
 }
