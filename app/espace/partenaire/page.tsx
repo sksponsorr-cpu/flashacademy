@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { session } from '@/lib/session';
 import { estPartenaire } from '@/lib/access';
+import ConstructeurFormation from '@/components/parcours/ConstructeurFormation';
 import { creerFormationPartenaire, modifierModulesGratuitsPartenaire } from '../actions';
 import ChoixModulesGratuits, { libelleModulesGratuits } from '@/components/ChoixModulesGratuits';
 import { libelleStatut } from '@/lib/statuts';
@@ -32,20 +33,11 @@ export default async function Partenaire() {
       <details className="card" open>
         <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--accent)' }}>Publier une formation</summary>
         <p className="muted" style={{ margin: '8px 0 0' }}>Votre formation est envoyée à l’administration. Elle devient visible dès sa validation.</p>
-        <form action={creerFormationPartenaire}>
-          <label>Titre</label>
-          <input name="titre" required />
-          <label>Niveau</label>
-          <select name="niveau">
-            <option>Débutant</option>
-            <option>Intermédiaire</option>
-            <option>Avancé</option>
-          </select>
-          <label>Modules (un par ligne : titre | durée)</label>
-          <textarea name="modules" rows={4} />
-          <ChoixModulesGratuits defaut={1} />
-          <button className="btn block" style={{ marginTop: 12 }} type="submit">Publier</button>
-        </form>
+        <div style={{ marginTop: 14 }}>
+          <ConstructeurFormation action={creerFormationPartenaire}>
+            <ChoixModulesGratuits defaut={1} />
+          </ConstructeurFormation>
+        </div>
       </details>
       {(data || []).map((c: any) => (
         <div key={c.id} className="card">

@@ -1,0 +1,115 @@
+'use client';
+
+// Création d'une formation par étapes : informations, modules (avec vidéo), vérification.
+// Les modules sont envoyés au serveur sous forme de liste structurée (titre, durée, vidéo, description).
+
+import { useMemo, useState, type ReactNode } from 'react';
+
+type Module = { titre: string; duree: string; video: string; description: string };
+const VIDE: Module = { titre: '', duree: '', video: '', description: '' };
+const ETAPES = ['Informations', 'Modules', 'Vérification'];
+
+export default function ConstructeurFormation({ action, children }: { action: (fd: FormData) => Promise<void>; children?: ReactNode }) {
+  const [etape, setEtape] = useState(0);
+  const [titre, setTitre] = useState('');
+  const [niveau, setNiveau] = useState('Débutant');
+  const [miniature, setMiniature] = useState('');
+  const [modules, setModules] = useState<Module[]>([{ ...VIDE }]);
+
+  const modulesValides = useMemo(() => modules.filter((m) => m.titre.trim()), [modules]);
+  const videoOk = (v: string) => !v || /^https?:\/\//i.test(v.trim());
+
+  const maj = (i: number, champ: keyof Module, valeur: string) =>
+    setModules((liste) => liste.map((m, k) => (k === i ? { ...m, [champ]: valeur } : m)));
+  const deplacer = (i: number, sens: -1 | 1) =>
+    setModules((liste) => {
+      const j = i + sens;
+      if (j < 0 || j >= liste.length) return liste;
+      const copie = [...liste];
+      [copie[i], copie[j]] = [copie[j], copie[i]];
+      return copie;
+    });
+  const retirer = (i: number) => setModules((liste) => (liste.length > 1 ? liste.filter((_, k) => k !== i) : liste));
+
+  const peutAller = etape === 0 ? titre.trim().length > 0 : etape === 1 ? modulesValides.length > 0 && modulesValides.every((m) => videoOk(m.video)) : true;
+
+  const champ: React.CSSProperties = { width: '100%', padding: '14px 16px', borderRadius: 14, border: '1px solid var(--line)', background: 'var(--card2, #131829)', color: 'inherit', font: 'inherit', fontSize: 16, marginTop: 6 };
+  const bouton = (sec = false): React.CSSProperties => ({ border: 0, borderRadius: 999, padding: '14px 22px', font: 'inherit', fontWeight: 700, color: '#fff', background: sec ? 'rgba(255,255,255,.08)' : 'linear-gradient(135deg,#4f8cff,#8b5cf6)', cursor: 'pointer', transition: 'transform .2s cubic-bezier(.22,1,.36,1)' });
+
+  return (
+    <form action={action} style={{ display: 'grid', gap: 18 }}>
+      <input type="hidden" name="modules" value={JSON.stringify(modulesValides.map((m) => ({ titre: m.titre.trim(), duree: m.duree.trim(), video: m.video.trim(), description: m.description.trim() })))} />
+      <input type="hidden" name="titre" value={titre} />
+      <input type="hidden" name="niveau" value={niveau} />
+      <input type="hidden" name="miniature" value={miniature} />
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        {ETAPES.map((nom, i) => (
+          <div key={nom} style={{ flex: 1, textAlign: 'center' }}>
+            <div style={{ height: 4, borderRadius: 99, background: i <= etape ? 'linear-gradient(90deg,#4f8cff,#8b5cf6)' : 'var(--line)', transition: 'background .4s' }} />
+            <small style={{ color: i === etape ? 'inherit' : 'var(--muted)', fontWeight: i === etape ? 700 : 500 }}>{i + 1}. {nom}</small>
+          </div>
+        ))}
+      </div>
+
+      {etape === 0 && (
+        <section style={{ display: 'grid', gap: 14, animation: 'fc-in .4s cubic-bezier(.22,1,.36,1)' }}>
+          <label>Titre de la formation<input style={champ} value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex : Monétiser sur TikTok" /></label>
+          <label>Niveau
+            <select style={champ} value={niveau} onChange={(e) => setNiveau(e.target.value)}>
+              <option>Débutant</option><option>Intermédiaire</option><option>Avancé</option>
+            </select>
+          </label>
+          <label>Miniature (lien de l’image, facultatif)<input style={champ} value={miniature} onChange={(e) => setMiniature(e.target.value)} placeholder="https://…" /></label>
+        </section>
+      )}
+
+      {etape === 1 && (
+        <section style={{ display: 'grid', gap: 14 }}>
+          {modules.map((m, i) => (
+            <div key={i} style={{ border: '1px solid var(--line)', borderRadius: 20, padding: 18, display: 'grid', gap: 10, background: 'var(--card, #0f1220)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <strong>Module {i + 1}</strong>
+                <span style={{ display: 'flex', gap: 6 }}>
+                  <button type="button" style={{ ...bouton(true), padding: '6px 12px' }} onClick={() => deplacer(i, -1)} aria-label="Monter">↑</button>
+                  <button type="button" style={{ ...bouton(true), padding: '6px 12px' }} onClick={() => deplacer(i, 1)} aria-label="Descendre">↓</button>
+                  <button type="button" style={{ ...bouton(true), padding: '6px 12px', color: '#ff5f57' }} onClick={() => retirer(i)}>Supprimer</button>
+                </span>
+              </div>
+              <label>Titre du module<input style={champ} value={m.titre} onChange={(e) => maj(i, 'titre', e.target.value)} /></label>
+              <label>Durée<input style={champ} value={m.duree} onChange={(e) => maj(i, 'duree', e.target.value)} placeholder="Ex : 12 min" /></label>
+              <label>Lien de la vidéo<input style={champ} value={m.video} onChange={(e) => maj(i, 'video', e.target.value)} placeholder="https://… (lien direct du fichier vidéo)" />
+                {m.video && !videoOk(m.video) && <small style={{ color: '#ff5f57' }}>Le lien doit commencer par https://</small>}
+              </label>
+              <label>Description (facultatif)<textarea style={{ ...champ, minHeight: 80 }} value={m.description} onChange={(e) => maj(i, 'description', e.target.value)} /></label>
+            </div>
+          ))}
+          <button type="button" style={bouton(true)} onClick={() => setModules((l) => [...l, { ...VIDE }])}>+ Ajouter un module</button>
+        </section>
+      )}
+
+      {etape === 2 && (
+        <section style={{ display: 'grid', gap: 12 }}>
+          <div className="card"><strong>{titre || 'Sans titre'}</strong><div className="muted">{niveau} · {modulesValides.length} module(s)</div></div>
+          {modulesValides.map((m, i) => (
+            <div key={i} className="card" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+              <span>{i + 1}. {m.titre}</span>
+              <span className="muted">{m.duree || '—'} · {m.video ? 'Vidéo ajoutée' : 'Sans vidéo'}</span>
+            </div>
+          ))}
+          <p className="muted" style={{ fontSize: 14 }}>Après envoi, la formation est examinée par l’administration avant publication.</p>
+          {children}
+        </section>
+      )}
+
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}>
+        {etape > 0 ? <button type="button" style={bouton(true)} onClick={() => setEtape(etape - 1)}>← Retour</button> : <span />}
+        {etape < 2 ? (
+          <button type="button" style={{ ...bouton(), opacity: peutAller ? 1 : 0.4 }} disabled={!peutAller} onClick={() => setEtape(etape + 1)}>Continuer →</button>
+        ) : (
+          <button type="submit" style={bouton()}>Envoyer pour validation</button>
+        )}
+      </div>
+    </form>
+  );
+}
