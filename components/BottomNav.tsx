@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Icone from '@/components/Icone';
 
 const liens = [
@@ -10,10 +13,11 @@ const liens = [
 ];
 
 export default function BottomNav() {
+  const chemin = usePathname();
   return (
     <nav className="tabbar">
       {liens.map(([href, ico, label]) => (
-        <Link key={href} href={href}>
+        <Link key={href} href={href} aria-current={chemin === href ? 'page' : undefined}>
           <span><Icone e={ico} /></span>
           {label}
         </Link>
