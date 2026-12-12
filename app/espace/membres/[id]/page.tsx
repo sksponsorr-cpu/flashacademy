@@ -38,7 +38,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             {p.photo ? '' : initiale(p.name)}
           </div>
 
-          <div className="row" style={{ justifyContent: 'flex-end', marginTop: -40, position: 'relative' }}>
+          <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12, position: 'relative' }}>
             {!isMe && (acces || p.role === 'admin' ? (
               <Link className="btn sm" href={`/espace/messages?avec=${p.id}`}>Envoyer un message</Link>
             ) : (
@@ -46,7 +46,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             ))}
           </div>
 
-          <h2 style={{ margin: '12px 0 2px' }}>
+          <h2 style={{ margin: '14px 0 2px', wordBreak: 'break-word', lineHeight: 1.2 }}>
             {p.name || 'Membre'}<Certifie certifie={p.certifie} role={p.role} />
           </h2>
           {p.role !== 'membre' && <div className="muted">{p.role}</div>}
@@ -99,9 +99,9 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
       <h2>Récits</h2>
       {(recits || []).length === 0 && <div className="card muted">Aucun récit pour le moment.</div>}
       {(recits || []).map((r: any) => (
-        <div key={r.id} className="card" style={{ borderLeft: '3px solid var(--accent)' }}>
+        <div key={r.id} className="card" style={{ borderLeft: '3px solid var(--accent)', width: '100%', boxSizing: 'border-box' }}>
           <div className="muted" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleString('fr-FR')}</div>
-          <p style={{ margin: '8px 0 0' }}>{r.content}</p>
+          <p style={{ margin: '8px 0 0', whiteSpace: 'pre-line', wordBreak: 'break-word', lineHeight: 1.6 }}>{r.content}</p>
         </div>
       ))}
 
