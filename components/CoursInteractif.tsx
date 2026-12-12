@@ -9,6 +9,7 @@ import Link from 'next/link';
 import './cours-fiche.css';
 import './cours-pro.css';
 import Certifie from '@/components/Certifie';
+import BoutonEnvoi from '@/components/BoutonEnvoi';
 import FilCommentaires from '@/components/FilCommentaires';
 import LecteurVideo from '@/components/LecteurVideo';
 import ReactionsVideo from '@/components/ReactionsVideo';
@@ -249,7 +250,7 @@ export default function CoursInteractif({
                       <input type="hidden" name="module" value={mod.id} />
                       <input type="hidden" name="cours" value={courseId} />
                       <textarea name="contenu" rows={2} placeholder="Écrire un commentaire" required />
-                      <button className="cf-btn primary" type="submit">Publier</button>
+                      <BoutonEnvoi className="cf-btn primary" enCours="Publication…">Publier</BoutonEnvoi>
                     </form>
                   )}
                 </>

@@ -4,6 +4,7 @@
 // Les modules sont envoyés au serveur sous forme de liste structurée (titre, durée, vidéo, description).
 
 import { useMemo, useState, type ReactNode } from 'react';
+import BoutonEnvoi from '@/components/BoutonEnvoi';
 
 type Module = { titre: string; duree: string; video: string; description: string };
 const VIDE: Module = { titre: '', duree: '', video: '', description: '' };
@@ -115,7 +116,7 @@ export default function ConstructeurFormation({ action, children }: { action: (f
         {etape < 2 ? (
           <button type="button" style={{ ...bouton(), opacity: peutAller ? 1 : 0.4 }} disabled={!peutAller} onClick={() => { setSens('avance'); setEtape(etape + 1); }}>Continuer →</button>
         ) : (
-          <button type="submit" style={bouton()}>Envoyer pour validation</button>
+          <BoutonEnvoi className="" style={bouton()} enCours="Envoi en cours…">Envoyer pour validation</BoutonEnvoi>
         )}
       </div>
     </form>
