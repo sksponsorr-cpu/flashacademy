@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { avantagesAffiches } from '@/lib/offres-avantages';
-import { AccueilVideo, AccueilCompte } from '@/components/AccueilWidgets';
+import { AccueilCompte } from '@/components/AccueilWidgets';
+import VideoRonde from '@/components/VideoRonde';
 import StatsAccueil from '@/components/StatsAccueil';
 import Reveal from '@/components/Reveal';
 import HeroVideo from '@/components/HeroVideo';
@@ -199,13 +200,6 @@ export default async function Accueil() {
         </div>
       </header>
 
-      {video && (
-        <section className="bloc" style={{ paddingTop: 60 }}>
-          <div className="video-une">
-            <AccueilVideo url={video} />
-          </div>
-        </section>
-      )}
 
       <section className="bloc" id="formations">
         <div className="container">
@@ -242,6 +236,13 @@ export default async function Accueil() {
         </div>
       </section>
 
+      {video && (
+        <section className="bloc" style={{ paddingTop: 40 }}>
+          <div className="container" style={{ textAlign: 'center' }}>
+            <VideoRonde url={video} />
+          </div>
+        </section>
+      )}
       {(saisi.fondateur_nom || saisi.fondateur) && (
         <section className="bloc" style={{ paddingTop: 40 }}>
           <div style={{ maxWidth: 900, margin: '0 auto', display: 'grid', gap: 24, alignItems: 'center', gridTemplateColumns: 'minmax(0,1fr)' }}>
