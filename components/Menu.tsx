@@ -41,16 +41,11 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
       <div className={`overlay ${ouvert ? 'open' : ''}`} onClick={fermer} />
 
       <nav className={`drawer ${ouvert ? 'open' : ''}`}>
-        <h4>Accueil</h4>
-        {lien('/espace', '🏠', 'Actualités')}
 
         <h4>Espace formation</h4>
         {categories.map((c) => lien(`/espace/formations/categorie/${c.slug}`, c.emoji, c.nom))}
         {lien('/espace/formations', '🔎', 'Rechercher une niche')}
 
-        <h4>Communauté</h4>
-        {lien('/espace/membres', '👥', 'Membres')}
-        {lien('/espace/messages', '💬', 'Messages', true)}
 
         <h4>Ressources</h4>
         {lien('/espace/recettes', '🍲', 'Recettes')}

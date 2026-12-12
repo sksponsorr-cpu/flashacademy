@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { session } from '@/lib/session';
 import { peutAcceder, initiale } from '@/lib/access';
-import { sauverProfil, publierRecit } from '../../actions';
+import { sauverProfil } from '../../actions';
 import Certifie from '@/components/Certifie';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +15,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
   const isMe = user.id === p.id;
   const acces = peutAcceder(moi);
 
-  const [{ data: recits }, { data: pubs }, { data: recettes }, { count }] = await Promise.all([
+  const [{ data: pubs }, { data: recettes }, { count }] = await Promise.all([
     supabase.from('stories').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
     supabase.from('posts').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
     supabase.from('recipes').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
@@ -85,25 +85,6 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
           </form>
         </details>
       )}
-
-      {isMe && (
-        <details className="card">
-          <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--accent)' }}>+ Publier un récit</summary>
-          <form action={publierRecit}>
-            <textarea name="contenu" rows={2} placeholder="Partagez un récit avec la communauté" required />
-            <button className="btn block" style={{ marginTop: 10 }} type="submit">Publier le récit</button>
-          </form>
-        </details>
-      )}
-
-      <h2>Récits</h2>
-      {(recits || []).length === 0 && <div className="card muted">Aucun récit pour le moment.</div>}
-      {(recits || []).map((r: any) => (
-        <div key={r.id} className="card" style={{ borderLeft: '3px solid var(--accent)', width: '100%', boxSizing: 'border-box' }}>
-          <div className="muted" style={{ fontSize: 12 }}>{new Date(r.created_at).toLocaleString('fr-FR')}</div>
-          <p style={{ margin: '8px 0 0', whiteSpace: 'pre-line', wordBreak: 'break-word', lineHeight: 1.6 }}>{r.content}</p>
-        </div>
-      ))}
 
       <h2>Publications</h2>
       {(pubs || []).length === 0 && <div className="card muted">Aucune publication.</div>}
