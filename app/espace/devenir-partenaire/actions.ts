@@ -81,7 +81,7 @@ async function enregistrerDemandeInterne(formData: FormData): Promise<{ ok: bool
 
 // Décision de l'administrateur. Une validation donne le rôle partenaire.
 export async function decider(formData: FormData) {
-  const { profil } = await session();
+  const { supabase, profil } = await session();
   if (!estAdmin(profil)) throw new Error('Accès réservé à l’administrateur.');
 
   const id = txt(formData, 'id');
@@ -90,13 +90,16 @@ export async function decider(formData: FormData) {
   if (decision !== 'ok' && decision !== 'ko') throw new Error('Décision invalide.');
   if (decision === 'ko' && !motif) throw new Error('Indique un motif de refus.');
 
-  const db = supabaseService();
+  // La décision passe par la session de l'administrateur : les règles de sécurité
+  // (estAdmin) autorisent la lecture et la mise à jour, sans dépendre d'une clé serveur.
+  const db = supabase;
   const { data: demande, error: e1 } = await db
     .from('demandes_partenaire')
     .select('user_id, statut')
     .eq('id', id)
     .maybeSingle();
-  if (e1 || !demande) throw new Error('Demande introuvable.');
+  if (e1) throw new Error('Lecture de la demande impossible : ' + e1.message);
+  if (!demande) throw new Error('Demande introuvable.');
   if (demande.statut !== 'attente') throw new Error('Cette demande a déjà été traitée.');
 
   const { error: e2 } = await db
