@@ -12,7 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function Partenaire() {
   const { supabase, profil } = await session();
   if (!estPartenaire(profil)) redirect('/espace');
-  const { data } = await supabase.from('courses').select('id,title,modules_gratuits,statut,modules(id)').eq('partner_id', profil.id);
+  const { data } = await supabase.from('courses').select('id,title,thumb,level,modules_gratuits,statut,modules(id)').eq('partner_id', profil.id);
 
   return (
     <>
@@ -39,12 +39,19 @@ export default async function Partenaire() {
           </ConstructeurFormation>
         </div>
       </details>
-      {(data || []).map((c: any) => (
-        <div key={c.id} className="card">
-          <strong>{c.title}</strong>
-          <div className="muted">
-            {(c.modules || []).length} modules · {libelleModulesGratuits(c.modules_gratuits ?? 1)}
-            <div><span className="tag">{libelleStatut(c.statut)}</span></div>
+      <h2 style={{ marginTop: 28 }}>Mes formations</h2>
+      {(data || []).length === 0 && <p className="muted">Tu n’as pas encore publié de formation. Utilise le formulaire ci-dessus pour commencer.</p>}
+      {(data || []).map((c: any, i: number) => (
+        <div key={c.id} className="card lift" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 12, animationDelay: `${i * 60}ms` }}>
+          <div style={{ display: 'grid', gridTemplateColumns: c.thumb ? '112px minmax(0,1fr)' : 'minmax(0,1fr)', gap: 14, alignItems: 'center' }}>
+            {c.thumb && <img src={c.thumb} alt="" loading="lazy" style={{ width: 112, aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 12 }} />}
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ display: 'block', wordBreak: 'break-word' }}>{c.title}</strong>
+              <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>
+                {(c.modules || []).length} module(s) · {libelleModulesGratuits(c.modules_gratuits ?? 1)}{c.level ? ` · ${c.level}` : ''}
+              </div>
+              <div style={{ marginTop: 8 }}><span className="tag">{libelleStatut(c.statut)}</span></div>
+            </div>
           </div>
           <details style={{ marginTop: 8 }}>
             <summary style={{ cursor: 'pointer', color: 'var(--accent)' }}>Modifier les modules gratuits</summary>
