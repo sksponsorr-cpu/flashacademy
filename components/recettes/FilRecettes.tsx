@@ -54,14 +54,45 @@ function Commentaires({ id, initial }: { id: number; initial: { texte: string; a
   );
 }
 
+const ONGLETS = [
+  ['tous', 'Tous'],
+  ['videos', 'Vidéos'],
+  ['textes', 'Textes'],
+  ['pdf', 'PDF'],
+  ['utilisateurs', 'Utilisateurs'],
+] as const;
+
 export default function FilRecettes({ items }: { items: Item[] }) {
   const [recherche, setRecherche] = useState('');
-  const filtrees = items.filter((r) => `${r.titre} ${r.auteur} ${r.description || ''}`.toLowerCase().includes(recherche.trim().toLowerCase()));
+  const [onglet, setOnglet] = useState<(typeof ONGLETS)[number][0]>('tous');
+  const q = recherche.trim().toLowerCase();
+  const correspond = (r: Item) => `${r.titre} ${r.auteur} ${r.description || ''} ${(r.tags || []).join(' ')}`.toLowerCase().includes(q);
+  const parType = (t: string) => items.filter((r) => (onglet === 'tous' ? true : onglet === 'videos' ? r.type === 'video' : onglet === 'textes' ? r.type === 'texte' : onglet === 'pdf' ? r.type === 'pdf' : true) && correspond(r));
+  const auteurs = Array.from(new Map(items.filter(correspond).map((r) => [r.auteur, r.auteur])).values());
+
   if (items.length === 0) return <p className="muted">Aucune recette pour le moment.</p>;
+
   return (
-    <div style={{ display: 'grid', gap: 12 }}>
-      <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher une recette, un formateur, un PDF" style={{ width: '100%', padding: '14px 18px', borderRadius: 999, border: '1px solid var(--line)', background: 'var(--card, #0f1220)', color: 'inherit', font: 'inherit', fontSize: 15 }} />
-      <FilListe items={filtrees} />
+    <div style={{ display: 'grid', gap: 14 }}>
+      <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher une recette, un formateur, une catégorie" style={{ width: '100%', padding: '14px 18px', borderRadius: 999, border: '1px solid var(--line)', background: 'var(--card, #0f1220)', color: 'inherit', font: 'inherit', fontSize: 15 }} />
+      <div role="tablist" style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', padding: 4, borderRadius: 999, background: 'rgba(255,255,255,.05)', width: 'fit-content', maxWidth: '100%' }}>
+        {ONGLETS.map(([k, libelle]) => (
+          <button key={k} type="button" role="tab" aria-selected={onglet === k} onClick={() => setOnglet(k)} style={{ border: 0, borderRadius: 999, padding: '9px 16px', whiteSpace: 'nowrap', font: 'inherit', fontWeight: 600, color: onglet === k ? '#fff' : 'var(--muted)', background: onglet === k ? 'linear-gradient(135deg,#4f8cff,#8b5cf6)' : 'transparent', cursor: 'pointer', transition: 'all .35s cubic-bezier(.22,1,.36,1)' }}>{libelle}</button>
+        ))}
+      </div>
+      {onglet === 'utilisateurs' ? (
+        <div style={{ display: 'grid', gap: 10 }}>
+          {auteurs.length === 0 && <p className="muted">Aucun utilisateur trouvé.</p>}
+          {auteurs.map((a) => (
+            <div key={a} className="card" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14 }}>
+              <span style={{ width: 40, height: 40, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', fontWeight: 700, color: '#fff' }}>{a.charAt(0).toUpperCase()}</span>
+              <strong>{a}</strong>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <FilListe items={parType('')} />
+      )}
     </div>
   );
 }
