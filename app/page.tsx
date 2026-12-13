@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import RevelerAuDefilement from '@/components/RevelerAuDefilement';
 import { avantagesAffiches } from '@/lib/offres-avantages';
 import { AccueilCompte } from '@/components/AccueilWidgets';
 import VideoRonde from '@/components/VideoRonde';
@@ -28,6 +29,7 @@ export default async function Accueil() {
 
   return (
     <div className="lp">
+      <RevelerAuDefilement />
       <style>{`
         .lp{--bg:#05060b;--card:#0f1220;--line:rgba(255,255,255,.08);--text:#f4f5f8;--muted:#9aa1b5;--blue:#4f8cff;--violet:#8b5cf6;--ease:cubic-bezier(.16,1,.3,1);background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;margin:0;overflow-x:clip;max-width:100%;box-sizing:border-box}
         /* Annule les règles globales (main/section à 720 px) : la page d'accueil occupe toute la largeur */

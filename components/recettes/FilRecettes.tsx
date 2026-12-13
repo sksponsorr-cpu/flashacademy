@@ -90,6 +90,27 @@ export default function FilRecettes({ items }: { items: Item[] }) {
             </div>
           ))}
         </div>
+      ) : (onglet === 'tous' || onglet === 'videos') ? (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
+          {parType('').map((r) => (
+            <article key={r.id} className="lift" style={{ borderRadius: 16, overflow: 'hidden', background: 'var(--card, #0f1220)', border: '1px solid var(--line)' }}>
+              <div style={{ aspectRatio: '3 / 4', background: 'linear-gradient(135deg,#1d3bff,#5b2ca0)', display: 'grid', placeItems: 'center', position: 'relative' }}>
+                {r.type === 'video' && r.url ? (
+                  <video src={r.url} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : (
+                  <span style={{ color: '#fff', fontWeight: 700, fontSize: 13, padding: 10, textAlign: 'center' }}>{r.type === 'pdf' ? 'PDF' : r.titre}</span>
+                )}
+              </div>
+              <div style={{ padding: 10 }}>
+                <strong style={{ display: 'block', fontSize: 14, lineHeight: 1.3 }}>{r.titre}</strong>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, fontSize: 12, color: 'var(--muted)' }}>
+                  <span>{r.auteur}</span>
+                  <span>♡ {r.likes}</span>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       ) : (
         <FilListe items={parType('')} />
       )}
