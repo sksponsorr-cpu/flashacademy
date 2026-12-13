@@ -19,7 +19,7 @@ export default function VideoRonde({ url }: { url: string }) {
         type="button"
         onClick={lancer}
         aria-label={joue ? 'Mettre en pause' : 'Lire la vidéo de présentation'}
-        style={{ position: 'relative', width: 'min(340px, 78vw)', aspectRatio: '1 / 1', borderRadius: '50%', overflow: 'hidden', border: '1px solid rgba(79,140,255,.35)', padding: 0, background: '#0b0d16', cursor: 'pointer', boxShadow: '0 30px 80px rgba(29,59,255,.25)' }}
+        style={{ position: 'relative', width: 'min(760px, 100%)', aspectRatio: '16 / 9', borderRadius: 24, overflow: 'hidden', border: '1px solid rgba(79,140,255,.35)', padding: 0, background: '#0b0d16', cursor: 'pointer', boxShadow: '0 30px 80px rgba(29,59,255,.25)' }}
       >
         <video ref={video} src={url} playsInline preload="metadata" onEnded={() => setJoue(false)} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
         <span style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', background: joue ? 'transparent' : 'rgba(5,6,11,.35)', transition: 'background .4s' }}>
