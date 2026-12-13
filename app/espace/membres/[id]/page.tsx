@@ -1,3 +1,4 @@
+import ComposerTexte from '@/components/recettes/ComposerTexte';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { session } from '@/lib/session';
@@ -17,7 +18,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
 
   const [{ data: pubs }, { data: recettes }, { count }] = await Promise.all([
     supabase.from('stories').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
-    supabase.from('posts').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
+    supabase.from('recettes').select('id, description, created_at').eq('auteur_id', p.id).eq('type', 'texte').order('created_at', { ascending: false }),
     supabase.from('recipes').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
     supabase.from('courses').select('id', { count: 'exact', head: true }).eq('partner_id', p.id),
   ]);
@@ -86,6 +87,9 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
         </details>
       )}
 
+      {isMe && (
+        <div style={{ marginBottom: 14 }}><ComposerTexte /></div>
+      )}
       <h2>Publications</h2>
       {(pubs || []).length === 0 && <div className="card muted">Aucune publication.</div>}
       {(pubs || []).map((r: any) => (
@@ -97,7 +101,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
               <span className="muted" style={{ fontSize: 13 }}>{r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : ''}</span>
             </div>
           </header>
-          <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6, wordBreak: 'break-word' }}>{r.content}</p>
+          <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6, wordBreak: 'break-word' }}>{r.description}</p>
         </article>
       ))}
 
