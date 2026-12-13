@@ -3,6 +3,7 @@ import { session } from '@/lib/session';
 import { supabaseService } from '@/lib/supabase/service';
 import { estPartenaire } from '@/lib/access';
 import FilRecettes from '@/components/recettes/FilRecettes';
+import ComposerTexte from '@/components/recettes/ComposerTexte';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,7 @@ export default async function RecettesVideos() {
   const db = supabaseService();
   const { data } = await db
     .from('recettes')
-    .select('id, titre, description, type, fichier, duree_sec, profiles(name)')
+    .select('id, titre, description, type, fichier, duree_sec, tags, created_at, profiles(name)')
     .order('created_at', { ascending: false })
     .limit(30);
 
@@ -27,15 +28,17 @@ export default async function RecettesVideos() {
         url = signe?.signedUrl || null;
       }
       const mes = (likes || []).filter((l: any) => String(l.recette_id) === String(r.id));
-      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
+      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', tags: r.tags || [], date: r.created_at, likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
     })
   );
 
   return (
     <div>
+      <p className="muted" style={{ fontSize: 14 }}>Tous les membres peuvent publier un texte. Les vidéos et PDF sont réservés aux formateurs.</p>
       {estPartenaire(profil) && (
         <Link href="/espace/recettes/publier" style={{ display: 'inline-block', marginBottom: 12, padding: '10px 18px', borderRadius: 999, background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', color: '#fff', textDecoration: 'none', fontWeight: 700 }}>+ Publier une recette</Link>
       )}
+      {(await session()).user && <div style={{ marginBottom: 14 }}><ComposerTexte /></div>}
       <FilRecettes items={items} />
     </div>
   );

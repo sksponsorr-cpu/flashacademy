@@ -16,8 +16,9 @@ alter table recettes enable row level security;
 
 -- Tout le monde lit les recettes publiées ; seuls les partenaires et l'administrateur publient.
 create policy recettes_lire on recettes for select using (true);
+drop policy if exists recettes_publier on recettes;
 create policy recettes_publier on recettes for insert
-  with check (auteur_id = auth.uid() and (est_admin() or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'partenaire')));
+  with check (auteur_id = auth.uid() and (type = 'texte' or est_admin() or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'partenaire')));
 create policy recettes_supprimer on recettes for delete using (auteur_id = auth.uid() or est_admin());
 
 grant select on recettes to anon, authenticated;
@@ -73,3 +74,6 @@ on conflict (id) do update set public = true, file_size_limit = 5242880, allowed
 drop policy if exists miniatures_depot on storage.objects;
 create policy miniatures_depot on storage.objects for insert to authenticated
   with check (bucket_id = 'miniatures' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Catégories automatiques (déduites du texte, sans saisie).
+alter table recettes add column if not exists tags text[] not null default '{}';

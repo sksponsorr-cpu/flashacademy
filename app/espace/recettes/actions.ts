@@ -62,3 +62,24 @@ export async function commenterRecette(recetteId: number, contenu: string) {
   if (error) return { ok: false, message: 'Commentaire impossible.' };
   return { ok: true };
 }
+
+
+// Publication d'un texte par n'importe quel membre (depuis son profil ou depuis les recettes).
+// Les catégories sont déduites automatiquement du texte.
+import { categoriser } from '@/lib/categories-auto';
+export async function publierTexte(contenu: string) {
+  const { supabase, user } = await session();
+  const texte = String(contenu || '').trim().slice(0, 1000);
+  if (!user) return { ok: false, message: 'Connecte-toi pour publier.' };
+  if (!texte) return { ok: false, message: 'Écris quelque chose à publier.' };
+  const { error } = await supabase.from('recettes').insert({
+    auteur_id: user.id,
+    titre: texte.slice(0, 60),
+    description: texte,
+    type: 'texte',
+    tags: categoriser(texte),
+  });
+  if (error) return { ok: false, message: 'Publication impossible : ' + error.message };
+  revalidatePath('/espace/recettes/videos');
+  return { ok: true };
+}

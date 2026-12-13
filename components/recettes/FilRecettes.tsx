@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 
-type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[] };
+type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string };
 
 function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean }) {
   const [etat, setEtat] = useState({ likes, aime });
@@ -75,6 +75,11 @@ function FilListe({ items }: { items: Item[] }) {
           {r.type === 'video' && r.url && (
             <video src={r.url} playsInline loop controls preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
           )}
+          {r.type === 'texte' && (
+            <div style={{ height: '100%', minHeight: 420, display: 'grid', alignContent: 'center', padding: 26, background: 'linear-gradient(135deg,#1d3bff,#5b2ca0)', color: '#fff' }}>
+              <p style={{ fontSize: 20, lineHeight: 1.5, margin: 0, whiteSpace: 'pre-line' }}>{r.description}</p>
+            </div>
+          )}
           {r.type === 'pdf' && r.url && (
             <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
               <a href={r.url} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontWeight: 700, padding: '14px 22px', borderRadius: 999, background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', textDecoration: 'none' }}>Ouvrir le PDF</a>
@@ -83,6 +88,7 @@ function FilListe({ items }: { items: Item[] }) {
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 18px 20px', background: 'linear-gradient(transparent,rgba(0,0,0,.78))', color: '#fff', pointerEvents: 'none' }}>
             <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><span style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', fontWeight: 700 }}>{r.auteur.charAt(0).toUpperCase()}</span><div><strong style={{ display: 'block', fontSize: 16 }}>{r.auteur}</strong><span style={{ fontSize: 12, opacity: .8 }}>Recette</span></div></div>
             <strong style={{ display: 'block', fontSize: 18, marginTop: 10 }}>{r.titre}</strong>
+            {r.tags && r.tags.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{r.tags.map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: 'rgba(255,255,255,.16)' }}>{t}</span>)}</div>}
             {r.description && <p style={{ margin: '6px 0 0', fontSize: 14, opacity: .9 }}>{r.description}</p>}
             <div style={{ marginTop: 10, pointerEvents: 'auto' }}><Like id={r.id} likes={r.likes} aime={r.aime} /> <Commentaires id={r.id} initial={r.commentaires} /></div>
           </div>
