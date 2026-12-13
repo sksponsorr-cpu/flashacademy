@@ -1,0 +1,34 @@
+-- Recettes : textes, vidéos courtes (60 s max) et PDF (100 Mo max), publiés par les partenaires.
+-- À exécuter dans Supabase > SQL Editor, après schema.sql et schema-partenaire.sql.
+
+create table if not exists recettes (
+  id bigint generated always as identity primary key,
+  auteur_id uuid not null references profiles(id) on delete cascade,
+  titre text not null check (char_length(titre) between 1 and 120),
+  description text,
+  type text not null check (type in ('texte', 'video', 'pdf')),
+  fichier text,
+  duree_sec int check (duree_sec is null or duree_sec <= 60),
+  created_at timestamptz not null default now()
+);
+
+alter table recettes enable row level security;
+
+-- Tout le monde lit les recettes publiées ; seuls les partenaires et l'administrateur publient.
+create policy recettes_lire on recettes for select using (true);
+create policy recettes_publier on recettes for insert
+  with check (auteur_id = auth.uid() and (est_admin() or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'partenaire')));
+create policy recettes_supprimer on recettes for delete using (auteur_id = auth.uid() or est_admin());
+
+grant select on recettes to anon, authenticated;
+grant insert, delete on recettes to authenticated;
+
+-- Fichiers (vidéos et PDF) : bucket privé, 100 Mo maximum par fichier.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('recettes', 'recettes', false, 104857600, array['video/mp4', 'video/quicktime', 'video/webm', 'application/pdf'])
+on conflict (id) do update set file_size_limit = 104857600, allowed_mime_types = array['video/mp4', 'video/quicktime', 'video/webm', 'application/pdf'];
+
+create policy recettes_fichiers_depot on storage.objects for insert to authenticated
+  with check (bucket_id = 'recettes' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy recettes_fichiers_lire on storage.objects for select to authenticated
+  using (bucket_id = 'recettes' and (storage.foldername(name))[1] = auth.uid()::text or est_admin());

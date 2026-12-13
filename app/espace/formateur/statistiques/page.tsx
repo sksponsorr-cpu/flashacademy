@@ -45,6 +45,7 @@ export default async function StatistiquesFormateur() {
 
       <section className="card" style={{ padding: 18 }}>
         <div style={{ fontWeight: 700, marginBottom: 8 }}>Temps regardé par jour</div>
+        {totalSecondes === 0 && <p className="muted" style={{ margin: '0 0 10px', fontSize: 14 }}>Aucun visionnage enregistré sur ces 14 jours. Le graphique se remplira dès que tes formations seront regardées.</p>}
         <GraphiqueLigne valeurs={parJour} libelles={[jours[0], jours[6], jours[13]].map((d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }))} />
       </section>
 

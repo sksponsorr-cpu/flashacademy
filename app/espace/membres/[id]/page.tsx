@@ -24,7 +24,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
 
   return (
     <>
-      <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
+      <div className="card" style={{ padding: 0, overflow: 'hidden', marginTop: 18 }}>
         <div className="cover" />
         <div style={{ padding: '0 20px 18px' }}>
           <div

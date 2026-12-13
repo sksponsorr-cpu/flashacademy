@@ -2,7 +2,6 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { session } from '@/lib/session';
 import { estPartenaire } from '@/lib/access';
-import ConstructeurFormation from '@/components/parcours/ConstructeurFormation';
 import { creerFormationPartenaire, modifierModulesGratuitsPartenaire } from '../actions';
 import ChoixModulesGratuits, { libelleModulesGratuits } from '@/components/ChoixModulesGratuits';
 import { libelleStatut } from '@/lib/statuts';
@@ -30,15 +29,13 @@ export default async function Partenaire() {
         <strong>Mes revenus</strong>
         <div className="muted">Période en cours et historique des montants validés</div>
       </Link>
-      <details className="card" open>
-        <summary style={{ cursor: 'pointer', fontWeight: 700, color: 'var(--accent)' }}>Publier une formation</summary>
-        <p className="muted" style={{ margin: '8px 0 0' }}>Votre formation est envoyée à l’administration. Elle devient visible dès sa validation.</p>
-        <div style={{ marginTop: 14 }}>
-          <ConstructeurFormation action={creerFormationPartenaire}>
-            <ChoixModulesGratuits defaut={1} />
-          </ConstructeurFormation>
-        </div>
-      </details>
+      <Link href="/espace/partenaire/nouvelle-formation" className="card lift" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'inherit', textDecoration: 'none' }}>
+        <span>
+          <strong style={{ display: 'block', fontSize: 17 }}>Publier une formation</strong>
+          <span className="muted" style={{ fontSize: 14 }}>Informations, modules et vidéos, en trois étapes</span>
+        </span>
+        <span style={{ color: '#4f8cff', fontSize: 24 }}>›</span>
+      </Link>
       <h2 style={{ marginTop: 28 }}>Mes formations</h2>
       {(data || []).length === 0 && <p className="muted">Tu n’as pas encore publié de formation. Utilise le formulaire ci-dessus pour commencer.</p>}
       {(data || []).map((c: any, i: number) => (
