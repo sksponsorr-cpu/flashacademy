@@ -1,4 +1,3 @@
-import ComposerTexte from '@/components/recettes/ComposerTexte';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { session } from '@/lib/session';
@@ -88,7 +87,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
       )}
 
       {isMe && (
-        <div style={{ marginBottom: 14 }}><ComposerTexte /></div>
+        <a href="/espace/recettes/publier" className="btn block" style={{ marginBottom: 14, textAlign: 'center', textDecoration: 'none' }}>+ Publier</a>
       )}
       <h2>Publications</h2>
       {(pubs || []).length === 0 && <div className="card muted">Aucune publication.</div>}

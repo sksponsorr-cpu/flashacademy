@@ -57,20 +57,15 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         <h4>Abonnement</h4>
         {lien('/espace/offres', '✨', 'Offres')}
 
-        {partenaire && <h4>Espace partenaire</h4>}
-        {partenaire && lien('/espace/partenaire', '💼', 'Mon espace partenaire')}
+        {partenaire && <h4>Espace formateur</h4>}
+        {partenaire && lien('/espace/partenaire', '💼', 'Mon espace formateur')}
         {!partenaire && lien('/espace/devenir-partenaire', '🚀', 'Devenir partenaire')}
 
         {admin && <h4>Administration</h4>}
         {admin && lien('/espace/admin', '🛠️', 'Bureau administrateur')}
-        {admin && lien('/espace/admin/partenaires', '📋', 'Demandes partenaires')}
-        {admin && lien('/espace/admin/commissions', '💰', 'Clôture des revenus')}
-        {admin && lien('/espace/admin/support', '💬', 'Messages du support')}
-        {admin && lien('/espace/admin/retraits', '💸', 'Retraits à traiter')}
 
         <h4>Compte</h4>
         {lien('/espace/progression', '📈', 'Ma progression')}
-        {partenaire && lien('/espace/formateur/statistiques', '📊', 'Mes statistiques formateur')}
         {partenaire && lien('/espace/partenaire/retraits', '💸', 'Retirer mes gains')}
         {lien('/aide', '❔', 'Aide et FAQ')}
         <Link href="/espace/support" onClick={fermer} className="support-carte" aria-label="Contacter le support">
