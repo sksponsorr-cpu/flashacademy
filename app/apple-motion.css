@@ -184,3 +184,11 @@ main, .espace-contenu { animation: page-entree .55s cubic-bezier(.22,1,.36,1) bo
 .cf-row.actif { background: rgba(79, 140, 255, .14) !important; border-color: rgba(79, 140, 255, .45) !important; }
 .cf-dot { border-radius: 50% !important; width: 32px !important; height: 32px !important; background: rgba(255, 255, 255, .08) !important; }
 .cf-row.fait .cf-dot { background: #30d158 !important; color: #05060b !important; }
+
+/* Menu latéral lisible dans les deux thèmes : texte clair sur fond sombre */
+.drawer, .drawer .nav-item, .drawer h4 { color: #eef0f6 !important; }
+.drawer .nav-item span:not(.ico) { color: #eef0f6 !important; }
+.drawer .nav-item .ico { color: #dfe4f2 !important; }
+/* Barre du bas lisible dans les deux thèmes */
+.tabbar a { color: #aab1c4 !important; }
+.tabbar a[aria-current="page"] { color: #ffffff !important; }

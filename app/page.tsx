@@ -164,6 +164,12 @@ export default async function Accueil() {
             <Link className="btn btn-ghost" href="/formations">Voir les formations</Link>
           </div>
 
+          {video && (
+            <div style={{ marginTop: 34, width: '100%' }}>
+              <VideoRonde url={video} />
+            </div>
+          )}
+
           <div className="scene">
             <div className="ordi">
               <div className="barre"><i /><i /><i /><span>flashacademy.app/espace</span></div>
@@ -199,11 +205,6 @@ export default async function Accueil() {
           </div>
         </div>
       </header>
-      {video && (
-        <section style={{ padding: '24px 20px 8px', textAlign: 'center' }}>
-          <VideoRonde url={video} />
-        </section>
-      )}
 
 
       <section className="bloc" id="formations">
