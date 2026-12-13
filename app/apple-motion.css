@@ -218,3 +218,6 @@ main, .espace-contenu { animation: page-entree .55s cubic-bezier(.22,1,.36,1) bo
   box-shadow: 0 8px 22px rgba(79,140,255,.45), inset 0 0 0 1px rgba(255,255,255,.14) !important;
 }
 .tabbar a:active span { transform: scale(.88) !important; }
+
+/* En-tête : il défile avec la page au lieu de rester collé en haut et de recouvrir les menus. */
+.bar { position: relative !important; top: auto !important; }
