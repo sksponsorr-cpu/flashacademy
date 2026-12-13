@@ -51,3 +51,14 @@ export async function basculerLikeRecette(recetteId: number, aimeActuel: boolean
   const { count } = await supabase.from('recette_likes').select('user_id', { count: 'exact', head: true }).eq('recette_id', id);
   return { ok: !error, aime: error ? aimeActuel : !aimeActuel, total: count ?? 0 };
 }
+
+
+// Commentaire sur une recette (150 caractères maximum).
+export async function commenterRecette(recetteId: number, contenu: string) {
+  const { supabase, user } = await session();
+  const texte = String(contenu || '').trim().slice(0, 150);
+  if (!user || !texte) return { ok: false, message: 'Écris un commentaire.' };
+  const { error } = await supabase.from('recette_commentaires').insert({ recette_id: Number(recetteId), user_id: user.id, contenu: texte });
+  if (error) return { ok: false, message: 'Commentaire impossible.' };
+  return { ok: true };
+}

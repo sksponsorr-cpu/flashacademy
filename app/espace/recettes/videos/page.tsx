@@ -17,6 +17,7 @@ export default async function RecettesVideos() {
     .limit(30);
 
   const { data: likes } = await db.from('recette_likes').select('recette_id, user_id');
+  const { data: coms } = await db.from('recette_commentaires').select('recette_id, contenu, created_at, profiles(name)').order('created_at', { ascending: false }).limit(200);
   const { user } = await session();
   const items = await Promise.all(
     (data || []).map(async (r: any) => {
@@ -26,7 +27,7 @@ export default async function RecettesVideos() {
         url = signe?.signedUrl || null;
       }
       const mes = (likes || []).filter((l: any) => String(l.recette_id) === String(r.id));
-      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id) };
+      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
     })
   );
 

@@ -2,9 +2,9 @@
 
 // Fil vertical : une recette par écran, défilement fluide, lecture au toucher.
 import { useState } from 'react';
-import { basculerLikeRecette } from '@/app/espace/recettes/actions';
+import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 
-type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean };
+type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[] };
 
 function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean }) {
   const [etat, setEtat] = useState({ likes, aime });
@@ -18,6 +18,39 @@ function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean })
     <button type="button" onClick={cliquer} aria-pressed={etat.aime} style={{ pointerEvents: 'auto', border: 0, borderRadius: 999, padding: '8px 14px', color: '#fff', background: etat.aime ? 'rgba(255,59,48,.85)' : 'rgba(255,255,255,.18)', backdropFilter: 'blur(10px)', fontWeight: 700, cursor: 'pointer', transition: 'background .3s, transform .2s' }}>
       {etat.aime ? '♥' : '♡'} {etat.likes}
     </button>
+  );
+}
+
+function Commentaires({ id, initial }: { id: number; initial: { texte: string; auteur: string }[] }) {
+  const [liste, setListe] = useState(initial);
+  const [texte, setTexte] = useState('');
+  const [ouvert, setOuvert] = useState(false);
+  async function envoyer() {
+    const t = texte.trim();
+    if (!t) return;
+    setListe([{ texte: t, auteur: 'Vous' }, ...liste]);
+    setTexte('');
+    await commenterRecette(id, t);
+  }
+  return (
+    <div style={{ pointerEvents: 'auto' }}>
+      <button type="button" onClick={() => setOuvert(!ouvert)} style={{ border: 0, borderRadius: 999, padding: '8px 14px', color: '#fff', background: 'rgba(255,255,255,.18)', backdropFilter: 'blur(10px)', fontWeight: 700, cursor: 'pointer' }}>
+        💬 {liste.length}
+      </button>
+      {ouvert && (
+        <div style={{ marginTop: 10, maxHeight: 220, overflowY: 'auto', display: 'grid', gap: 8 }}>
+          {liste.map((c, i) => (
+            <div key={i} style={{ fontSize: 14, background: 'rgba(0,0,0,.35)', borderRadius: 14, padding: '8px 12px' }}>
+              <strong>{c.auteur}</strong> <span style={{ opacity: .9 }}>{c.texte}</span>
+            </div>
+          ))}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input value={texte} maxLength={150} onChange={(e) => setTexte(e.target.value)} placeholder="Ton commentaire" style={{ flex: 1, borderRadius: 999, border: 0, padding: '10px 14px', font: 'inherit' }} />
+            <button type="button" onClick={envoyer} style={{ border: 0, borderRadius: 999, padding: '10px 14px', fontWeight: 700, color: '#fff', background: '#4f8cff', cursor: 'pointer' }}>Envoyer</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -39,7 +72,7 @@ export default function FilRecettes({ items }: { items: Item[] }) {
             <strong style={{ display: 'block', fontSize: 18 }}>{r.titre}</strong>
             <span style={{ fontSize: 14, opacity: .85 }}>{r.auteur}</span>
             {r.description && <p style={{ margin: '6px 0 0', fontSize: 14, opacity: .9 }}>{r.description}</p>}
-            <div style={{ marginTop: 10, pointerEvents: 'auto' }}><Like id={r.id} likes={r.likes} aime={r.aime} /></div>
+            <div style={{ marginTop: 10, pointerEvents: 'auto' }}><Like id={r.id} likes={r.likes} aime={r.aime} /> <Commentaires id={r.id} initial={r.commentaires} /></div>
           </div>
         </article>
       ))}

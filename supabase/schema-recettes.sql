@@ -47,3 +47,21 @@ drop policy if exists recette_likes_soi on recette_likes;
 create policy recette_likes_soi on recette_likes for all using (user_id = auth.uid()) with check (user_id = auth.uid());
 grant select on recette_likes to anon, authenticated;
 grant insert, delete on recette_likes to authenticated;
+
+-- Commentaires sur les recettes (150 caractères maximum).
+create table if not exists recette_commentaires (
+  id bigint generated always as identity primary key,
+  recette_id bigint not null references recettes(id) on delete cascade,
+  user_id uuid not null references profiles(id) on delete cascade,
+  contenu text not null check (char_length(contenu) between 1 and 150),
+  created_at timestamptz not null default now()
+);
+alter table recette_commentaires enable row level security;
+drop policy if exists recette_com_lire on recette_commentaires;
+create policy recette_com_lire on recette_commentaires for select using (true);
+drop policy if exists recette_com_ecrire on recette_commentaires;
+create policy recette_com_ecrire on recette_commentaires for insert with check (user_id = auth.uid());
+drop policy if exists recette_com_supprimer on recette_commentaires;
+create policy recette_com_supprimer on recette_commentaires for delete using (user_id = auth.uid() or est_admin());
+grant select on recette_commentaires to anon, authenticated;
+grant insert, delete on recette_commentaires to authenticated;
