@@ -1,5 +1,6 @@
 import './globals.css';
 import ReactiviteFormulaires from '@/components/ReactiviteFormulaires';
+import BandeauCookies from '@/components/BandeauCookies';
 import './apple-motion.css';
 
 export const metadata = {
@@ -15,6 +16,7 @@ export const metadata = {
     title: 'Flash Academy · Lancez votre activité en ligne, pas à pas',
     description: 'Formations claires, modules à votre rythme et une communauté qui avance avec vous.',
     siteName: 'Flash Academy',
+    images: [{ url: '/logo-512.png', width: 512, height: 512, alt: 'Flash Academy' }],
     locale: 'fr_FR',
     type: 'website',
   },
@@ -31,7 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: script }} />
       </head>
       <body>
-        <ReactiviteFormulaires />{children}</body>
+        <ReactiviteFormulaires />
+        <BandeauCookies />{children}</body>
     </html>
   );
 }
