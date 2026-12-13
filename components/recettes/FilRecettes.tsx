@@ -1,7 +1,25 @@
 'use client';
 
 // Fil vertical : une recette par écran, défilement fluide, lecture au toucher.
-type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string };
+import { useState } from 'react';
+import { basculerLikeRecette } from '@/app/espace/recettes/actions';
+
+type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean };
+
+function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean }) {
+  const [etat, setEtat] = useState({ likes, aime });
+  async function cliquer() {
+    const avant = etat;
+    setEtat({ aime: !avant.aime, likes: avant.likes + (avant.aime ? -1 : 1) });
+    const r = await basculerLikeRecette(id, avant.aime);
+    setEtat(r.ok ? { aime: r.aime, likes: r.total } : avant);
+  }
+  return (
+    <button type="button" onClick={cliquer} aria-pressed={etat.aime} style={{ pointerEvents: 'auto', border: 0, borderRadius: 999, padding: '8px 14px', color: '#fff', background: etat.aime ? 'rgba(255,59,48,.85)' : 'rgba(255,255,255,.18)', backdropFilter: 'blur(10px)', fontWeight: 700, cursor: 'pointer', transition: 'background .3s, transform .2s' }}>
+      {etat.aime ? '♥' : '♡'} {etat.likes}
+    </button>
+  );
+}
 
 export default function FilRecettes({ items }: { items: Item[] }) {
   if (items.length === 0) return <p className="muted">Aucune recette pour le moment.</p>;
@@ -21,6 +39,7 @@ export default function FilRecettes({ items }: { items: Item[] }) {
             <strong style={{ display: 'block', fontSize: 18 }}>{r.titre}</strong>
             <span style={{ fontSize: 14, opacity: .85 }}>{r.auteur}</span>
             {r.description && <p style={{ margin: '6px 0 0', fontSize: 14, opacity: .9 }}>{r.description}</p>}
+            <div style={{ marginTop: 10, pointerEvents: 'auto' }}><Like id={r.id} likes={r.likes} aime={r.aime} /></div>
           </div>
         </article>
       ))}

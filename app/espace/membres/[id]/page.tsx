@@ -89,7 +89,16 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
       <h2>Publications</h2>
       {(pubs || []).length === 0 && <div className="card muted">Aucune publication.</div>}
       {(pubs || []).map((r: any) => (
-        <div key={r.id} className="card"><p style={{ margin: 0 }}>{r.content}</p></div>
+        <article key={r.id} className="card lift" style={{ display: 'grid', gap: 12 }}>
+          <header style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <div className="avatar" style={{ width: 42, height: 42, fontSize: 16, ...(p.photo ? { backgroundImage: `url('${p.photo}')` } : {}) }}>{p.photo ? '' : initiale(p.name)}</div>
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ display: 'block' }}>{p.name || 'Membre'}</strong>
+              <span className="muted" style={{ fontSize: 13 }}>{r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : ''}</span>
+            </div>
+          </header>
+          <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6, wordBreak: 'break-word' }}>{r.content}</p>
+        </article>
       ))}
 
       <h2>Recettes</h2>

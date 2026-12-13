@@ -38,3 +38,16 @@ export async function publierRecette(formData: FormData): Promise<{ ok: boolean;
     return { ok: false, message: e?.message || 'Une erreur est survenue.' };
   }
 }
+
+
+// J'aime d'une recette : bascule, puis renvoie le nouvel état pour une mise à jour instantanée.
+export async function basculerLikeRecette(recetteId: number, aimeActuel: boolean) {
+  const { supabase, user } = await session();
+  if (!user) return { ok: false, aime: aimeActuel, total: 0 };
+  const id = Number(recetteId);
+  const { error } = aimeActuel
+    ? await supabase.from('recette_likes').delete().match({ recette_id: id, user_id: user.id })
+    : await supabase.from('recette_likes').insert({ recette_id: id, user_id: user.id });
+  const { count } = await supabase.from('recette_likes').select('user_id', { count: 'exact', head: true }).eq('recette_id', id);
+  return { ok: !error, aime: error ? aimeActuel : !aimeActuel, total: count ?? 0 };
+}

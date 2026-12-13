@@ -32,3 +32,18 @@ create policy recettes_fichiers_depot on storage.objects for insert to authentic
   with check (bucket_id = 'recettes' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy recettes_fichiers_lire on storage.objects for select to authenticated
   using (bucket_id = 'recettes' and (storage.foldername(name))[1] = auth.uid()::text or est_admin());
+
+-- J'aime sur les recettes (une seule fois par personne).
+create table if not exists recette_likes (
+  recette_id bigint not null references recettes(id) on delete cascade,
+  user_id uuid not null references profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (recette_id, user_id)
+);
+alter table recette_likes enable row level security;
+drop policy if exists recette_likes_lire on recette_likes;
+create policy recette_likes_lire on recette_likes for select using (true);
+drop policy if exists recette_likes_soi on recette_likes;
+create policy recette_likes_soi on recette_likes for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select on recette_likes to anon, authenticated;
+grant insert, delete on recette_likes to authenticated;
