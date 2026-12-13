@@ -140,27 +140,13 @@ export default async function Admin({
       <div className="adm">
         <style>{`
           .adm{display:grid;gap:22px}
-          .adm-nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-          .adm-nav::-webkit-scrollbar{display:none}
-          .adm-nav a{display:flex;align-items:center;gap:10px;white-space:nowrap;padding:11px 14px;border-radius:14px;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;border:1px solid transparent;transition:background .25s,color .25s}
-          .adm-nav a:hover{color:var(--text)}
-          .adm-nav a.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--text);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
           .adm-head{margin-bottom:6px}
           .adm-head h2{margin:0 0 4px;font-size:22px}
           .adm-head p{margin:0}
           @media(min-width:860px){
-            .adm{grid-template-columns:230px minmax(0,1fr);align-items:start}
-            .adm-nav{flex-direction:column;overflow:visible;position:sticky;top:90px}
+            .adm{grid-template-columns:minmax(0,1fr)}
           }
         `}</style>
-        <nav className="adm-nav">
-          {etapes.map((e) => (
-            <Link key={e.k} href={`/espace/admin?s=${e.k}`} className={s === e.k ? 'on' : ''}>
-              <span aria-hidden>{e.icone}</span>
-              {e.label}
-            </Link>
-          ))}
-        </nav>
         <main style={{ minWidth: 0 }}>
           {etapes.filter((e) => e.k === s).map((e) => (
             <header key={e.k} className="adm-head">
