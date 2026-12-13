@@ -141,3 +141,46 @@ main, .espace-contenu { animation: page-entree .55s cubic-bezier(.22,1,.36,1) bo
 .drawer .nav-item:hover, .drawer .nav-item:active { background: rgba(255, 255, 255, .06); transform: translateX(3px); }
 .drawer .nav-item .ico { background: rgba(255, 255, 255, .06) !important; border-radius: 12px; }
 .drawer h4 { color: #7d8496 !important; letter-spacing: 1.2px; }
+
+/* Page formation : même langage que la référence (cartes en verre, progression, pastilles) */
+.cf-video { border-radius: 24px !important; overflow: hidden; aspect-ratio: 16 / 9; box-shadow: 0 30px 70px rgba(0, 0, 0, .45); background: #000; }
+.cf-titre h1 { font-size: clamp(20px, 4.4vw, 26px) !important; font-weight: 700; }
+.cf-kicker { color: #4f8cff !important; letter-spacing: .14em !important; font-size: 12px !important; text-transform: uppercase; }
+.cf-info h2 { font-size: clamp(22px, 4.6vw, 28px) !important; letter-spacing: -.02em; margin: 6px 0 10px; }
+
+.cf-btn {
+  border-radius: 999px !important;
+  padding: 13px 22px !important;
+  font-weight: 600 !important;
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .35s cubic-bezier(.22,1,.36,1), background .3s !important;
+}
+.cf-btn:active { transform: scale(.95) !important; }
+.cf-btn.primary, .cf-btn.ok { background: linear-gradient(135deg, #1d3bff, #4f8cff) !important; color: #fff !important; box-shadow: 0 12px 28px rgba(29, 59, 255, .35); }
+.cf-btn.primary:hover, .cf-btn.ok:hover { box-shadow: 0 16px 36px rgba(29, 59, 255, .5); }
+
+.cf-tabs { gap: 6px; padding: 5px; border-radius: 999px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .07); width: fit-content; max-width: 100%; overflow-x: auto; }
+.cf-tabs button { border-radius: 999px !important; padding: 9px 16px !important; transition: background .35s cubic-bezier(.22,1,.36,1), color .35s !important; white-space: nowrap; }
+.cf-tabs button.on { background: rgba(255, 255, 255, .12) !important; color: #fff !important; }
+
+.cf-side {
+  background: rgba(16, 18, 28, .72) !important;
+  -webkit-backdrop-filter: saturate(170%) blur(26px);
+  backdrop-filter: saturate(170%) blur(26px);
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .4);
+}
+.cf-progress { padding: 4px 4px 14px; }
+.cf-bar { height: 8px !important; border-radius: 99px !important; background: rgba(255, 255, 255, .08) !important; overflow: hidden; }
+.cf-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #1d3bff, #8b5cf6) !important; transition: width .7s cubic-bezier(.22,1,.36,1); }
+
+.cf-row {
+  border-radius: 18px !important;
+  padding: 12px !important;
+  border: 1px solid transparent !important;
+  transition: background .35s cubic-bezier(.22,1,.36,1), transform .35s cubic-bezier(.22,1,.36,1), border-color .35s !important;
+}
+.cf-row:hover { background: rgba(255, 255, 255, .05) !important; transform: translateX(3px); }
+.cf-row.actif { background: rgba(79, 140, 255, .14) !important; border-color: rgba(79, 140, 255, .45) !important; }
+.cf-dot { border-radius: 50% !important; width: 32px !important; height: 32px !important; background: rgba(255, 255, 255, .08) !important; }
+.cf-row.fait .cf-dot { background: #30d158 !important; color: #05060b !important; }
