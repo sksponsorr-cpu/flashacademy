@@ -65,3 +65,11 @@ drop policy if exists recette_com_supprimer on recette_commentaires;
 create policy recette_com_supprimer on recette_commentaires for delete using (user_id = auth.uid() or est_admin());
 grant select on recette_commentaires to anon, authenticated;
 grant insert, delete on recette_commentaires to authenticated;
+
+-- Miniatures des formations : image choisie dans la galerie, stockée dans un espace public en lecture.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('miniatures', 'miniatures', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+drop policy if exists miniatures_depot on storage.objects;
+create policy miniatures_depot on storage.objects for insert to authenticated
+  with check (bucket_id = 'miniatures' and (storage.foldername(name))[1] = auth.uid()::text);

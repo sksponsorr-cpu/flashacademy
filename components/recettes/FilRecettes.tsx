@@ -55,7 +55,19 @@ function Commentaires({ id, initial }: { id: number; initial: { texte: string; a
 }
 
 export default function FilRecettes({ items }: { items: Item[] }) {
+  const [recherche, setRecherche] = useState('');
+  const filtrees = items.filter((r) => `${r.titre} ${r.auteur} ${r.description || ''}`.toLowerCase().includes(recherche.trim().toLowerCase()));
   if (items.length === 0) return <p className="muted">Aucune recette pour le moment.</p>;
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher une recette, un formateur, un PDF" style={{ width: '100%', padding: '14px 18px', borderRadius: 999, border: '1px solid var(--line)', background: 'var(--card, #0f1220)', color: 'inherit', font: 'inherit', fontSize: 15 }} />
+      <FilListe items={filtrees} />
+    </div>
+  );
+}
+
+function FilListe({ items }: { items: Item[] }) {
+  if (items.length === 0) return <p className="muted">Aucun résultat.</p>;
   return (
     <div style={{ height: 'calc(100svh - 150px)', minHeight: 520, overflowY: 'auto', scrollSnapType: 'y mandatory', borderRadius: 24, scrollbarWidth: 'none' }}>
       {items.map((r) => (
@@ -69,8 +81,8 @@ export default function FilRecettes({ items }: { items: Item[] }) {
             </div>
           )}
           <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 18px 20px', background: 'linear-gradient(transparent,rgba(0,0,0,.78))', color: '#fff', pointerEvents: 'none' }}>
-            <strong style={{ display: 'block', fontSize: 18 }}>{r.titre}</strong>
-            <span style={{ fontSize: 14, opacity: .85 }}>{r.auteur}</span>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}><span style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', fontWeight: 700 }}>{r.auteur.charAt(0).toUpperCase()}</span><div><strong style={{ display: 'block', fontSize: 16 }}>{r.auteur}</strong><span style={{ fontSize: 12, opacity: .8 }}>Recette</span></div></div>
+            <strong style={{ display: 'block', fontSize: 18, marginTop: 10 }}>{r.titre}</strong>
             {r.description && <p style={{ margin: '6px 0 0', fontSize: 14, opacity: .9 }}>{r.description}</p>}
             <div style={{ marginTop: 10, pointerEvents: 'auto' }}><Like id={r.id} likes={r.likes} aime={r.aime} /> <Commentaires id={r.id} initial={r.commentaires} /></div>
           </div>

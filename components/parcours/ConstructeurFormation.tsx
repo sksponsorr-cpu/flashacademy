@@ -16,6 +16,31 @@ export default function ConstructeurFormation({ action, children }: { action: (f
   const [niveau, setNiveau] = useState('Débutant');
   const [miniature, setMiniature] = useState('');
   const [sens, setSens] = useState<'avance' | 'recule'>('avance');
+  const [miniatureEnvoi, setMiniatureEnvoi] = useState(false);
+  const [miniatureErreur, setMiniatureErreur] = useState('');
+
+  // Miniature choisie dans la galerie : envoyée dans l'espace public des miniatures.
+  async function choisirMiniature(f: File | null) {
+    if (!f) return;
+    setMiniatureErreur('');
+    if (f.size > 5 * 1024 * 1024) { setMiniatureErreur('L’image dépasse 5 Mo.'); return; }
+    setMiniatureEnvoi(true);
+    try {
+      const { supabaseNavigateur } = await import('@/lib/supabase/navigateur');
+      const db = supabaseNavigateur();
+      const { data: session } = await db.auth.getUser();
+      const uid = session.user?.id;
+      if (!uid) throw new Error('Connecte-toi pour envoyer une image.');
+      const chemin = `${uid}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error } = await db.storage.from('miniatures').upload(chemin, f, { upsert: false });
+      if (error) throw new Error(error.message);
+      setMiniature(db.storage.from('miniatures').getPublicUrl(chemin).data.publicUrl);
+    } catch (e: any) {
+      setMiniatureErreur(e?.message || 'Envoi impossible.');
+    } finally {
+      setMiniatureEnvoi(false);
+    }
+  }
   const [modules, setModules] = useState<Module[]>([{ ...VIDE }]);
 
   const modulesValides = useMemo(() => modules.filter((m) => m.titre.trim()), [modules]);
@@ -69,7 +94,15 @@ export default function ConstructeurFormation({ action, children }: { action: (f
               <option>Débutant</option><option>Intermédiaire</option><option>Avancé</option>
             </select>
           </label>
-          <label>Miniature (lien de l’image, facultatif)<input style={champ} value={miniature} onChange={(e) => setMiniature(e.target.value)} placeholder="https://…" /></label>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <span>Miniature</span>
+            {miniature && <img src={miniature} alt="Aperçu de la miniature" style={{ width: '100%', maxWidth: 360, aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 18 }} />}
+            <label style={{ display: 'grid', placeItems: 'center', padding: 22, borderRadius: 18, border: '1.5px dashed rgba(79,140,255,.45)', cursor: 'pointer', color: 'var(--muted)' }}>
+              {miniatureEnvoi ? 'Envoi de l’image…' : miniature ? 'Changer l’image depuis la galerie' : 'Choisir une image dans la galerie'}
+              <input type="file" accept="image/jpeg,image/png,image/webp" style={{ display: 'none' }} onChange={(e) => choisirMiniature(e.target.files?.[0] || null)} />
+            </label>
+            {miniatureErreur && <small style={{ color: '#ff5f57' }}>{miniatureErreur}</small>}
+          </div>
         </section>
       )}
 
