@@ -192,3 +192,29 @@ main, .espace-contenu { animation: page-entree .55s cubic-bezier(.22,1,.36,1) bo
 /* Barre du bas lisible dans les deux thèmes */
 .tabbar a { color: #aab1c4 !important; }
 .tabbar a[aria-current="page"] { color: #ffffff !important; }
+
+/* Carte « Contacter le support » : verre bleu, comme les cartes de la référence */
+.support-carte {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center;
+  margin: 20px 0 8px; padding: 16px; border-radius: 22px; color: #f4f5f8 !important; text-decoration: none;
+  background: linear-gradient(135deg, rgba(29,59,255,.32), rgba(139,92,246,.22));
+  border: 1px solid rgba(255,255,255,.12);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  box-shadow: 0 18px 40px rgba(29,59,255,.25);
+  transition: transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s cubic-bezier(.22,1,.36,1);
+}
+.support-carte:active { transform: scale(.97); }
+.support-carte:hover { box-shadow: 0 22px 50px rgba(29,59,255,.4); }
+.support-ico { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: rgba(255,255,255,.14); }
+.support-carte strong { display: block; font-size: 16px; }
+.support-carte small { display: block; font-size: 13px; opacity: .75; margin-top: 2px; line-height: 1.4; }
+.support-fleche { font-size: 26px; opacity: .8; }
+
+/* Barre du bas : onglet actif qui se soulève avec une lueur, comme la référence */
+.tabbar a { transition: color .4s cubic-bezier(.22,1,.36,1); }
+.tabbar a span { transition: transform .45s cubic-bezier(.34,1.56,.64,1), background .4s cubic-bezier(.22,1,.36,1), box-shadow .4s !important; }
+.tabbar a[aria-current="page"] span {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 8px 22px rgba(79,140,255,.45), inset 0 0 0 1px rgba(255,255,255,.14) !important;
+}
+.tabbar a:active span { transform: scale(.88) !important; }

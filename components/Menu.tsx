@@ -70,6 +70,16 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         {lien('/espace/progression', '📈', 'Ma progression')}
         {partenaire && lien('/espace/formateur/statistiques', '📊', 'Mes statistiques formateur')}
         {lien('/aide', '❔', 'Aide et FAQ')}
+        <Link href="/espace/messages" onClick={fermer} className="support-carte" aria-label="Contacter le support">
+          <span className="support-ico" aria-hidden>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" /></svg>
+          </span>
+          <span>
+            <strong>Contacter le support</strong>
+            <small>Une question ? Nous répondons rapidement.</small>
+          </span>
+          <span className="support-fleche" aria-hidden>›</span>
+        </Link>
         <a href="/deconnexion" className="nav-item">
           <span className="ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg></span>Se déconnecter
         </a>
