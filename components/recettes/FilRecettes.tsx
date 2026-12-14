@@ -125,26 +125,7 @@ export default function FilRecettes({ items }: { items: Item[] }) {
       ) : (
         <FilListe items={parType('')} />
       )}
-      {ouvert && (
-        <div role="dialog" aria-label={ouvert.titre} style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 50, display: 'grid', gridTemplateRows: 'auto 1fr auto' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', color: '#fff' }}>
-            <button type="button" onClick={() => setOuvert(null)} style={{ border: 0, background: 'rgba(255,255,255,.14)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer' }}>Fermer</button>
-            <strong style={{ fontSize: 15 }}>{ouvert.titre}</strong>
-          </div>
-          <div style={{ display: 'grid', placeItems: 'center', padding: 8 }}>
-            {ouvert.type === 'video' && ouvert.url ? (
-              <video src={ouvert.url} controls autoPlay playsInline style={{ width: '100%', maxHeight: '100%', borderRadius: 16 }} />
-            ) : ouvert.type === 'pdf' && ouvert.url ? (
-              <a href={ouvert.url} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontWeight: 700 }}>Ouvrir le PDF</a>
-            ) : (
-              <p style={{ color: '#fff', fontSize: 20, lineHeight: 1.5, padding: 20 }}>{ouvert.description}</p>
-            )}
-          </div>
-          <div style={{ color: '#fff', padding: '12px 16px', fontSize: 14 }}>
-            <strong>{ouvert.auteur}</strong>{ouvert.description && ouvert.type === 'video' ? <p style={{ margin: '6px 0 0', opacity: .85 }}>{ouvert.description}</p> : null}
-          </div>
-        </div>
-      )}
+      {ouvert && <LecteurRecette recette={ouvert} onFermer={() => setOuvert(null)} />}
     </div>
   );
 }
@@ -177,6 +158,47 @@ function FilListe({ items }: { items: Item[] }) {
           </div>
         </article>
       ))}
+    </div>
+  );
+}
+
+// Lecteur plein écran façon TikTok : contenu à gauche, barre d'actions à droite, description en bas.
+function LecteurRecette({ recette, onFermer }: { recette: Item; onFermer: () => void }) {
+  const [abonne, setAbonne] = useState(false);
+  const [copie, setCopie] = useState('');
+  const bouton: React.CSSProperties = { border: 0, background: 'rgba(0,0,0,.35)', color: '#fff', borderRadius: 999, width: 52, padding: '8px 0', cursor: 'pointer', fontSize: 13, fontWeight: 700, display: 'grid', justifyItems: 'center', gap: 2 };
+  async function partager() {
+    const lien = typeof window !== 'undefined' ? `${window.location.origin}/espace/recettes/videos` : '';
+    try {
+      if (navigator.share) await navigator.share({ title: recette.titre, url: lien });
+      else { await navigator.clipboard.writeText(lien); setCopie('Lien copié'); setTimeout(() => setCopie(''), 2000); }
+    } catch { /* partage annulé */ }
+  }
+  return (
+    <div role="dialog" aria-label={recette.titre} style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 50, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto' }}>
+      <button type="button" onClick={onFermer} aria-label="Fermer" style={{ position: 'absolute', top: 14, left: 14, zIndex: 2, border: 0, background: 'rgba(0,0,0,.45)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer' }}>‹ Fermer</button>
+      <div style={{ position: 'relative', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
+        {recette.type === 'video' && recette.url ? (
+          <video src={recette.url} controls autoPlay playsInline style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+        ) : recette.type === 'pdf' && recette.url ? (
+          <a href={recette.url} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontWeight: 700 }}>Ouvrir le PDF</a>
+        ) : (
+          <p style={{ color: '#fff', fontSize: 22, lineHeight: 1.5, padding: 28, whiteSpace: 'pre-line' }}>{recette.description}</p>
+        )}
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '40px 16px 18px', background: 'linear-gradient(transparent,rgba(0,0,0,.85))', color: '#fff', pointerEvents: 'none' }}>
+          <strong style={{ display: 'block', fontSize: 16 }}>@{recette.auteur}</strong>
+          <p style={{ margin: '6px 0 0', fontSize: 14, opacity: .95, whiteSpace: 'pre-line' }}>{recette.titre}{recette.description && recette.type === 'video' ? ` · ${recette.description}` : ''}</p>
+          {recette.tags && recette.tags.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>{recette.tags.map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 700 }}>{t}</span>)}</div>}
+        </div>
+      </div>
+      <div style={{ display: 'grid', alignContent: 'end', justifyItems: 'center', gap: 14, padding: '0 10px 28px', color: '#fff' }}>
+        <span aria-hidden style={{ width: 46, height: 46, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', fontWeight: 700 }}>{recette.auteur.charAt(0).toUpperCase()}</span>
+        <button type="button" onClick={() => setAbonne(!abonne)} style={{ ...bouton, width: 'auto', padding: '6px 10px', background: abonne ? 'rgba(255,255,255,.2)' : '#ff2d55' }}>{abonne ? 'Suivi' : 'Suivre'}</button>
+        <button type="button" style={bouton}><span style={{ fontSize: 22 }}>♡</span>{recette.likes}</button>
+        <button type="button" style={bouton} onClick={() => setCopie('Commentaires : ouverts depuis la liste')}><span style={{ fontSize: 22 }}>💬</span>{recette.commentaires?.length ?? 0}</button>
+        <button type="button" style={bouton} onClick={partager}><span style={{ fontSize: 22 }}>↗</span>Partager</button>
+        {copie && <span style={{ fontSize: 11, opacity: .85, textAlign: 'center' }}>{copie}</span>}
+      </div>
     </div>
   );
 }
