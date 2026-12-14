@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 
-type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null };
+type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null; liens?: string[] };
 
 function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean }) {
   const [etat, setEtat] = useState({ likes, aime });
@@ -166,6 +166,16 @@ function FilListe({ items }: { items: Item[] }) {
 function LecteurRecette({ recette, onFermer }: { recette: Item; onFermer: () => void }) {
   const [abonne, setAbonne] = useState(false);
   const [copie, setCopie] = useState('');
+  const [commentaires, setCommentaires] = useState(recette.commentaires || []);
+  const [panneau, setPanneau] = useState<'' | 'commentaires'>('');
+  const [texte, setTexte] = useState('');
+  async function envoyerCommentaire() {
+    const t = texte.trim();
+    if (!t) return;
+    setCommentaires([{ texte: t, auteur: 'Vous' }, ...commentaires]);
+    setTexte('');
+    await commenterRecette(recette.id, t);
+  }
   const bouton: React.CSSProperties = { border: 0, background: 'rgba(0,0,0,.35)', color: '#fff', borderRadius: 999, width: 52, padding: '8px 0', cursor: 'pointer', fontSize: 13, fontWeight: 700, display: 'grid', justifyItems: 'center', gap: 2 };
   async function partager() {
     const lien = typeof window !== 'undefined' ? `${window.location.origin}/espace/recettes/videos` : '';
@@ -177,6 +187,19 @@ function LecteurRecette({ recette, onFermer }: { recette: Item; onFermer: () => 
   return (
     <div role="dialog" aria-label={recette.titre} style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 50, display: 'grid', gridTemplateColumns: 'minmax(0,1fr) auto' }}>
       <button type="button" onClick={onFermer} aria-label="Fermer" style={{ position: 'absolute', top: 14, left: 14, zIndex: 2, border: 0, background: 'rgba(0,0,0,.45)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer' }}>‹ Fermer</button>
+      {panneau === 'commentaires' && (
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '55vh', overflowY: 'auto', background: 'rgba(16,18,28,.96)', borderRadius: '22px 22px 0 0', padding: 16, zIndex: 3, color: '#fff', display: 'grid', gap: 10 }}>
+          <strong>Commentaires ({commentaires.length})</strong>
+          {commentaires.length === 0 && <span style={{ opacity: .7 }}>Soyez le premier à commenter.</span>}
+          {commentaires.map((c, i) => (
+            <div key={i} style={{ fontSize: 14, background: 'rgba(255,255,255,.08)', borderRadius: 14, padding: '8px 12px' }}><strong>{c.auteur}</strong> {c.texte}</div>
+          ))}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input value={texte} maxLength={150} onChange={(e) => setTexte(e.target.value)} placeholder="Ajouter un commentaire" style={{ flex: 1, borderRadius: 999, border: 0, padding: '10px 14px', font: 'inherit' }} />
+            <button type="button" onClick={envoyerCommentaire} style={{ border: 0, borderRadius: 999, padding: '10px 14px', fontWeight: 700, color: '#fff', background: '#4f8cff', cursor: 'pointer' }}>Envoyer</button>
+          </div>
+        </div>
+      )}
       <div style={{ position: 'relative', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
         {recette.type === 'video' && recette.url ? (
           <video src={recette.url} controls autoPlay playsInline style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
@@ -189,13 +212,14 @@ function LecteurRecette({ recette, onFermer }: { recette: Item; onFermer: () => 
           <strong style={{ display: 'block', fontSize: 16 }}>@{recette.auteur}</strong>
           <p style={{ margin: '6px 0 0', fontSize: 14, opacity: .95, whiteSpace: 'pre-line' }}>{recette.titre}{recette.description && recette.type === 'video' ? ` · ${recette.description}` : ''}</p>
           {recette.tags && recette.tags.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>{recette.tags.map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 700 }}>{t}</span>)}</div>}
+          {recette.liens && recette.liens.length > 0 && <div style={{ display: 'grid', gap: 6, marginTop: 10, pointerEvents: 'auto' }}>{recette.liens.map((l) => <a key={l} href={l} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', background: 'rgba(255,255,255,.16)', borderRadius: 12, padding: '8px 12px', fontSize: 13, wordBreak: 'break-all' }}>🔗 {l}</a>)}</div>}
         </div>
       </div>
       <div style={{ display: 'grid', alignContent: 'end', justifyItems: 'center', gap: 14, padding: '0 10px 28px', color: '#fff' }}>
         <span aria-hidden style={{ width: 46, height: 46, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', fontWeight: 700 }}>{recette.auteur.charAt(0).toUpperCase()}</span>
         <button type="button" onClick={() => setAbonne(!abonne)} style={{ ...bouton, width: 'auto', padding: '6px 10px', background: abonne ? 'rgba(255,255,255,.2)' : '#ff2d55' }}>{abonne ? 'Suivi' : 'Suivre'}</button>
         <button type="button" style={bouton}><span style={{ fontSize: 22 }}>♡</span>{recette.likes}</button>
-        <button type="button" style={bouton} onClick={() => setCopie('Commentaires : ouverts depuis la liste')}><span style={{ fontSize: 22 }}>💬</span>{recette.commentaires?.length ?? 0}</button>
+        <button type="button" style={bouton} onClick={() => setPanneau(panneau ? '' : 'commentaires')}><span style={{ fontSize: 22 }}>💬</span>{commentaires.length}</button>
         <button type="button" style={bouton} onClick={partager}><span style={{ fontSize: 22 }}>↗</span>Partager</button>
         {copie && <span style={{ fontSize: 11, opacity: .85, textAlign: 'center' }}>{copie}</span>}
       </div>

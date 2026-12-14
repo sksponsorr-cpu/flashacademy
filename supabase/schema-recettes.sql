@@ -80,3 +80,6 @@ alter table recettes add column if not exists tags text[] not null default '{}';
 
 -- Miniature facultative : si absente, l'aperçu de la vidéo est affiché.
 alter table recettes add column if not exists miniature text;
+
+-- Liens ajoutés par l'auteur (un lien = une entrée, commençant par https://).
+alter table recettes add column if not exists liens text[] not null default '{}';

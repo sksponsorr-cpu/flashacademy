@@ -19,6 +19,7 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
   const [envoi, setEnvoi] = useState(false);
   const [ok, setOk] = useState(false);
   const [miniature, setMiniature] = useState('');
+  const [liens, setLiens] = useState('');
   const [miniatureEnvoi, setMiniatureEnvoi] = useState(false);
 
   // Miniature facultative : si elle n'est pas ajoutée, l'aperçu de la vidéo est affiché.
@@ -75,6 +76,7 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
       fd.set('fichier', chemin);
       fd.set('duree', String(duree));
       fd.set('miniature', miniature);
+      fd.set('liens', liens);
       const r = await publierRecette(fd);
       if (!r.ok) throw new Error(r.message || 'Publication impossible.');
       setOk(true);
@@ -136,6 +138,7 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
             <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => choisirMiniature(e.target.files?.[0] || null)} style={champ} />
             {miniatureEnvoi && <span className="muted">Envoi de la miniature…</span>}
           </div>
+          <label>Liens (facultatif, un par ligne, commençant par https://)<textarea style={{ ...champ, minHeight: 70 }} value={liens} onChange={(e) => setLiens(e.target.value)} /></label>
           <label>Description (facultatif)<textarea style={{ ...champ, minHeight: 90 }} value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} /></label>
           {message && <span style={{ color: '#ff5f57' }}>{message}</span>}
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
