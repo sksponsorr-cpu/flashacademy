@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function RecettesVideos() {
   const { profil } = await session();
   const db = supabaseService();
-  const { data } = await db
+  const { data, error: erreurLecture } = await db
     .from('recettes')
     .select('id, titre, description, type, fichier, duree_sec, tags, miniature, created_at, profiles(name)')
     .order('created_at', { ascending: false })
@@ -30,6 +30,10 @@ export default async function RecettesVideos() {
       return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', tags: r.tags || [], miniature: r.miniature || null, date: r.created_at, likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
     })
   );
+
+  if (erreurLecture) {
+    return <p style={{ color: '#ff5f57' }}>Lecture des recettes impossible : {erreurLecture.message}</p>;
+  }
 
   return (
     <div>
