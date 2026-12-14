@@ -202,7 +202,7 @@ function LecteurRecette({ recette, onFermer }: { recette: Item; onFermer: () => 
       )}
       <div style={{ position: 'relative', display: 'grid', placeItems: 'center', overflow: 'hidden' }}>
         {recette.type === 'video' && recette.url ? (
-          <video src={recette.url} controls autoPlay playsInline style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+          <video src={recette.url} controls autoPlay playsInline style={{ width: '100%', maxHeight: '78vh', objectFit: 'contain', borderRadius: 16 }} />
         ) : recette.type === 'pdf' && recette.url ? (
           <a href={recette.url} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontWeight: 700 }}>Ouvrir le PDF</a>
         ) : (

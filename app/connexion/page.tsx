@@ -18,6 +18,7 @@ export default function Connexion({ searchParams }: { searchParams: { erreur?: s
         </div>
       <main className="auth">
         <div className="auth-head rv">
+          <a href="/" style={{ display: 'inline-block', marginBottom: 14, color: '#7fa6ff', fontWeight: 700, textDecoration: 'none' }}>‹ Retour à l’accueil</a>
           <h1>{inscription ? 'Créer votre compte' : 'Bon retour'}</h1>
           <p className="muted">
             {inscription
