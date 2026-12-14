@@ -370,6 +370,27 @@ export default async function Admin({
 
       {s === 'formations' && (
         <>
+          <div className="card" style={{ padding: 0, overflowX: 'auto', marginBottom: 14 }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+              <thead>
+                <tr style={{ textAlign: 'left', color: 'var(--muted)' }}>
+                  <th style={{ padding: '12px 14px' }}>Formation</th>
+                  <th style={{ padding: '12px 14px' }}>Niche</th>
+                  <th style={{ padding: '12px 14px' }}>Modules</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(cours || []).map((f: any) => (
+                  <tr key={f.id} style={{ borderTop: '1px solid var(--line)' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>{f.title}</td>
+                    <td style={{ padding: '12px 14px' }}>{nomNiche(f.niche_id) || '—'}</td>
+                    <td style={{ padding: '12px 14px' }}>{(f.modules || []).length}</td>
+                  </tr>
+                ))}
+                {(cours || []).length === 0 && <tr><td colSpan={3} style={{ padding: '14px', color: 'var(--muted)' }}>Aucune formation pour le moment.</td></tr>}
+              </tbody>
+            </table>
+          </div>
           <Etape n={3} titre="Publier une formation">
             <p className="muted" style={{ marginTop: 0 }}>
               Rattachez la formation à une niche, puis ajoutez ses modules
@@ -568,6 +589,29 @@ export default async function Admin({
         </>
       )}
 
+      {s === 'membres' && (
+        <div className="card" style={{ padding: 0, overflowX: 'auto', marginBottom: 14 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+            <thead>
+              <tr style={{ textAlign: 'left', color: 'var(--muted)' }}>
+                <th style={{ padding: '12px 14px' }}>Nom</th>
+                <th style={{ padding: '12px 14px' }}>Rôle</th>
+                <th style={{ padding: '12px 14px' }}>Accès</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(membres || []).map((m: any) => (
+                <tr key={m.id} style={{ borderTop: '1px solid var(--line)' }}>
+                  <td style={{ padding: '12px 14px', fontWeight: 600 }}>{m.name || 'Sans nom'}</td>
+                  <td style={{ padding: '12px 14px' }}>{m.role || 'membre'}</td>
+                  <td style={{ padding: '12px 14px' }}>{m.banned ? 'Banni' : m.sub ? 'Abonné' : 'Sans abonnement'}</td>
+                </tr>
+              ))}
+              {(membres || []).length === 0 && <tr><td colSpan={3} style={{ padding: '14px', color: 'var(--muted)' }}>Aucun membre.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+      )}
       {s === 'membres' &&
         (membres || []).map((m: any) => (
           <div key={m.id} className="card row">
