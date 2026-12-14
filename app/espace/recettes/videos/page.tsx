@@ -12,7 +12,7 @@ export default async function RecettesVideos() {
   const db = supabaseService();
   const { data, error: erreurLecture } = await db
     .from('recettes')
-    .select('id, titre, description, type, fichier, duree_sec, tags, miniature, liens, auteur_id, created_at, profiles!auteur_id(name)')
+    .select('id, titre, description, type, fichier, duree_sec, tags, miniature, liens, auteur_id, created_at, profiles!auteur_id(name, photo)')
     .order('created_at', { ascending: false })
     .limit(30);
 
@@ -28,7 +28,7 @@ export default async function RecettesVideos() {
         url = signe?.signedUrl || null;
       }
       const mes = (likes || []).filter((l: any) => String(l.recette_id) === String(r.id));
-      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', tags: r.tags || [], miniature: r.miniature || null, liens: r.liens || [], auteurId: r.auteur_id, favori: (favs || []).some((f: any) => String(f.recette_id) === String(r.id)), abonne: (abos || []).some((a: any) => a.suivi_id === r.auteur_id), date: r.created_at, likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
+      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', tags: r.tags || [], miniature: r.miniature || null, liens: r.liens || [], auteurId: r.auteur_id, auteurPhoto: r.profiles?.photo || null, favori: (favs || []).some((f: any) => String(f.recette_id) === String(r.id)), abonne: (abos || []).some((a: any) => a.suivi_id === r.auteur_id), date: r.created_at, likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
     })
   );
 
