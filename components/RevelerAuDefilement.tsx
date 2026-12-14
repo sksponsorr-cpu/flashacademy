@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 export default function RevelerAuDefilement() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const blocs = document.querySelectorAll<HTMLElement>('.lp section > *, .lp section .card');
+    const blocs = document.querySelectorAll<HTMLElement>('.lp section > *:not(:has(video)), .lp section .card:not(:has(video))');
     blocs.forEach((b) => b.classList.add('reveal'));
     const obs = new IntersectionObserver((entrees) => {
       entrees.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); obs.unobserve(e.target); } });

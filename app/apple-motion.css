@@ -240,3 +240,27 @@ body.mode-espace main { padding-top: 16px; }
   backdrop-filter: saturate(170%) blur(22px);
   border-color: rgba(255, 255, 255, .10) !important;
 }
+
+/* Barre du bas et en-tête : verre vert translucide */
+.tabbar {
+  background: rgba(34, 197, 94, .16) !important;
+  border-color: rgba(134, 239, 172, .28) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(26px);
+  backdrop-filter: saturate(180%) blur(26px);
+}
+.tabbar a[aria-current="page"] span {
+  background: linear-gradient(135deg, rgba(34, 197, 94, .42), rgba(16, 185, 129, .28)) !important;
+}
+.bar {
+  background: rgba(34, 197, 94, .12) !important;
+  border-bottom-color: rgba(134, 239, 172, .22) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+/* Vidéo d'accueil : plus de scintillement pendant le défilement */
+.lp video, video.hero-video, .hero video {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: auto;
+}
