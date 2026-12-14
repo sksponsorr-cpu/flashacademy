@@ -170,6 +170,33 @@ export default async function Admin({
 
       {s === 'catalogue' && (
         <>
+          <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+              <thead>
+                <tr style={{ textAlign: 'left', color: 'var(--muted)' }}>
+                  <th style={{ padding: '12px 14px' }}>Catégorie</th>
+                  <th style={{ padding: '12px 14px' }}>Niches</th>
+                  <th style={{ padding: '12px 14px' }}>Formations</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(cats || []).map((c: any) => {
+                  const ns = (niches || []).filter((n: any) => n.categorie_id === c.id);
+                  const nbFormations = (cours || []).filter((f: any) => ns.some((n: any) => n.id === f.niche_id)).length;
+                  return (
+                    <tr key={c.id} style={{ borderTop: '1px solid var(--line)' }}>
+                      <td style={{ padding: '12px 14px', fontWeight: 600 }}>{c.emoji} {c.nom}</td>
+                      <td style={{ padding: '12px 14px' }}>{ns.length === 0 ? '—' : ns.map((n: any) => n.nom).join(', ')}</td>
+                      <td style={{ padding: '12px 14px' }}>{nbFormations}</td>
+                    </tr>
+                  );
+                })}
+                {(cats || []).length === 0 && (
+                  <tr><td colSpan={3} style={{ padding: '14px', color: 'var(--muted)' }}>Aucune catégorie pour le moment.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
           <p className="muted">
             Organisez le catalogue dans cet ordre : d’abord la catégorie,
             ensuite la niche, puis la formation.
