@@ -5,7 +5,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 
 export default function EnTeteAccueil() {
-  const accueil = usePathname() === '/';
+  const chemin = usePathname();
+  // Accueil des membres (/espace) et accueil du site (/) gardent l'en-tête.
+  const accueil = chemin === '/' || chemin === '/espace';
   useEffect(() => {
     document.body.classList.toggle('hors-accueil', !accueil);
     return () => document.body.classList.remove('hors-accueil');

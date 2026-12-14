@@ -12,7 +12,7 @@ export default async function RecettesVideos() {
   const db = supabaseService();
   const { data, error: erreurLecture } = await db
     .from('recettes')
-    .select('id, titre, description, type, fichier, duree_sec, tags, miniature, created_at, profiles(name)')
+    .select('id, titre, description, type, fichier, duree_sec, tags, miniature, created_at, profiles!auteur_id(name)')
     .order('created_at', { ascending: false })
     .limit(30);
 
