@@ -1,6 +1,7 @@
 import './globals.css';
 import ReactiviteFormulaires from '@/components/ReactiviteFormulaires';
 import BandeauCookies from '@/components/BandeauCookies';
+import EnTeteAccueil from '@/components/EnTeteAccueil';
 import './apple-motion.css';
 
 export const metadata = {
@@ -34,7 +35,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ReactiviteFormulaires />
-        <BandeauCookies />{children}</body>
+        <BandeauCookies />
+        <EnTeteAccueil />{children}</body>
     </html>
   );
 }
