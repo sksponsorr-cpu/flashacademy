@@ -225,3 +225,10 @@ main, .espace-contenu { animation: page-entree .55s cubic-bezier(.22,1,.36,1) bo
 /* Animations au défilement (accueil) */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
 .reveal.in { opacity: 1; transform: none; }
+
+/* Espaces (formateur, administrateur) : leur propre page, sans en-tête ni barre du site */
+body.mode-espace .bar, body.mode-espace .tabbar, body.mode-espace .drawer, body.mode-espace .overlay { display: none !important; }
+body.mode-espace main { padding-top: 16px; }
+.espace-tete { display: flex; align-items: center; gap: 12px; padding: 14px 0 8px; }
+.espace-tete a { border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; font-weight: 600; color: var(--text); text-decoration: none; }
+.espace-tete strong { font-size: 18px; }

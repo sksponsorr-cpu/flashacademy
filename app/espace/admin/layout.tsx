@@ -1,10 +1,13 @@
 import MenuEspace from '@/components/espace/MenuEspace';
+import ModeEspace from '@/components/espace/ModeEspace';
+import Link from 'next/link';
 
 // Bureau administrateur : menu latéral unique pour tous les espaces d'administration.
 export default function LayoutAdmin({ children }: { children: React.ReactNode }) {
   return (
-    <div className="espace-layout" style={{ display: 'grid', gap: 18 }}>
-      <style>{`@media (min-width: 900px) { .espace-layout { grid-template-columns: 230px minmax(0,1fr); align-items: start; } }`}</style>
+    <div className="espace-layout" style={{ display: 'grid', gap: 14 }}>
+      <ModeEspace />
+      <div className="espace-tete"><Link href="/espace">‹ Retour</Link><strong>Administration</strong></div>
       <MenuEspace
         titre="Administration"
         entrees={[

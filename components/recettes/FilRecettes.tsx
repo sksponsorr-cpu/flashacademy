@@ -65,6 +65,7 @@ const ONGLETS = [
 export default function FilRecettes({ items }: { items: Item[] }) {
   const [recherche, setRecherche] = useState('');
   const [onglet, setOnglet] = useState<(typeof ONGLETS)[number][0]>('tous');
+  const [ouvert, setOuvert] = useState<Item | null>(null);
   const q = recherche.trim().toLowerCase();
   const correspond = (r: Item) => `${r.titre} ${r.auteur} ${r.description || ''} ${(r.tags || []).join(' ')}`.toLowerCase().includes(q);
   const parType = (t: string) => items.filter((r) => (onglet === 'tous' ? true : onglet === 'videos' ? r.type === 'video' : onglet === 'textes' ? r.type === 'texte' : onglet === 'pdf' ? r.type === 'pdf' : true) && correspond(r));
@@ -93,7 +94,7 @@ export default function FilRecettes({ items }: { items: Item[] }) {
       ) : (onglet === 'tous' || onglet === 'videos') ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 10 }}>
           {parType('').map((r) => (
-            <article key={r.id} className="lift" style={{ borderRadius: 16, overflow: 'hidden', background: 'var(--card, #0f1220)', border: '1px solid var(--line)' }}>
+            <article key={r.id} onClick={() => setOuvert(r)} className="lift" style={{ cursor: 'pointer', borderRadius: 16, overflow: 'hidden', background: 'var(--card, #0f1220)', border: '1px solid var(--line)' }}>
               <div style={{ aspectRatio: '3 / 4', background: 'linear-gradient(135deg,#1d3bff,#5b2ca0)', display: 'grid', placeItems: 'center', position: 'relative' }}>
                 {r.type === 'video' && r.url ? (
                   <video src={r.url} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -113,6 +114,26 @@ export default function FilRecettes({ items }: { items: Item[] }) {
         </div>
       ) : (
         <FilListe items={parType('')} />
+      )}
+      {ouvert && (
+        <div role="dialog" aria-label={ouvert.titre} style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 50, display: 'grid', gridTemplateRows: 'auto 1fr auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 16px', color: '#fff' }}>
+            <button type="button" onClick={() => setOuvert(null)} style={{ border: 0, background: 'rgba(255,255,255,.14)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer' }}>Fermer</button>
+            <strong style={{ fontSize: 15 }}>{ouvert.titre}</strong>
+          </div>
+          <div style={{ display: 'grid', placeItems: 'center', padding: 8 }}>
+            {ouvert.type === 'video' && ouvert.url ? (
+              <video src={ouvert.url} controls autoPlay playsInline style={{ width: '100%', maxHeight: '100%', borderRadius: 16 }} />
+            ) : ouvert.type === 'pdf' && ouvert.url ? (
+              <a href={ouvert.url} target="_blank" rel="noopener noreferrer" style={{ color: '#fff', fontWeight: 700 }}>Ouvrir le PDF</a>
+            ) : (
+              <p style={{ color: '#fff', fontSize: 20, lineHeight: 1.5, padding: 20 }}>{ouvert.description}</p>
+            )}
+          </div>
+          <div style={{ color: '#fff', padding: '12px 16px', fontSize: 14 }}>
+            <strong>{ouvert.auteur}</strong>{ouvert.description && ouvert.type === 'video' ? <p style={{ margin: '6px 0 0', opacity: .85 }}>{ouvert.description}</p> : null}
+          </div>
+        </div>
       )}
     </div>
   );
