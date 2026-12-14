@@ -900,34 +900,11 @@ export default async function Admin({
       )}
 
       {s === 'partenaires' && (
-        <Link href="/espace/admin/partenaires" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none', marginBottom: 14 }}>
-          <strong>Demandes partenaires</strong>
-          <div className="muted">Vérifier les vidéos et valider ou refuser les demandes.</div>
+        <Link href="/espace/admin/partenaires-roles" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+          <strong>Rôle partenaire</strong>
+          <div className="muted">Ouvrir la rubrique Partenaires.</div>
         </Link>
       )}
-      {s === 'partenaires' &&
-        (membres || []).map((m: any) => (
-          <div key={m.id} className="card row">
-            <div className="grow">
-              <strong>{m.name}</strong>
-
-              <div className="muted">
-                {m.role === 'partenaire' ? 'Partenaire' : 'Membre'}
-              </div>
-            </div>
-
-            <form action={basculerMembre}>
-              <input type="hidden" name="id" value={m.id} />
-              <input type="hidden" name="champ" value="partenaire" />
-
-              <button className="btn ghost sm" type="submit">
-                {m.role === 'partenaire'
-                  ? 'Retirer le rôle'
-                  : 'Rendre partenaire'}
-              </button>
-            </form>
-          </div>
-        ))}
         </main>
       </div>
     </>
