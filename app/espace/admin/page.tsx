@@ -651,6 +651,29 @@ export default async function Admin({
 
       {s === 'offres' && (
         <>
+          <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+              <thead>
+                <tr style={{ textAlign: 'left', color: 'var(--muted)' }}>
+                  <th style={{ padding: '12px 14px' }}>Offre</th>
+                  <th style={{ padding: '12px 14px' }}>Prix</th>
+                  <th style={{ padding: '12px 14px' }}>Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(offres || []).map((o: any) => (
+                  <tr key={o.id} style={{ borderTop: '1px solid var(--line)' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>{o.name || o.nom || o.title || 'Offre'}</td>
+                    <td style={{ padding: '12px 14px' }}>{fcfa(o.price)}</td>
+                    <td style={{ padding: '12px 14px' }}>{o.active === false ? 'Inactive' : 'Active'}</td>
+                  </tr>
+                ))}
+                {(offres || []).length === 0 && (
+                  <tr><td colSpan={3} style={{ padding: '14px', color: 'var(--muted)' }}>Aucune offre pour le moment.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
           <div className="card">
             <h3>Ajouter une offre</h3>
 
