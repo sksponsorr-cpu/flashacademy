@@ -7,7 +7,7 @@ export default function LayoutAdmin({ children }: { children: React.ReactNode })
   return (
     <div className="espace-layout" style={{ display: 'grid', gap: 14 }}>
       <ModeEspace />
-      <div className="espace-tete"><Link href="/espace">‹ Retour</Link><strong>Administration</strong></div>
+      <div className="espace-tete"><strong>Administration</strong></div>
       <MenuEspace
         titre="Administration"
         entrees={[
