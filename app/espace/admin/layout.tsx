@@ -11,7 +11,12 @@ export default function LayoutAdmin({ children }: { children: React.ReactNode })
       <MenuEspace
         titre="Administration"
         entrees={[
-          { href: '/espace/admin', libelle: 'Bureau', icone: '🛠️' },
+          { href: '/espace/admin?s=catalogue', libelle: 'Catalogue', icone: '🗂️' },
+          { href: '/espace/admin?s=formations', libelle: 'Formations', icone: '🎓' },
+          { href: '/espace/admin?s=membres', libelle: 'Membres', icone: '👥' },
+          { href: '/espace/admin?s=offres', libelle: 'Offres', icone: '✨' },
+          { href: '/espace/admin?s=accueil', libelle: 'Accueil', icone: '🏠' },
+          { href: '/espace/admin?s=partenaires', libelle: 'Partenaires', icone: '💼' },
           { href: '/espace/admin/partenaires', libelle: 'Demandes partenaires', icone: '📋' },
           { href: '/espace/admin/commissions', libelle: 'Clôture des revenus', icone: '💰' },
           { href: '/espace/admin/retraits', libelle: 'Retraits', icone: '💸' },
