@@ -152,7 +152,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             <span className="pastille">{libelleType(r.type)}{r.prix > 0 ? ` · ${montant(r.prix)}` : ' · Gratuite'}</span>
           </div>
           {r.type === 'video' && liens[r.id] && (
-            <video src={liens[r.id]} controls playsInline preload="metadata" poster={r.miniature || undefined} style={{ width: '100%', maxHeight: 520, borderRadius: 16, background: '#000' }} />
+            <video src={liens[r.id]} controls playsInline preload="metadata" poster={r.miniature || undefined} style={{ display: 'block', width: 'min(100%, 300px)', aspectRatio: '9 / 16', maxHeight: 420, margin: '0 auto', objectFit: 'contain', borderRadius: 16, background: '#000' }} />
           )}
           {r.description && <p className="muted" style={{ margin: 0, whiteSpace: 'pre-line', wordBreak: 'break-word' }}>{r.description}</p>}
           <div className="muted" style={{ fontSize: 13, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
