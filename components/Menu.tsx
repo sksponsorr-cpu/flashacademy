@@ -66,7 +66,6 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
 
         <h4>Compte</h4>
         {lien('/espace/progression', '📈', 'Ma progression')}
-        {partenaire && lien('/espace/partenaire/retraits', '💸', 'Retirer mes gains')}
         {lien('/aide', '❔', 'Aide et FAQ')}
         <Link href="/espace/support" onClick={fermer} className="support-carte" aria-label="Contacter le support">
           <span className="support-ico" aria-hidden>
