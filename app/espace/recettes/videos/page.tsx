@@ -3,7 +3,6 @@ import { session } from '@/lib/session';
 import { supabaseService } from '@/lib/supabase/service';
 import { estPartenaire } from '@/lib/access';
 import FilRecettes from '@/components/recettes/FilRecettes';
-import ComposerTexte from '@/components/recettes/ComposerTexte';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,11 +33,6 @@ export default async function RecettesVideos() {
 
   return (
     <div>
-      <p className="muted" style={{ fontSize: 14 }}>Tous les membres peuvent publier un texte. Les vidéos et PDF sont réservés aux formateurs.</p>
-      {estPartenaire(profil) && (
-        <Link href="/espace/recettes/publier" style={{ display: 'inline-block', marginBottom: 12, padding: '10px 18px', borderRadius: 999, background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', color: '#fff', textDecoration: 'none', fontWeight: 700 }}>+ Publier une recette</Link>
-      )}
-      {(await session()).user && <div style={{ marginBottom: 14 }}><ComposerTexte /></div>}
       <FilRecettes items={items} />
     </div>
   );
