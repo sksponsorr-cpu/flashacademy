@@ -913,34 +913,43 @@ export default async function Admin({
       )}
 
       {s === 'partenaires' && (
-        <Link href="/espace/admin/partenaires" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none', marginBottom: 14 }}>
-          <strong>Demandes partenaires</strong>
-          <div className="muted">Vérifier les vidéos et valider ou refuser les demandes.</div>
-        </Link>
-      )}
-      {s === 'partenaires' &&
-        (membres || []).map((m: any) => (
-          <div key={m.id} className="card row">
-            <div className="grow">
-              <strong>{m.name}</strong>
-
-              <div className="muted">
-                {m.role === 'partenaire' ? 'Partenaire' : 'Membre'}
-              </div>
-            </div>
-
-            <form action={basculerMembre}>
-              <input type="hidden" name="id" value={m.id} />
-              <input type="hidden" name="champ" value="partenaire" />
-
-              <button className="btn ghost sm" type="submit">
-                {m.role === 'partenaire'
-                  ? 'Retirer le rôle'
-                  : 'Rendre partenaire'}
-              </button>
-            </form>
+        <section style={{ display: 'grid', gap: 14 }}>
+          <Link href="/espace/admin/partenaires" className="card lift" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'inherit', textDecoration: 'none' }}>
+            <span><strong>Demandes partenaires</strong><br /><small className="muted">Vérifier les vidéos, valider ou refuser.</small></span>
+            <span style={{ fontSize: 22, color: 'var(--accent)' }}>›</span>
+          </Link>
+          <div className="card" style={{ padding: 0, overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
+              <thead>
+                <tr style={{ textAlign: 'left', color: 'var(--muted)' }}>
+                  <th style={{ padding: '12px 14px' }}>Nom</th>
+                  <th style={{ padding: '12px 14px' }}>Rôle</th>
+                  <th style={{ padding: '12px 14px', textAlign: 'right' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(membres || []).map((m: any) => (
+                  <tr key={m.id} style={{ borderTop: '1px solid var(--line)' }}>
+                    <td style={{ padding: '12px 14px', fontWeight: 600 }}>{m.name}</td>
+                    <td style={{ padding: '12px 14px' }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: m.role === 'partenaire' ? 'rgba(48,209,88,.14)' : 'rgba(255,255,255,.07)', color: m.role === 'partenaire' ? 'var(--green)' : 'var(--muted)' }}>
+                        {m.role === 'partenaire' ? 'Partenaire' : 'Membre'}
+                      </span>
+                    </td>
+                    <td style={{ padding: '12px 14px', textAlign: 'right' }}>
+                      <form action={basculerMembre}>
+                        <input type="hidden" name="id" value={m.id} />
+                        <input type="hidden" name="champ" value="partenaire" />
+                        <button className="btn ghost sm" type="submit">{m.role === 'partenaire' ? 'Retirer' : 'Rendre partenaire'}</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        ))}
+        </section>
+      )}
         </main>
       </div>
     </>
