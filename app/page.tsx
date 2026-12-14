@@ -209,91 +209,22 @@ export default async function Accueil() {
       </header>
 
 
-      <section className="bloc" id="formations">
-        <div className="container">
-          <Reveal className="titre-sec">
-            <small>Formations</small>
-            <h2>Des parcours pensés pour passer à l’action.</h2>
-            <p>Chaque formation est découpée en modules courts, avec des exercices concrets.</p>
-          </Reveal>
-          <div className="grille">
-            {(cours || []).length === 0 && <p className="vide">Les formations arrivent très bientôt.</p>}
-            {(cours || []).map((c: any, i: number) => (
-              <Reveal key={c.id} delai={i * 120}>
-                <Link className="carte" href={`/espace/formations/${c.id}`}>
-                  {c.thumb ? (
-                    <img src={c.thumb} alt={c.title} loading="lazy" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', borderRadius: 14, marginBottom: 14 }} />
-                  ) : (
-                    <div className="ico">{c.emoji || '🎓'}</div>
-                  )}
-                  <h3>{c.title}</h3>
-                  <p>{c.level || 'Tous niveaux'} · Découvrir la formation →</p>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-          <div style={{ textAlign: 'center', marginTop: 28 }}>
-            <Link className="btn btn-ghost" href="/formations">Voir toutes les formations →</Link>
-          </div>
-        </div>
-      </section>
-
       <section className="bloc" style={{ paddingTop: 40 }}>
         <div className="container">
           <StatsAccueil />
         </div>
       </section>
 
-      {(saisi.fondateur_nom || saisi.fondateur) && (
-        <section className="bloc" style={{ paddingTop: 40 }}>
-          <div style={{ maxWidth: 900, margin: '0 auto', display: 'grid', gap: 24, alignItems: 'center', gridTemplateColumns: 'minmax(0,1fr)' }}>
-            {saisi.fondateur_photo && (
-              <img src={saisi.fondateur_photo} alt={saisi.fondateur_nom || 'Fondateur'} style={{ width: 'min(320px,70vw)', justifySelf: 'center', borderRadius: 24, objectFit: 'cover', aspectRatio: '4 / 5' }} />
-            )}
-            <div style={{ textAlign: 'center' }}>
-              <p className="pill" style={{ display: 'inline-block' }}>Le fondateur</p>
-              {saisi.fondateur_nom && <h2 style={{ fontSize: 'clamp(26px,4vw,36px)', margin: '12px 0 14px', letterSpacing: '-.02em' }}>{saisi.fondateur_nom}</h2>}
-              {saisi.fondateur && (saisi.fondateur.length > 220 ? (
-                <details style={{ maxWidth: 640, margin: '0 auto' }}>
-                  <summary className="sub" style={{ cursor: 'pointer', listStyle: 'none', margin: 0 }}>{saisi.fondateur.slice(0, 200).trimEnd()}… <span style={{ color: '#4f8cff', fontWeight: 600 }}>Lire la suite</span></summary>
-                  <p className="sub" style={{ margin: '12px 0 0', whiteSpace: 'pre-line' }}>{saisi.fondateur}</p>
-                </details>
-              ) : <p className="sub" style={{ margin: '0 auto', maxWidth: 640, whiteSpace: 'pre-line' }}>{saisi.fondateur}</p>)}
-            </div>
-          </div>
-        </section>
-      )}
-      <section className="bloc" id="offres">
+      <section className="bloc">
         <div className="container">
           <Reveal className="titre-sec">
-            <small>Offres</small>
-            <h2>Une formule pour chaque étape.</h2>
-            <p>Un paiement, un accès immédiat après confirmation.</p>
+            <small>Découvrir</small>
+            <h2>Trois étapes, chacune sur sa propre page.</h2>
           </Reveal>
-
-          {compte?.fin && (
-            <div style={{ marginBottom: 28 }}>
-              <AccueilCompte fin={compte.fin || ''} places={compte.places || 0} />
-            </div>
-          )}
-
-          <div className="offres">
-            {(offres || []).length === 0 && <p className="vide">Aucune offre disponible pour le moment.</p>}
-            {(offres || []).map((o: any, i: number) => (
-              <Reveal key={o.id} delai={i * 150} className={`offre ${o.best ? 'best' : ''}`}>
-                {o.best && <span className="badge">Le plus choisi</span>}
-                <h3>{o.name}</h3>
-                <div className="prix">{fcfa(o.price)} <small>{o.per}</small></div>
-                <ul>
-                  {avantagesAffiches(o.feat, o.name, o.per).map((f: string) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-                <Link className={`btn ${o.best ? 'btn-main' : 'btn-ghost'}`} href="/espace/offres">
-                  Choisir cette offre
-                </Link>
-              </Reveal>
-            ))}
+          <div className="grille">
+            <Reveal delai={0}><Link className="carte" href="/formations"><div className="ico">🎓</div><h3>Les formations</h3><p>Découvre le programme, module par module.</p></Link></Reveal>
+            <Reveal delai={120}><Link className="carte" href="/fondateur"><div className="ico">👤</div><h3>Le fondateur</h3><p>Qui accompagne, et comment.</p></Link></Reveal>
+            <Reveal delai={240}><Link className="carte" href="/offres"><div className="ico">✨</div><h3>Les offres</h3><p>Choisis la formule qui te correspond.</p></Link></Reveal>
           </div>
         </div>
       </section>
