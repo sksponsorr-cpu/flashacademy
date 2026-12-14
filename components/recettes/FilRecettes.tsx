@@ -3,6 +3,7 @@
 // Fil vertical : une recette par écran, défilement fluide, lecture au toucher.
 import { useState } from 'react';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
+import LecteurTikTok from '@/components/recettes/LecteurTikTok';
 
 type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null; liens?: string[] };
 
@@ -125,7 +126,7 @@ export default function FilRecettes({ items }: { items: Item[] }) {
       ) : (
         <FilListe items={parType('')} />
       )}
-      {ouvert && <LecteurRecette recette={ouvert} onFermer={() => setOuvert(null)} />}
+      {ouvert && <LecteurTikTok items={parType('')} depart={ouvert.id} onFermer={() => setOuvert(null)} />}
     </div>
   );
 }
