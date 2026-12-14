@@ -7,6 +7,7 @@
 // - Barre d'actions à droite : profil, s'abonner, j'aime, commentaires, favoris, partager.
 import { useEffect, useRef, useState } from 'react';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
+import { basculerAbonnement, basculerFavori } from '@/app/espace/recettes/suivi-actions';
 
 export type RecetteLecteur = {
   id: number;
@@ -20,6 +21,9 @@ export type RecetteLecteur = {
   commentaires: { texte: string; auteur: string }[];
   tags?: string[];
   liens?: string[];
+  auteurId?: string;
+  favori?: boolean;
+  abonne?: boolean;
 };
 
 export default function LecteurTikTok({ items, depart, onFermer }: { items: RecetteLecteur[]; depart: number; onFermer: () => void }) {
@@ -47,8 +51,8 @@ function Diapositive({ recette }: { recette: RecetteLecteur }) {
   const zone = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [like, setLike] = useState({ aime: recette.aime, total: recette.likes });
-  const [favori, setFavori] = useState(false);
-  const [abonne, setAbonne] = useState(false);
+  const [favori, setFavori] = useState(!!recette.favori);
+  const [abonne, setAbonne] = useState(!!recette.abonne);
   const [commentaires, setCommentaires] = useState(recette.commentaires || []);
   const [panneau, setPanneau] = useState(false);
   const [texte, setTexte] = useState('');
@@ -144,7 +148,7 @@ function Diapositive({ recette }: { recette: RecetteLecteur }) {
         <div style={{ position: 'relative' }}>
           <span aria-hidden style={{ width: 48, height: 48, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, border: '2px solid #fff' }}>{recette.auteur.charAt(0).toUpperCase()}</span>
         </div>
-        <button type="button" onClick={() => setAbonne(!abonne)} style={{ border: 0, borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 800, color: '#fff', background: abonne ? 'rgba(255,255,255,.25)' : '#ff2d55', cursor: 'pointer' }}>
+        <button type="button" onClick={async () => { const avant = abonne; setAbonne(!avant); const r = recette.auteurId ? await basculerAbonnement(recette.auteurId, avant) : { ok: false, abonne: avant }; setAbonne(r.ok ? r.abonne : avant); }} style={{ border: 0, borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 800, color: '#fff', background: abonne ? 'rgba(255,255,255,.25)' : '#ff2d55', cursor: 'pointer' }}>
           {abonne ? 'Abonné' : '+ S’abonner'}
         </button>
         <button type="button" onClick={jaime} aria-pressed={like.aime} style={bouton}>
@@ -155,7 +159,7 @@ function Diapositive({ recette }: { recette: RecetteLecteur }) {
           <span style={pictogramme}>💬</span>
           {commentaires.length}
         </button>
-        <button type="button" onClick={() => setFavori(!favori)} aria-pressed={favori} style={bouton}>
+        <button type="button" onClick={async () => { const avant = favori; setFavori(!avant); const r = await basculerFavori(recette.id, avant); setFavori(r.ok ? r.favori : avant); }} aria-pressed={favori} style={bouton}>
           <span style={{ ...pictogramme, color: favori ? '#ffd60a' : '#fff' }}>{favori ? '★' : '☆'}</span>
           Favoris
         </button>

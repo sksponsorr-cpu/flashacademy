@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 import LecteurTikTok from '@/components/recettes/LecteurTikTok';
 
-type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null; liens?: string[] };
+type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null; liens?: string[]; auteurId?: string; favori?: boolean; abonne?: boolean };
 
 function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean }) {
   const [etat, setEtat] = useState({ likes, aime });
