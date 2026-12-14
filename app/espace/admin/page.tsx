@@ -183,137 +183,17 @@ export default async function Admin({
       )}
 
       {s === 'accueil' && (
-        <div className="card">
-          <h3>Vidéo à la une</h3>
-
-          <p className="muted" style={{ marginTop: 0 }}>
-            Affichée en haut du fil d’actualités. Laissez le titre vide
-            pour la masquer.
-          </p>
-
-          <form action={sauverVideoUne}>
-            <label>Titre de la vidéo</label>
-            <input
-              name="titre"
-              defaultValue={une.titre || ''}
-              placeholder="Vidéo très IMPORTANTE !"
-            />
-
-            <MediaInput
-              name="image"
-              label="Miniature (galerie ou lien)"
-              defaultValue={une.image || ''}
-              type="image"
-            />
-
-            <MediaInput
-              name="url"
-              label="Vidéo (galerie, YouTube ou Vimeo)"
-              defaultValue={une.url || ''}
-              type="video"
-            />
-
-            <button
-              className="btn block"
-              style={{ marginTop: 12 }}
-              type="submit"
-            >
-              Enregistrer la vidéo
-            </button>
-          </form>
-        </div>
+        <Link href="/espace/admin/accueil-video" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+          <strong>Vidéo à la une</strong>
+          <div className="muted">Ouvrir cette partie de la rubrique Accueil.</div>
+        </Link>
       )}
 
       {s === 'accueil' && (
-        <div className="card">
-          <h3>Page d’accueil</h3>
-
-          <div style={{ margin: '10px 0 16px' }}>
-            <strong>Vidéo de présentation</strong>
-
-            <p
-              className="muted"
-              style={{ margin: '4px 0 10px', fontSize: 13 }}
-            >
-              Affichée en haut de la page d’accueil. Collez un lien YouTube
-              ou Vimeo, ou choisissez un fichier dans la galerie.
-            </p>
-
-            {a.video ? (
-              <div
-                style={{
-                  aspectRatio: '16/9',
-                  borderRadius: 14,
-                  overflow: 'hidden',
-                  background: '#000',
-                }}
-              >
-                <LecteurVideo url={a.video} />
-              </div>
-            ) : (
-              <p className="muted" style={{ fontSize: 13 }}>
-                Aucune vidéo enregistrée. Elle n’apparaîtra pas sur l’accueil.
-              </p>
-            )}
-          </div>
-
-          <form action={sauverAccueil}>
-            <label>Titre principal</label>
-            <input name="titre" defaultValue={a.titre || ''} />
-
-            <label>Texte d’accroche</label>
-            <textarea
-              name="texte"
-              rows={2}
-              defaultValue={a.texte || ''}
-            />
-
-            <MediaInput
-              name="video"
-              label="Vidéo de présentation (galerie, YouTube ou Vimeo)"
-              defaultValue={a.video || ''}
-              type="video"
-            />
-
-            <label>Nom du fondateur</label>
-            <input
-              name="fondateur_nom"
-              defaultValue={a.fondateur_nom || ''}
-            />
-
-            <MediaInput
-              name="fondateur_photo"
-              label="Photo du fondateur (galerie ou lien)"
-              defaultValue={a.fondateur_photo || ''}
-              type="image"
-            />
-
-            <label>Texte du fondateur</label>
-            <textarea
-              name="fondateur"
-              rows={3}
-              defaultValue={a.fondateur || ''}
-            />
-
-            <label>
-              Questions fréquentes (une par ligne : Question ? | Réponse)
-            </label>
-
-            <textarea
-              name="faq"
-              rows={6}
-              defaultValue={faqTxt}
-            />
-
-            <button
-              className="btn block"
-              style={{ marginTop: 12 }}
-              type="submit"
-            >
-              Enregistrer
-            </button>
-          </form>
-        </div>
+        <Link href="/espace/admin/accueil-page" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+          <strong>Page d’accueil</strong>
+          <div className="muted">Ouvrir cette partie de la rubrique Accueil.</div>
+        </Link>
       )}
 
       {s === 'partenaires' && (

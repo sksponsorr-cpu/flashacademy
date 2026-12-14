@@ -18,6 +18,25 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
   const [message, setMessage] = useState('');
   const [envoi, setEnvoi] = useState(false);
   const [ok, setOk] = useState(false);
+  const [miniature, setMiniature] = useState('');
+  const [miniatureEnvoi, setMiniatureEnvoi] = useState(false);
+
+  // Miniature facultative : si elle n'est pas ajoutée, l'aperçu de la vidéo est affiché.
+  async function choisirMiniature(f: File | null) {
+    if (!f) return;
+    setMiniatureEnvoi(true);
+    try {
+      const db = supabaseNavigateur();
+      const chemin = `${userId}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const { error } = await db.storage.from('miniatures').upload(chemin, f, { upsert: false });
+      if (error) throw new Error(error.message);
+      setMiniature(db.storage.from('miniatures').getPublicUrl(chemin).data.publicUrl);
+    } catch (e: any) {
+      setMessage(e?.message || 'Envoi de la miniature impossible.');
+    } finally {
+      setMiniatureEnvoi(false);
+    }
+  }
 
   const choisirFichier = (f: File | null) => {
     setMessage('');
@@ -55,6 +74,7 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
       fd.set('type', type);
       fd.set('fichier', chemin);
       fd.set('duree', String(duree));
+      fd.set('miniature', miniature);
       const r = await publierRecette(fd);
       if (!r.ok) throw new Error(r.message || 'Publication impossible.');
       setOk(true);
@@ -110,6 +130,12 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
         <section style={{ display: 'grid', gap: 12 }}>
           <h1 style={{ margin: 0 }}>Informations</h1>
           <label>Titre<input style={champ} value={titre} maxLength={120} onChange={(e) => setTitre(e.target.value)} /></label>
+          <div style={{ display: 'grid', gap: 8 }}>
+            <span>Miniature (facultatif)</span>
+            {miniature ? <img src={miniature} alt="Miniature choisie" style={{ width: '100%', maxWidth: 240, aspectRatio: '3 / 4', objectFit: 'cover', borderRadius: 16 }} /> : <span className="muted" style={{ fontSize: 14 }}>Sans miniature, l’aperçu de la vidéo sera affiché.</span>}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => choisirMiniature(e.target.files?.[0] || null)} style={champ} />
+            {miniatureEnvoi && <span className="muted">Envoi de la miniature…</span>}
+          </div>
           <label>Description (facultatif)<textarea style={{ ...champ, minHeight: 90 }} value={description} maxLength={500} onChange={(e) => setDescription(e.target.value)} /></label>
           {message && <span style={{ color: '#ff5f57' }}>{message}</span>}
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>

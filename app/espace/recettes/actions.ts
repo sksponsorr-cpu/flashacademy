@@ -16,6 +16,7 @@ export async function publierRecette(formData: FormData): Promise<{ ok: boolean;
     const type = String(formData.get('type') || '');
     const fichier = String(formData.get('fichier') || '');
     const duree = Number(formData.get('duree') || 0);
+    const miniature = String(formData.get('miniature') || '');
 
     if (!titre) return { ok: false, message: 'Ajoute un titre.' };
     if (!['video', 'pdf', 'texte'].includes(type)) return { ok: false, message: 'Type invalide.' };
@@ -29,6 +30,7 @@ export async function publierRecette(formData: FormData): Promise<{ ok: boolean;
       type,
       fichier: type === 'texte' ? null : fichier,
       duree_sec: type === 'video' ? Math.round(duree) : null,
+      miniature: miniature && miniature.startsWith('https://') ? miniature : null,
     });
     if (error) return { ok: false, message: 'Publication impossible : ' + error.message };
 

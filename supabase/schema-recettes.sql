@@ -77,3 +77,6 @@ create policy miniatures_depot on storage.objects for insert to authenticated
 
 -- Catégories automatiques (déduites du texte, sans saisie).
 alter table recettes add column if not exists tags text[] not null default '{}';
+
+-- Miniature facultative : si absente, l'aperçu de la vidéo est affiché.
+alter table recettes add column if not exists miniature text;

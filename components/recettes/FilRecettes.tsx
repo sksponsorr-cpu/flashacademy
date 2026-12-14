@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 
-type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string };
+type Item = { id: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null };
 
 function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean }) {
   const [etat, setEtat] = useState({ likes, aime });
@@ -104,8 +104,10 @@ export default function FilRecettes({ items }: { items: Item[] }) {
           {parType('').map((r) => (
             <article key={r.id} onClick={() => setOuvert(r)} className="lift" style={{ cursor: 'pointer', borderRadius: 16, overflow: 'hidden', background: 'var(--card, #0f1220)', border: '1px solid var(--line)' }}>
               <div style={{ aspectRatio: '3 / 4', background: 'linear-gradient(135deg,#1d3bff,#5b2ca0)', display: 'grid', placeItems: 'center', position: 'relative' }}>
-                {r.type === 'video' && r.url ? (
-                  <video src={r.url} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                {r.miniature ? (
+                  <img src={r.miniature} alt={r.titre} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                ) : r.type === 'video' && r.url ? (
+                  <video src={`${r.url}#t=0.1`} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 ) : (
                   <span style={{ color: '#fff', fontWeight: 700, fontSize: 13, padding: 10, textAlign: 'center' }}>{r.type === 'pdf' ? 'PDF' : r.titre}</span>
                 )}
