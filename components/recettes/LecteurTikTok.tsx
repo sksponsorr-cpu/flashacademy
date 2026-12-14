@@ -6,6 +6,7 @@
 // - Lecture automatique quand la recette est visible ; toucher pour lire / mettre en pause.
 // - Barre d'actions à droite : profil, s'abonner, j'aime, commentaires, favoris, partager.
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 import { basculerAbonnement, basculerFavori } from '@/app/espace/recettes/suivi-actions';
 
@@ -35,8 +36,8 @@ export default function LecteurTikTok({ items, depart, onFermer }: { items: Rece
     cible?.scrollIntoView({ block: 'start' });
   }, [depart]);
 
-  return (
-    <div role="dialog" aria-label="Recettes" style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 60 }}>
+  const contenu = (
+    <div role="dialog" aria-label="Recettes" style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 9999 }}>
       <button type="button" onClick={onFermer} style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer' }}>‹ Fermer</button>
       <div ref={conteneur} style={{ height: '100%', overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain' }}>
         {items.map((r) => (
@@ -45,6 +46,8 @@ export default function LecteurTikTok({ items, depart, onFermer }: { items: Rece
       </div>
     </div>
   );
+  // Affiché au niveau de la page entière : rien ne passe par-dessus (barre du bas comprise).
+  return typeof document === 'undefined' ? null : createPortal(contenu, document.body);
 }
 
 function Diapositive({ recette }: { recette: RecetteLecteur }) {
