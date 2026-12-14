@@ -115,7 +115,7 @@ function Diapositive({ recette }: { recette: RecetteLecteur }) {
   }
 
   const bouton: React.CSSProperties = { border: 0, background: 'transparent', color: '#fff', display: 'grid', justifyItems: 'center', gap: 2, cursor: 'pointer', fontSize: 12, fontWeight: 700, padding: 0 };
-  const pictogramme: React.CSSProperties = { width: 46, height: 46, borderRadius: '50%', background: 'rgba(0,0,0,.35)', display: 'grid', placeItems: 'center', fontSize: 22 };
+  const pictogramme: React.CSSProperties = { width: 40, height: 40, borderRadius: '50%', background: 'rgba(0,0,0,.35)', display: 'grid', placeItems: 'center', fontSize: 22 };
 
   return (
     <section id={`rec-${recette.id}`} style={{ position: 'relative', height: '100%', scrollSnapAlign: 'start', background: '#000', overflow: 'hidden' }}>
@@ -135,9 +135,9 @@ function Diapositive({ recette }: { recette: RecetteLecteur }) {
 
       {/* Informations en bas à gauche */}
       <div style={{ position: 'absolute', left: 14, right: 96, bottom: 26, color: '#fff', pointerEvents: 'none', textShadow: '0 1px 6px rgba(0,0,0,.6)' }}>
-        <strong style={{ display: 'block', fontSize: 16 }}>@{recette.auteur}</strong>
-        <p style={{ margin: '6px 0 0', fontSize: 15, fontWeight: 600 }}>{recette.titre}</p>
-        {recette.description && recette.type === 'video' && <p style={{ margin: '4px 0 0', fontSize: 14, opacity: .92 }}>{recette.description}</p>}
+        <strong style={{ display: 'block', fontSize: 14 }}>@{recette.auteur}</strong>
+        <p style={{ margin: '4px 0 0', fontSize: 14, fontWeight: 600 }}>{recette.titre}</p>
+        {recette.description && recette.type === 'video' && <p style={{ margin: '3px 0 0', fontSize: 13, opacity: .92 }}>{recette.description}</p>}
         {recette.tags && recette.tags.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{recette.tags.map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 700 }}>{t}</span>)}</div>}
         {recette.liens && recette.liens.length > 0 && (
           <div style={{ display: 'grid', gap: 6, marginTop: 8, pointerEvents: 'auto' }}>
@@ -147,9 +147,9 @@ function Diapositive({ recette }: { recette: RecetteLecteur }) {
       </div>
 
       {/* Barre d'actions à droite, alignée verticalement */}
-      <div style={{ position: 'absolute', right: 10, bottom: 90, display: 'grid', justifyItems: 'center', gap: 16, zIndex: 3 }}>
+      <div style={{ position: 'absolute', right: 8, bottom: 80, display: 'grid', justifyItems: 'center', gap: 12, zIndex: 3 }}>
         <div style={{ position: 'relative' }}>
-          <span aria-hidden style={{ width: 48, height: 48, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, border: '2px solid #fff' }}>{recette.auteur.charAt(0).toUpperCase()}</span>
+          <span aria-hidden style={{ width: 40, height: 40, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, border: '2px solid #fff' }}>{recette.auteur.charAt(0).toUpperCase()}</span>
         </div>
         <button type="button" onClick={async () => { const avant = abonne; setAbonne(!avant); const r = recette.auteurId ? await basculerAbonnement(recette.auteurId, avant) : { ok: false, abonne: avant }; setAbonne(r.ok ? r.abonne : avant); }} style={{ border: 0, borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 800, color: '#fff', background: abonne ? 'rgba(255,255,255,.25)' : '#ff2d55', cursor: 'pointer' }}>
           {abonne ? 'Abonné' : '+ S’abonner'}
