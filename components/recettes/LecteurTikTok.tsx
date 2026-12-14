@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 import { basculerAbonnement, basculerFavori } from '@/app/espace/recettes/suivi-actions';
+import { enregistrerVue } from '@/app/espace/recettes/modifier-actions';
 
 export type RecetteLecteur = {
   id: number;
@@ -75,9 +76,15 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
     const v = video.current;
     const z = zone.current;
     if (!v || !z) return;
+    let vue = false;
     const obs = new IntersectionObserver(
       ([entree]) => {
-        if (entree.isIntersecting && entree.intersectionRatio > 0.6) v.play().catch(() => {});
+        if (entree.isIntersecting && entree.intersectionRatio > 0.6) {
+          v.play().then(() => {
+            // Une vue par recette et par ouverture de la page.
+            if (!vue) { vue = true; enregistrerVue(recette.id); }
+          }).catch(() => {});
+        }
         else v.pause();
       },
       { threshold: [0, 0.6] }

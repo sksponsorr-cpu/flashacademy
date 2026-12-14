@@ -18,7 +18,7 @@ export default async function RecettesVideos() {
 
   const { data: likes } = await db.from('recette_likes').select('recette_id, user_id');
   const { data: favs } = user ? await db.from('recette_favoris').select('recette_id').eq('user_id', user.id) : { data: [] as any[] };
-  const { data: abos } = user ? await db.from('abonnements').select('suivi_id').eq('abonne_id', user.id) : { data: [] as any[] };
+  const { data: abos } = user ? await db.from('abonnements_formateurs').select('formateur_id').eq('follower_id', user.id) : { data: [] as any[] };
   const { data: coms } = await db.from('recette_commentaires').select('recette_id, contenu, created_at, profiles(name)').order('created_at', { ascending: false }).limit(200);
   const items = await Promise.all(
     (data || []).map(async (r: any) => {
@@ -28,7 +28,7 @@ export default async function RecettesVideos() {
         url = signe?.signedUrl || null;
       }
       const mes = (likes || []).filter((l: any) => String(l.recette_id) === String(r.id));
-      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', tags: r.tags || [], miniature: r.miniature || null, liens: r.liens || [], auteurId: r.auteur_id, auteurPhoto: r.profiles?.photo || null, favori: (favs || []).some((f: any) => String(f.recette_id) === String(r.id)), abonne: (abos || []).some((a: any) => a.suivi_id === r.auteur_id), date: r.created_at, likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
+      return { id: r.id, titre: r.titre, description: r.description, type: r.type, url, auteur: r.profiles?.name || 'Formateur', tags: r.tags || [], miniature: r.miniature || null, liens: r.liens || [], auteurId: r.auteur_id, auteurPhoto: r.profiles?.photo || null, favori: (favs || []).some((f: any) => String(f.recette_id) === String(r.id)), abonne: (abos || []).some((a: any) => a.formateur_id === r.auteur_id), date: r.created_at, likes: mes.length, aime: !!user && mes.some((l: any) => l.user_id === user.id), commentaires: (coms || []).filter((c: any) => String(c.recette_id) === String(r.id)).slice(0, 20).map((c: any) => ({ texte: c.contenu, auteur: c.profiles?.name || 'Membre' })) };
     })
   );
 

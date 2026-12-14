@@ -1,7 +1,7 @@
 'use client';
 
 // Menu des espaces (formateur, administrateur) : même présentation que le menu de l'accueil.
-// Un bouton ☰ ouvre un panneau latéral avec les rubriques, et un bouton Retour est en bas.
+// Un bouton ☰ ouvre un panneau latéral avec les rubriques ; le bouton Retour est dans l'en-tête.
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -18,7 +18,8 @@ export default function MenuEspace({ titre, entrees }: { titre: string; entrees:
     <>
       <div className="espace-tete" style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <button type="button" onClick={() => setOuvert(true)} aria-label={`Menu ${titre}`} className="burger" style={{ border: 0, background: 'var(--card)', borderRadius: 14, width: 44, height: 44, cursor: 'pointer', display: 'grid', placeItems: 'center', fontSize: 20 }}>☰</button>
-        <strong style={{ fontSize: 18 }}>{titre}</strong>
+        <strong style={{ fontSize: 18, flex: 1, minWidth: 0 }}>{titre}</strong>
+        <button type="button" onClick={() => router.back()} className="retour-tete" style={{ border: '1px solid var(--line)', background: 'var(--card)', color: 'inherit', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer', flexShrink: 0 }}>‹ Retour</button>
       </div>
 
       <div className={`overlay ${ouvert ? 'open' : ''}`} onClick={() => setOuvert(false)} />
@@ -31,7 +32,6 @@ export default function MenuEspace({ titre, entrees }: { titre: string; entrees:
         ))}
       </nav>
 
-      <button type="button" onClick={() => router.back()} className="retour-bas" style={{ position: 'fixed', left: 12, bottom: 96, zIndex: 12, border: '1px solid var(--line)', background: 'var(--card)', color: 'inherit', borderRadius: 999, padding: '10px 18px', fontWeight: 700, cursor: 'pointer' }}>‹ Retour</button>
     </>
   );
 }

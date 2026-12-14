@@ -2,13 +2,14 @@
 
 import { session } from '@/lib/session';
 
-// S'abonner à un formateur : bascule l'abonnement et renvoie le nouvel état.
+// S'abonner à un formateur : même table que le reste du site (abonnements_formateurs).
+// Bascule l'abonnement et renvoie le nouvel état.
 export async function basculerAbonnement(suiviId: string, actuel: boolean) {
   const { supabase, user } = await session();
   if (!user || user.id === suiviId) return { ok: false, abonne: actuel };
   const { error } = actuel
-    ? await supabase.from('abonnements').delete().match({ abonne_id: user.id, suivi_id: suiviId })
-    : await supabase.from('abonnements').insert({ abonne_id: user.id, suivi_id: suiviId });
+    ? await supabase.from('abonnements_formateurs').delete().match({ follower_id: user.id, formateur_id: suiviId })
+    : await supabase.from('abonnements_formateurs').insert({ follower_id: user.id, formateur_id: suiviId });
   return { ok: !error, abonne: error ? actuel : !actuel };
 }
 

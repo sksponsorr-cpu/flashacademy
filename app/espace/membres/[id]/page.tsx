@@ -5,6 +5,7 @@ import { peutAcceder, initiale } from '@/lib/access';
 import { supabaseService } from '@/lib/supabase/service';
 import { sauverProfil } from '../../actions';
 import { supprimerRecette } from '@/app/espace/recettes/supprimer-actions';
+import { modifierRecette } from '@/app/espace/recettes/modifier-actions';
 import Certifie from '@/components/Certifie';
 
 export const dynamic = 'force-dynamic';
@@ -26,7 +27,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
     supabase.from('stories').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
     supabase
       .from('recettes')
-      .select('id, titre, description, type, prix, created_at')
+      .select('id, titre, description, type, prix, created_at, fichier, miniature')
       .eq('auteur_id', p.id)
       .order('created_at', { ascending: false }),
     db.from('abonnements_formateurs').select('follower_id', { count: 'exact', head: true }).eq('formateur_id', p.id),
@@ -55,6 +56,20 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
   const favoris = compte(favorisRes.data as any[]);
   const totalLikes = Object.values(likes).reduce((s, n) => s + n, 0);
   const totalFavoris = Object.values(favoris).reduce((s, n) => s + n, 0);
+
+  // Vues par recette, et lien temporaire pour lire chaque vidéo.
+  const vuesRes = ids.length ? await db.from('recette_vues').select('recette_id').in('recette_id', ids) : { data: [] as any[] };
+  const vues = compte(vuesRes.data as any[]);
+  const totalVues = Object.values(vues).reduce((s, n) => s + n, 0);
+  const liens: Record<string, string> = {};
+  await Promise.all(
+    recettes
+      .filter((r) => r.type === 'video' && r.fichier)
+      .map(async (r) => {
+        const { data } = await db.storage.from('recettes').createSignedUrl(r.fichier, 3600);
+        if (data?.signedUrl) liens[r.id] = data.signedUrl;
+      })
+  );
 
   return (
     <>
@@ -100,6 +115,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             <div><b>{recettes.length}</b> <span className="muted">recettes</span></div>
             <div><b>{totalLikes}</b> <span className="muted">j'aime</span></div>
             <div><b>{totalFavoris}</b> <span className="muted">favoris</span></div>
+            <div><b>{totalVues}</b> <span className="muted">vues</span></div>
           </div>
         </div>
       </div>
@@ -135,12 +151,27 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             <strong style={{ wordBreak: 'break-word' }}>{r.titre}</strong>
             <span className="pastille">{libelleType(r.type)}{r.prix > 0 ? ` · ${montant(r.prix)}` : ' · Gratuite'}</span>
           </div>
+          {r.type === 'video' && liens[r.id] && (
+            <video src={liens[r.id]} controls playsInline preload="metadata" poster={r.miniature || undefined} style={{ width: '100%', maxHeight: 520, borderRadius: 16, background: '#000' }} />
+          )}
           {r.description && <p className="muted" style={{ margin: 0, whiteSpace: 'pre-line', wordBreak: 'break-word' }}>{r.description}</p>}
           <div className="muted" style={{ fontSize: 13, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+            <span>👁 {vues[r.id] || 0} vue{(vues[r.id] || 0) > 1 ? 's' : ''}</span>
             <span>♡ {likes[r.id] || 0} j'aime</span>
             <span>★ {favoris[r.id] || 0} favori{(favoris[r.id] || 0) > 1 ? 's' : ''}</span>
             <span>{r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}</span>
           </div>
+          {peutGerer && (
+            <details>
+              <summary className="btn sm ghost" style={{ display: 'inline-block', cursor: 'pointer', listStyle: 'none' }}>Modifier</summary>
+              <form action={modifierRecette} style={{ display: 'grid', gap: 8, marginTop: 10 }}>
+                <input type="hidden" name="id" value={r.id} />
+                <input name="titre" defaultValue={r.titre} maxLength={120} required />
+                <textarea name="description" defaultValue={r.description || ''} maxLength={2000} rows={3} />
+                <button className="btn sm" type="submit">Enregistrer</button>
+              </form>
+            </details>
+          )}
           {peutGerer && (
             <form action={supprimerRecette}>
               <input type="hidden" name="id" value={r.id} />

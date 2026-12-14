@@ -121,6 +121,43 @@ export default function CoursInteractif({
 
       <div className="cf-layout">
         <div className="cf-main">
+          {/* Auteur de la vidéo : photo, nom, profil et abonnement, au-dessus de la vidéo */}
+          {formateurs.length > 0 || formateurNom ? (
+            <div className="cf-formateur" style={{ flexWrap: 'wrap', gap: 12 }}>
+              {formateurs.map((f) => (
+                <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <Link href={`/espace/membres/${f.id}`} className="cf-avatar">
+                    {f.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={f.photo} alt={f.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                    ) : (
+                      f.name.charAt(0).toUpperCase()
+                    )}
+                  </Link>
+                  <div className="cf-who">
+                    <Link href={`/espace/membres/${f.id}`}>
+                      <strong>{f.name}</strong> <Certifie certifie={f.certifie} role={f.role} />
+                    </Link>
+                    <small>Voir le profil</small>
+                  </div>
+                  {abonnement && abonnement.formateurId === f.id && (
+                    <BoutonAbonnement
+                      formateur={abonnement.formateurId}
+                      cours={String(courseId)}
+                      nombre={abonnement.nombre}
+                      moi={abonnement.moi}
+                      connecte={acces}
+                      estSoi={abonnement.estSoi}
+                    />
+                  )}
+                </div>
+              ))}
+              {formateurs.length === 0 && (
+                <span className="cf-who"><strong>{formateurNom}</strong></span>
+              )}
+            </div>
+          ) : null}
+
           {/* Vidéo */}
           <div className="cf-video">
             {mod && !mod.verrouille ? (
@@ -148,41 +185,6 @@ export default function CoursInteractif({
               </p>
               <h2>{mod.title}</h2>
 
-              {formateurs.length > 0 || formateurNom ? (
-                <div className="cf-formateur" style={{ flexWrap: 'wrap', gap: 12 }}>
-                  {formateurs.map((f) => (
-                    <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <Link href={`/espace/membres/${f.id}`} className="cf-avatar">
-                        {f.photo ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={f.photo} alt={f.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
-                        ) : (
-                          f.name.charAt(0).toUpperCase()
-                        )}
-                      </Link>
-                      <div className="cf-who">
-                        <Link href={`/espace/membres/${f.id}`}>
-                          <strong>{f.name}</strong> <Certifie certifie={f.certifie} role={f.role} />
-                        </Link>
-                        <small>Voir le profil</small>
-                      </div>
-                      {abonnement && abonnement.formateurId === f.id && (
-                        <BoutonAbonnement
-                          formateur={abonnement.formateurId}
-                          cours={String(courseId)}
-                          nombre={abonnement.nombre}
-                          moi={abonnement.moi}
-                          connecte={acces}
-                          estSoi={abonnement.estSoi}
-                        />
-                      )}
-                    </div>
-                  ))}
-                  {formateurs.length === 0 && (
-                    <span className="cf-who"><strong>{formateurNom}</strong></span>
-                  )}
-                </div>
-              ) : null}
 
               <div className="cf-actions">
                 {acces && (
