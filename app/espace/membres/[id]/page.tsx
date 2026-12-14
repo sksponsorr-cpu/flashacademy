@@ -2,25 +2,59 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { session } from '@/lib/session';
 import { peutAcceder, initiale } from '@/lib/access';
+import { supabaseService } from '@/lib/supabase/service';
 import { sauverProfil } from '../../actions';
+import { supprimerRecette } from '@/app/espace/recettes/supprimer-actions';
 import Certifie from '@/components/Certifie';
 
 export const dynamic = 'force-dynamic';
+
+const libelleType = (t: string) => (t === 'video' ? 'Vidéo' : t === 'pdf' ? 'PDF' : 'Texte');
+const montant = (n: number) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
 
 export default async function ProfilMembre({ params }: { params: { id: string } }) {
   const { supabase, user, profil: moi } = await session();
   const { data: p } = await supabase.from('profiles').select('*').eq('id', params.id).maybeSingle();
   if (!p) notFound();
 
-  const isMe = user.id === p.id;
+  const isMe = user?.id === p.id;
   const acces = peutAcceder(moi);
+  const peutGerer = isMe || moi?.role === 'admin';
+  const db = supabaseService();
 
-  const [{ data: pubs }, { data: recettes }, { count }] = await Promise.all([
+  const [pubsRes, recettesRes, abosRes, formationsRes] = await Promise.all([
     supabase.from('stories').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
-    supabase.from('recettes').select('id, description, created_at').eq('auteur_id', p.id).eq('type', 'texte').order('created_at', { ascending: false }),
-    supabase.from('recipes').select('*').eq('author_id', p.id).order('created_at', { ascending: false }),
+    supabase
+      .from('recettes')
+      .select('id, titre, description, type, prix, created_at')
+      .eq('auteur_id', p.id)
+      .order('created_at', { ascending: false }),
+    db.from('abonnements_formateurs').select('follower_id', { count: 'exact', head: true }).eq('formateur_id', p.id),
     supabase.from('courses').select('id', { count: 'exact', head: true }).eq('partner_id', p.id),
   ]);
+
+  const pubs = pubsRes.data || [];
+  const recettes = (recettesRes.data || []) as any[];
+  const abonnes = abosRes.count ?? 0;
+  const nbFormations = formationsRes.count ?? 0;
+
+  // Statistiques par recette : j'aime et favoris (lus côté serveur, sans exposer les personnes).
+  const ids = recettes.map((r) => r.id);
+  const [likesRes, favorisRes] = ids.length
+    ? await Promise.all([
+        db.from('recette_likes').select('recette_id').in('recette_id', ids),
+        db.from('recette_favoris').select('recette_id').in('recette_id', ids),
+      ])
+    : [{ data: [] as any[] }, { data: [] as any[] }];
+  const compte = (rows: any[] | null) => {
+    const m: Record<string, number> = {};
+    (rows || []).forEach((x) => (m[x.recette_id] = (m[x.recette_id] || 0) + 1));
+    return m;
+  };
+  const likes = compte(likesRes.data as any[]);
+  const favoris = compte(favorisRes.data as any[]);
+  const totalLikes = Object.values(likes).reduce((s, n) => s + n, 0);
+  const totalFavoris = Object.values(favoris).reduce((s, n) => s + n, 0);
 
   return (
     <>
@@ -60,9 +94,12 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             </a>
           )}
 
-          <div className="row" style={{ gap: 26, marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
-            <div><b>{count ?? 0}</b> <span className="muted">formations</span></div>
-            <div><b>{(recettes || []).length}</b> <span className="muted">recettes</span></div>
+          <div className="row" style={{ gap: 26, marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)', flexWrap: 'wrap' }}>
+            <div><b>{abonnes}</b> <span className="muted">abonné{abonnes > 1 ? 's' : ''}</span></div>
+            <div><b>{nbFormations}</b> <span className="muted">formations</span></div>
+            <div><b>{recettes.length}</b> <span className="muted">recettes</span></div>
+            <div><b>{totalLikes}</b> <span className="muted">j'aime</span></div>
+            <div><b>{totalFavoris}</b> <span className="muted">favoris</span></div>
           </div>
         </div>
       </div>
@@ -89,9 +126,33 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
       {isMe && (
         <a href="/espace/recettes/publier" className="btn block" style={{ marginBottom: 14, textAlign: 'center', textDecoration: 'none' }}>+ Publier</a>
       )}
+
+      <h2>Recettes</h2>
+      {recettes.length === 0 && <div className="card muted">Aucune recette publiée.</div>}
+      {recettes.map((r) => (
+        <div key={r.id} className="card" style={{ display: 'grid', gap: 8 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'flex-start' }}>
+            <strong style={{ wordBreak: 'break-word' }}>{r.titre}</strong>
+            <span className="pastille">{libelleType(r.type)}{r.prix > 0 ? ` · ${montant(r.prix)}` : ' · Gratuite'}</span>
+          </div>
+          {r.description && <p className="muted" style={{ margin: 0, whiteSpace: 'pre-line', wordBreak: 'break-word' }}>{r.description}</p>}
+          <div className="muted" style={{ fontSize: 13, display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+            <span>♡ {likes[r.id] || 0} j'aime</span>
+            <span>★ {favoris[r.id] || 0} favori{(favoris[r.id] || 0) > 1 ? 's' : ''}</span>
+            <span>{r.created_at ? new Date(r.created_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}</span>
+          </div>
+          {peutGerer && (
+            <form action={supprimerRecette}>
+              <input type="hidden" name="id" value={r.id} />
+              <button className="btn sm ghost" type="submit">Supprimer la recette</button>
+            </form>
+          )}
+        </div>
+      ))}
+
       <h2>Publications</h2>
-      {(pubs || []).length === 0 && <div className="card muted">Aucune publication.</div>}
-      {(pubs || []).map((r: any) => (
+      {pubs.length === 0 && <div className="card muted">Aucune publication.</div>}
+      {pubs.map((r: any) => (
         <article key={r.id} className="card lift" style={{ display: 'grid', gap: 12 }}>
           <header style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
             <div className="avatar" style={{ width: 42, height: 42, fontSize: 16, ...(p.photo ? { backgroundImage: `url('${p.photo}')` } : {}) }}>{p.photo ? '' : initiale(p.name)}</div>
@@ -102,15 +163,6 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
           </header>
           <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6, wordBreak: 'break-word' }}>{r.description}</p>
         </article>
-      ))}
-
-      <h2>Recettes</h2>
-      {(recettes || []).length === 0 && <div className="card muted">Aucune recette publiée.</div>}
-      {(recettes || []).map((r: any) => (
-        <div key={r.id} className="card">
-          <h3>{r.title}</h3>
-          <p className="muted">{r.time}</p>
-        </div>
       ))}
     </>
   );

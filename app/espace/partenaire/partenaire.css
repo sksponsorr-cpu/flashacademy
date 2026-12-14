@@ -1,0 +1,9 @@
+/* Grilles de l'espace formateur : elles n'étaient définies nulle part, d'où les cartes qui se chevauchaient. */
+.grille { display: grid; gap: 14px; width: 100%; min-width: 0; }
+.grille.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grille.trois { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grille > * { min-width: 0; position: relative; }
+.solde { min-width: 0; }
+@media (max-width: 640px) {
+  .grille.deux, .grille.trois { grid-template-columns: 1fr; }
+}

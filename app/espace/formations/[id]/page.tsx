@@ -59,6 +59,15 @@ export default async function Cours({ params }: { params: { id: string } }) {
     ]);
 
   const faits = new Set((fait || []).map((f: any) => f.module_id));
+  // Étapes d'avis déjà répondues ou ignorées par la personne (3 et/ou 4).
+  let avisFaits: number[] = [];
+  if (user && acces) {
+    const { data: avisLus } = await supabase
+      .from('avis_formations')
+      .select('etape')
+      .match({ course_id: c.id, user_id: user.id });
+    avisFaits = (avisLus || []).map((a: any) => Number(a.etape));
+  }
 
   const suivi = mods.length
     ? Math.round(
@@ -127,7 +136,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
   const { data: profils } = idsProfils.length
     ? await supabase
         .from('profiles')
-        .select('id,name,role,certifie,reseaux')
+        .select('id,name,role,certifie,reseaux,photo')
         .in('id', idsProfils)
     : { data: [] as any[] };
 
@@ -205,6 +214,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
         commentaires={commentaires}
         acces={acces}
         formateurs={(formateurs || []) as any[]}
+        avisFaits={avisFaits}
         envoyerCommentaire={publierCommentaire}
         reactions={reactions}
         suivi={suivi}

@@ -11,6 +11,8 @@ import './cours-pro.css';
 import Certifie from '@/components/Certifie';
 import BoutonEnvoi from '@/components/BoutonEnvoi';
 import FilCommentaires from '@/components/FilCommentaires';
+import PanneauCommentaires from '@/components/PanneauCommentaires';
+import AvisFormation from '@/components/AvisFormation';
 import LecteurVideo from '@/components/LecteurVideo';
 import ReactionsVideo from '@/components/ReactionsVideo';
 import BoutonAbonnement from '@/components/BoutonAbonnement';
@@ -40,7 +42,7 @@ type Commentaire = {
   aime?: boolean;
   created_at: string;
 };
-type Formateur = { id: string; name: string; role?: string; certifie?: boolean; reseaux?: Record<string, string> };
+type Formateur = { id: string; name: string; role?: string; certifie?: boolean; reseaux?: Record<string, string>; photo?: string | null };
 type Onglet = 'description' | 'ressources' | 'avis' | 'notes';
 
 const icone = (t: string) => (t === 'video' ? '▶' : t === 'skill' ? '⚡' : t === 'guide' ? '≡' : '↗');
@@ -56,6 +58,7 @@ export default function CoursInteractif({
   commentaires,
   acces,
   formateurs,
+  avisFaits = [],
   envoyerCommentaire,
   marquerModule,
   reactions = {},
@@ -74,6 +77,7 @@ export default function CoursInteractif({
   commentaires: Commentaire[];
   acces: boolean;
   formateurs: Formateur[];
+  avisFaits?: number[];
   envoyerCommentaire: (fd: FormData) => Promise<void>;
   marquerModule: (fd: FormData) => Promise<void>;
   reactions?: Record<string, { likes: number; dislikes: number; mon: number }>;
@@ -90,7 +94,12 @@ export default function CoursInteractif({
   const index = modules.findIndex((m) => m.id === choisi);
   const mod = index >= 0 ? modules[index] : null;
   const suivant = index >= 0 && index + 1 < modules.length && !modules[index + 1].verrouille ? modules[index + 1] : null;
-  const formateur = formateurs[0];
+  const [avisFermes, setAvisFermes] = useState<number[]>([]);
+  const nbFaitsAvis = modules.filter((m) => m.fait).length;
+  const etapeAvis: 3 | 4 | null =
+    nbFaitsAvis >= 4 && !avisFaits.includes(4) && !avisFermes.includes(4) ? 4
+    : nbFaitsAvis >= 3 && !avisFaits.includes(3) && !avisFermes.includes(3) ? 3
+    : null;
   const nbFaits = progression?.done ?? modules.filter((m) => m.fait).length;
   const total = progression?.total ?? modules.length;
   const ressourcesModule = mod?.ressources || [];
@@ -139,20 +148,25 @@ export default function CoursInteractif({
               </p>
               <h2>{mod.title}</h2>
 
-              {formateur || formateurNom ? (
-                <div className="cf-formateur">
-                  {formateur ? (
-                    <>
-                      <Link href={`/espace/membres/${formateur.id}`} className="cf-avatar">
-                        {formateur.name.charAt(0).toUpperCase()}
+              {formateurs.length > 0 || formateurNom ? (
+                <div className="cf-formateur" style={{ flexWrap: 'wrap', gap: 12 }}>
+                  {formateurs.map((f) => (
+                    <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <Link href={`/espace/membres/${f.id}`} className="cf-avatar">
+                        {f.photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={f.photo} alt={f.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
+                        ) : (
+                          f.name.charAt(0).toUpperCase()
+                        )}
                       </Link>
                       <div className="cf-who">
-                        <Link href={`/espace/membres/${formateur.id}`}>
-                          <strong>{formateur.name}</strong> <Certifie certifie={formateur.certifie} role={formateur.role} />
+                        <Link href={`/espace/membres/${f.id}`}>
+                          <strong>{f.name}</strong> <Certifie certifie={f.certifie} role={f.role} />
                         </Link>
                         <small>Voir le profil</small>
                       </div>
-                      {abonnement && abonnement.formateurId === formateur.id && (
+                      {abonnement && abonnement.formateurId === f.id && (
                         <BoutonAbonnement
                           formateur={abonnement.formateurId}
                           cours={String(courseId)}
@@ -162,8 +176,9 @@ export default function CoursInteractif({
                           estSoi={abonnement.estSoi}
                         />
                       )}
-                    </>
-                  ) : (
+                    </div>
+                  ))}
+                  {formateurs.length === 0 && (
                     <span className="cf-who"><strong>{formateurNom}</strong></span>
                   )}
                 </div>
@@ -197,6 +212,16 @@ export default function CoursInteractif({
           )}
 
           {/* Onglets : Description, Ressources, Avis, Notes */}
+          {acces && etapeAvis && (
+            <div style={{ margin: '18px 0' }}>
+              <AvisFormation
+                courseId={courseId}
+                etape={etapeAvis}
+                onFini={() => setAvisFermes((x) => [...x, etapeAvis])}
+              />
+            </div>
+          )}
+
           <nav className="cf-tabs" role="tablist">
             <button role="tab" aria-selected={onglet === 'description'} className={onglet === 'description' ? 'on' : ''} onClick={() => setOnglet('description')}>
               Description
@@ -243,17 +268,22 @@ export default function CoursInteractif({
               {!mod || mod.verrouille ? (
                 <p className="cf-empty">Les commentaires s’ouvrent avec le module choisi.</p>
               ) : (
-                <>
+                <PanneauCommentaires
+                  total={avisDuModule.length}
+                  onClose={() => setOnglet('description')}
+                  saisie={
+                    !!moiId ? (
+                      <form action={envoyerCommentaire} className="cf-compose" style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+                        <input type="hidden" name="module" value={mod.id} />
+                        <input type="hidden" name="cours" value={courseId} />
+                        <textarea name="contenu" rows={1} placeholder="Ajouter un commentaire…" required style={{ flex: 1, minWidth: 0, resize: 'none', borderRadius: 999, padding: '10px 14px', border: '1px solid var(--line)', background: 'transparent', color: 'inherit', font: 'inherit' }} />
+                        <BoutonEnvoi className="cf-btn primary" enCours="…">Publier</BoutonEnvoi>
+                      </form>
+                    ) : null
+                  }
+                >
                   <FilCommentaires items={avisDuModule as any} cours={String(courseId)} module={mod.id} acces={!!moiId} moiId={moiId} admin={estAdmin} />
-                  {!!moiId && (
-                    <form action={envoyerCommentaire} className="cf-compose">
-                      <input type="hidden" name="module" value={mod.id} />
-                      <input type="hidden" name="cours" value={courseId} />
-                      <textarea name="contenu" rows={2} placeholder="Écrire un commentaire" required />
-                      <BoutonEnvoi className="cf-btn primary" enCours="Publication…">Publier</BoutonEnvoi>
-                    </form>
-                  )}
-                </>
+                </PanneauCommentaires>
               )}
             </div>
           )}
