@@ -148,6 +148,19 @@ export default async function Admin({
           }
         `}</style>
         <main style={{ minWidth: 0 }}>
+          <section style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', marginBottom: 18 }}>
+            {[
+              ['Membres', (membres || []).length],
+              ['Partenaires', (membres || []).filter((m: any) => m.role === 'partenaire').length],
+              ['Formations', (cours || []).length],
+              ['Offres', (offres || []).length],
+            ].map(([libelle, valeur]) => (
+              <div key={String(libelle)} className="card" style={{ padding: 18 }}>
+                <small className="muted">{libelle}</small>
+                <strong style={{ display: 'block', fontSize: 30, marginTop: 4 }}>{String(valeur)}</strong>
+              </div>
+            ))}
+          </section>
           {etapes.filter((e) => e.k === s).map((e) => (
             <header key={e.k} className="adm-head">
               <h2>{e.titre}</h2>
