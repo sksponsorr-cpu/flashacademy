@@ -1,14 +1,12 @@
-// Chemin : app/espace/partenaire/revenus/page.tsx
-// Affiche uniquement les lignes du formateur connecté. Aucune donnée d'un autre formateur ni revenu global.
+// Revenus du formateur connecté uniquement. Présentation en cartes en verre.
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { session } from '@/lib/session';
 import { estPartenaire } from '@/lib/access';
 
 export const dynamic = 'force-dynamic';
 
-const fcfa = (n: number) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
-const date = (d: string) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+const montant = (n: number) => `${Number(n || 0).toLocaleString('fr-FR')} FCFA`;
+const mois = (d: string) => new Date(d).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
 export default async function Revenus() {
   const { supabase, profil } = await session();
@@ -26,46 +24,38 @@ export default async function Revenus() {
   const totalValide = validees.reduce((s, l) => s + Number(l.montant || 0), 0);
 
   return (
-    <>
-      <p className="muted" style={{ margin: 0 }}>
-        <Link href="/espace/partenaire">← Espace partenaire</Link>
-      </p>
-      <h1>Mes revenus</h1>
-
-      <div className="card">
-        <div className="muted">Période en cours</div>
-        <strong style={{ fontSize: 22 }}>{encours ? fcfa(encours.montant) : '—'}</strong>
-        {!encours && (
-          <p className="muted" style={{ margin: '8px 0 0' }}>
-            Aucune période en cours. Les montants apparaissent après le calcul mensuel.
-          </p>
-        )}
+    <div style={{ display: 'grid', gap: 16 }}>
+      <div>
+        <p className="kicker" style={{ margin: 0 }}>Revenus</p>
+        <h1 style={{ margin: '4px 0 6px' }}>Mes revenus</h1>
+        <p className="muted" style={{ margin: 0 }}>Le détail de tes périodes et des montants validés.</p>
       </div>
 
-      <div className="card">
-        <div className="muted">Total validé</div>
-        <strong style={{ fontSize: 22 }}>{validees.length ? fcfa(totalValide) : '—'}</strong>
+      <div className="grille deux">
+        <div className="solde" style={{ padding: 22, borderRadius: 24, color: '#fff', background: 'linear-gradient(135deg,#1d3bff,#5b2ca0)' }}>
+          <small style={{ opacity: .85 }}>Période en cours</small>
+          <strong style={{ display: 'block', fontSize: 30, marginTop: 6 }}>{encours ? montant(encours.montant) : '—'}</strong>
+          <small style={{ opacity: .8 }}>{encours ? 'Montant estimé avant clôture' : 'Les montants apparaissent après le calcul mensuel.'}</small>
+        </div>
+        <div className="card" style={{ padding: 22 }}>
+          <small className="muted">Total validé</small>
+          <strong style={{ display: 'block', fontSize: 30, marginTop: 6 }}>{validees.length ? montant(totalValide) : '—'}</strong>
+          <small className="muted">{validees.length} ligne(s) de périodes clôturées</small>
+        </div>
       </div>
 
-      <div className="card">
+      <section style={{ display: 'grid', gap: 10 }}>
         <strong>Historique</strong>
-        {validees.length === 0 ? (
-          <p className="muted" style={{ margin: '8px 0 0' }}>Aucune période validée pour le moment.</p>
-        ) : (
-          <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', display: 'grid', gap: 8 }}>
-            {validees.map((l) => (
-              <li key={l.periode_id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                <span>{date(l.periodes_commission.debut)}</span>
-                <span>{fcfa(l.montant)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+        {validees.length === 0 && <p className="muted">Aucune période validée pour le moment.</p>}
+        {validees.map((l, i) => (
+          <div key={i} className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 16 }}>
+            <span>{mois(l.periodes_commission.debut)}</span>
+            <strong>{montant(l.montant)}</strong>
+          </div>
+        ))}
+      </section>
 
-      <p className="muted" style={{ fontSize: 12 }}>
-        Les montants sont calculés à partir des visionnages terminés, des avis et des likes des comptes ayant un abonnement actif.
-      </p>
-    </>
+      <p className="muted" style={{ fontSize: 13, margin: 0 }}>Les montants sont calculés à partir des visionnages terminés, des avis et des likes des comptes ayant un abonnement actif.</p>
+    </div>
   );
 }
