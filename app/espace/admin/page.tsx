@@ -528,114 +528,12 @@ export default async function Admin({
         </>
       )}
 
-      {s === 'membres' &&
-        (membres || []).map((m: any) => (
-          <div key={m.id} className="card row">
-            <div className="grow">
-              <strong>{m.name}</strong>
-
-              <div className="muted">
-                {m.role}
-                {m.sub ? ' · abonné' : ' · visiteur'}
-                {m.banned ? ' · banni' : ''}
-              </div>
-            </div>
-
-            <form action={basculerMembre}>
-              <input type="hidden" name="id" value={m.id} />
-              <input type="hidden" name="champ" value="sub" />
-
-              <button className="btn ghost sm" type="submit">
-                {m.sub ? 'Retirer accès' : 'Donner accès'}
-              </button>
-            </form>
-
-            <form action={basculerMembre}>
-              <input type="hidden" name="id" value={m.id} />
-              <input type="hidden" name="champ" value="ban" />
-
-              <button
-                className={`btn sm ${m.banned ? 'ghost' : 'danger'}`}
-                type="submit"
-              >
-                {m.banned ? 'Débannir' : 'Bannir'}
-              </button>
-            </form>
-
-            <details style={{ width: '100%' }}>
-              <summary className="muted" style={{ cursor: 'pointer' }}>
-                Certification et réseaux
-              </summary>
-
-              <form action={sauverCertification} style={{ marginTop: 8 }}>
-                <input type="hidden" name="id" value={m.id} />
-
-                <label
-                  style={{
-                    display: 'flex',
-                    gap: 8,
-                    alignItems: 'center',
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    name="certifie"
-                    defaultChecked={!!m.certifie}
-                    style={{
-                      width: 'auto',
-                      margin: 0,
-                    }}
-                  />
-                  Certifié (badge affiché sur les formations)
-                </label>
-
-                <label>Site</label>
-                <input
-                  name="site"
-                  defaultValue={m.reseaux?.site || ''}
-                  placeholder="https://..."
-                />
-
-                <label>Instagram</label>
-                <input
-                  name="instagram"
-                  defaultValue={m.reseaux?.instagram || ''}
-                  placeholder="https://instagram.com/..."
-                />
-
-                <label>YouTube</label>
-                <input
-                  name="youtube"
-                  defaultValue={m.reseaux?.youtube || ''}
-                  placeholder="https://youtube.com/..."
-                />
-
-                <label>TikTok</label>
-                <input
-                  name="tiktok"
-                  defaultValue={m.reseaux?.tiktok || ''}
-                  placeholder="https://tiktok.com/@..."
-                />
-
-                <label>LinkedIn</label>
-                <input
-                  name="linkedin"
-                  defaultValue={m.reseaux?.linkedin || ''}
-                  placeholder="https://linkedin.com/in/..."
-                />
-
-                <button
-                  className="btn sm"
-                  style={{ marginTop: 10 }}
-                  type="submit"
-                >
-                  Enregistrer
-                </button>
-              </form>
-            </details>
-          </div>
-        ))}
-
+      {s === 'membres' && (
+        <Link href="/espace/admin/membres-admin" className="card" style={{ display: 'block', color: 'inherit', textDecoration: 'none' }}>
+          <strong>Membres</strong>
+          <div className="muted">Ouvrir la rubrique Membres.</div>
+        </Link>
+      )}
       {s === 'offres' && (
         <>
           <div className="card">
