@@ -74,11 +74,19 @@ export default function FilRecettes({ items }: { items: Item[] }) {
   if (items.length === 0) return <p className="muted">Aucune recette pour le moment.</p>;
 
   return (
-    <div style={{ display: 'grid', gap: 14 }}>
-      <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher une recette, un formateur, une catégorie" style={{ width: '100%', padding: '14px 18px', borderRadius: 999, border: '1px solid var(--line)', background: 'var(--card, #0f1220)', color: 'inherit', font: 'inherit', fontSize: 15 }} />
-      <div role="tablist" style={{ display: 'flex', gap: 6, overflowX: 'auto', scrollbarWidth: 'none', padding: 4, borderRadius: 999, background: 'rgba(255,255,255,.05)', width: 'fit-content', maxWidth: '100%' }}>
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <button type="button" onClick={() => history.back()} aria-label="Retour" style={{ border: 0, background: 'none', color: 'inherit', fontSize: 22, cursor: 'pointer', padding: 4 }}>←</button>
+        <input value={recherche} onChange={(e) => setRecherche(e.target.value)} placeholder="Rechercher des recettes, des utilisateurs, des PDF" style={{ flex: 1, minWidth: 0, padding: '12px 18px', borderRadius: 999, border: '1px solid var(--line)', background: 'var(--card, #0f1220)', color: 'inherit', font: 'inherit', fontSize: 15 }} />
+      </div>
+      <div role="tablist" style={{ display: 'flex', gap: 22, overflowX: 'auto', scrollbarWidth: 'none', borderBottom: '1px solid var(--line)' }}>
         {ONGLETS.map(([k, libelle]) => (
-          <button key={k} type="button" role="tab" aria-selected={onglet === k} onClick={() => setOnglet(k)} style={{ border: 0, borderRadius: 999, padding: '9px 16px', whiteSpace: 'nowrap', font: 'inherit', fontWeight: 600, color: onglet === k ? '#fff' : 'var(--muted)', background: onglet === k ? 'linear-gradient(135deg,#4f8cff,#8b5cf6)' : 'transparent', cursor: 'pointer', transition: 'all .35s cubic-bezier(.22,1,.36,1)' }}>{libelle}</button>
+          <button key={k} type="button" role="tab" aria-selected={onglet === k} onClick={() => setOnglet(k)} style={{ border: 0, background: 'none', padding: '10px 2px', whiteSpace: 'nowrap', font: 'inherit', fontWeight: 700, color: onglet === k ? 'inherit' : 'var(--muted)', borderBottom: onglet === k ? '3px solid #4f8cff' : '3px solid transparent', cursor: 'pointer', transition: 'all .35s cubic-bezier(.22,1,.36,1)' }}>{libelle}</button>
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 8, overflowX: 'auto', scrollbarWidth: 'none' }}>
+        {['Tous', ...Array.from(new Set(items.flatMap((r) => r.tags || [])))].map((t) => (
+          <button key={t} type="button" onClick={() => setRecherche(t === 'Tous' ? '' : t)} style={{ border: '1px solid var(--line)', background: (t === 'Tous' && !q) || (t !== 'Tous' && q === t.toLowerCase()) ? 'var(--text, #f4f5f8)' : 'transparent', color: (t === 'Tous' && !q) || (t !== 'Tous' && q === t.toLowerCase()) ? 'var(--bg, #05060b)' : 'inherit', borderRadius: 10, padding: '8px 14px', whiteSpace: 'nowrap', font: 'inherit', fontSize: 14, cursor: 'pointer' }}>{t}</button>
         ))}
       </div>
       {onglet === 'utilisateurs' ? (
