@@ -20,6 +20,7 @@ export default function LayoutPartenaire({ children }: { children: React.ReactNo
           { href: '/espace/partenaire/commentaires', libelle: 'Commentaires', icone: '💬' },
           { href: '/espace/partenaire/revenus', libelle: 'Revenus', icone: '💰' },
           { href: '/espace/partenaire/retraits', libelle: 'Retraits', icone: '💸' },
+          { href: '/espace/partenaire/gains', libelle: 'Mes gains affiliés', icone: '🔗' },
           { href: '/espace/partenaire/nouvelle-formation', libelle: 'Publier une formation', icone: '➕' },
         ]}
       />
