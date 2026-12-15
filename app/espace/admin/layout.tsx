@@ -5,7 +5,7 @@ import Link from 'next/link';
 // Bureau administrateur : menu latéral unique pour tous les espaces d'administration.
 export default function LayoutAdmin({ children }: { children: React.ReactNode }) {
   return (
-    <div className="espace-layout" style={{ display: 'grid', gap: 14, padding: '16px 16px 120px', boxSizing: 'border-box', width: '100%', maxWidth: '100vw', overflowX: 'hidden' }}>
+    <div className="espace-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 14, padding: '16px 16px 120px', boxSizing: 'border-box', width: '100%', maxWidth: '100vw', overflowX: 'hidden' }}>
       <ModeEspace />
       <div className="espace-tete"><strong>Administration</strong></div>
       <MenuEspace
