@@ -148,8 +148,14 @@ export default function CoursInteractif({
                 Module {index + 1} sur {modules.length}{mod.duration ? ` · ${mod.duration}` : ''} · {suivi} % suivi
               </p>
               <h2>{mod.title}</h2>
+              <p className="cf-meta" style={{ margin: '6px 0 14px', fontSize: 14, color: 'var(--muted, #9aa1b5)', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                <span>{formateurs[0]?.name || formateurNom}</span>
+                <span aria-hidden>·</span>
+                <span>{reactions[String(mod.id)]?.likes || 0} j'aime</span>
+              </p>
 
           {/* Auteur de la vidéo : sous le titre, comme sur la référence */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, margin: '0 0 14px' }}>
           {formateurs.length > 0 || formateurNom ? (
             <div className="cf-formateur" style={{ flexWrap: 'wrap', gap: 12 }}>
               {formateurs.map((f) => (
@@ -185,6 +191,17 @@ export default function CoursInteractif({
               )}
             </div>
           ) : null}
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <ReactionsVideo
+                  module={mod.id}
+                  cours={String(courseId)}
+                  likes={reactions[String(mod.id)]?.likes || 0}
+                  dislikes={reactions[String(mod.id)]?.dislikes || 0}
+                  monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
+                  acces={acces}
+                />
+          </div>
+          </div>
 
 
               <div className="cf-actions">
@@ -202,14 +219,6 @@ export default function CoursInteractif({
                   <button className="cf-btn" type="button" onClick={() => setChoisi(suivant.id)}>Module suivant →</button>
                 )}
                 {barreFavori}
-                <ReactionsVideo
-                  module={mod.id}
-                  cours={String(courseId)}
-                  likes={reactions[String(mod.id)]?.likes || 0}
-                  dislikes={reactions[String(mod.id)]?.dislikes || 0}
-                  monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
-                  acces={acces}
-                />
               </div>
             </section>
           )}
