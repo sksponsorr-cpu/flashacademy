@@ -260,3 +260,7 @@ body.hors-accueil .bar { display: none !important; }
 
 /* Tableaux : défilement horizontal sur téléphone au lieu de déborder */
 main table, .espace-layout table { display: block; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+
+/* Champs de formulaire : ne dépassent jamais leur conteneur (plus de découpe à droite). */
+input, select, textarea, button { max-width: 100%; box-sizing: border-box; }
+.card { min-width: 0; max-width: 100%; }

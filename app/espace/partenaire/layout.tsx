@@ -8,7 +8,6 @@ export default function LayoutPartenaire({ children }: { children: React.ReactNo
   return (
     <div className="espace-layout" style={{ display: 'grid', gap: 14 }}>
       <ModeEspace />
-      <div className="espace-tete"><strong>Espace formateur</strong></div>
       <MenuEspace
         titre="Espace formateur"
         entrees={[
