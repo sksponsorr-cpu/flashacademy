@@ -1,5 +1,6 @@
 'use client';
 
+import { createPortal } from 'react-dom';
 import { useEffect, type ReactNode } from 'react';
 
 // Feuille de commentaires façon TikTok : fond plein pour rester lisible.
@@ -26,7 +27,7 @@ export default function PanneauCommentaires({
     };
   }, [onClose]);
 
-  return (
+  const contenu = (
     <div className="pc-fond" onClick={onClose} role="presentation">
       <style>{`
         .pc-fond{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:pc-fade .2s ease}
@@ -48,4 +49,5 @@ export default function PanneauCommentaires({
       </div>
     </div>
   );
+  return typeof document === 'undefined' ? null : createPortal(contenu, document.body);
 }
