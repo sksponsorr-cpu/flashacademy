@@ -52,9 +52,6 @@ export default function ReactionsVideo({
     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
       {vote(1, iconeLike, likes, "J'aime")}
       {vote(-1, iconeDislike, dislikes, "Je n'aime pas")}
-      <button type="button" aria-label="Plus d'options" style={styleBouton}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
-      </button>
     </div>
   );
 }

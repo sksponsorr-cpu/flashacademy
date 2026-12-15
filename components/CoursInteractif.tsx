@@ -242,11 +242,7 @@ export default function CoursInteractif({
             )}
           </nav>
 
-          {onglet === 'description' && (
-            <p className="cf-desc" style={{ whiteSpace: 'pre-line' }}>
-              {mod?.description || 'Aucune description pour ce module.'}
-            </p>
-          )}
+          {onglet === 'description' && <DescriptionDepliable texte={mod?.description || 'Aucune description pour ce module.'} />}
 
           {onglet === 'ressources' && (
             <ul className="cf-res">
@@ -330,6 +326,23 @@ export default function CoursInteractif({
       </div>
 
       <div className="cf-safe" />
+    </div>
+  );
+}
+
+// Description : aperçu court, puis « Voir plus » pour tout afficher, comme sur la référence.
+function DescriptionDepliable({ texte }: { texte: string }) {
+  const [ouvert, setOuvert] = useState(false);
+  const longue = texte.length > 180;
+  const apercu = longue && !ouvert ? texte.slice(0, 180).trimEnd() + '…' : texte;
+  return (
+    <div className="cf-desc" style={{ whiteSpace: 'pre-line' }}>
+      <p style={{ margin: 0 }}>{apercu}</p>
+      {longue && (
+        <button type="button" onClick={() => setOuvert(!ouvert)} style={{ border: 0, background: 'transparent', color: 'inherit', fontWeight: 700, padding: '6px 0 0', cursor: 'pointer' }}>
+          {ouvert ? 'Voir moins' : 'Voir plus'}
+        </button>
+      )}
     </div>
   );
 }
