@@ -30,7 +30,7 @@ export default function PanneauCommentaires({
     <div className="pc-fond" onClick={onClose} role="presentation">
       <style>{`
         .pc-fond{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;animation:pc-fade .2s ease}
-        .pc-feuille{position:relative;width:100%;max-width:640px;height:min(60vh,520px);max-height:calc(100dvh - 90px);display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:var(--card,#fff);border:1px solid color-mix(in srgb,var(--line,#ddd) 70%,transparent);border-bottom:0;box-shadow:0 -18px 50px rgba(0,0,0,.25);color:var(--text,#111);animation:pc-monte .3s cubic-bezier(.22,1,.36,1);overflow:hidden}
+        .pc-feuille{position:relative;width:100%;max-width:640px;height:min(44vh,400px);max-height:calc(100dvh - 90px);display:flex;flex-direction:column;border-radius:22px 22px 0 0;background:var(--card,#fff);border:1px solid color-mix(in srgb,var(--line,#ddd) 70%,transparent);border-bottom:0;box-shadow:0 -18px 50px rgba(0,0,0,.25);color:var(--text,#111);animation:pc-monte .3s cubic-bezier(.22,1,.36,1);overflow:hidden}
         .pc-tete{display:flex;align-items:center;justify-content:center;position:relative;padding:14px 56px;border-bottom:1px solid color-mix(in srgb,var(--line,#ddd) 60%,transparent);font-weight:700;font-size:15px}
         .pc-close{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:0;background:color-mix(in srgb,var(--text,#111) 10%,transparent);color:var(--text,#111);font-size:18px;cursor:pointer;display:grid;place-items:center}
         .pc-liste{flex:1;overflow-y:auto;padding:16px 18px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
