@@ -19,20 +19,8 @@ export default function ReactionsVideo({
   monVote: 1 | -1 | 0;
   acces: boolean;
 }) {
-  const pastille: React.CSSProperties = {
-    border: 0,
-    background: 'rgba(255,255,255,.08)',
-    color: 'inherit',
-    height: 38,
-    padding: '0 14px',
-    borderRadius: 999,
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 6,
-    fontWeight: 700,
-    fontSize: 14,
-    cursor: 'pointer',
-  };
+  // Style de la référence : icônes sans fond, trait fin, compteur à côté du pouce.
+  const styleBouton: React.CSSProperties = { border: 0, background: 'transparent', color: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 6, cursor: 'pointer', fontSize: 14, fontWeight: 600 };
 
   const vote = (valeur: 1 | -1, icone: React.ReactNode, nombre: number, label: string) => {
     const actif = monVote === valeur;
@@ -41,7 +29,7 @@ export default function ReactionsVideo({
         <input type="hidden" name="module" value={module} />
         <input type="hidden" name="cours" value={cours} />
         <input type="hidden" name="valeur" value={valeur} />
-        <button type="submit" disabled={!acces} aria-pressed={actif} aria-label={label} style={{ ...pastille, background: actif ? 'rgba(255,255,255,.22)' : pastille.background }}>
+        <button type="submit" disabled={!acces} aria-pressed={actif} aria-label={label} style={{ ...styleBouton, opacity: actif ? 1 : 0.85 }}>
           {icone} {nombre}
         </button>
       </form>
@@ -49,23 +37,23 @@ export default function ReactionsVideo({
   };
 
   const iconeLike = (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M7 10v11H3V10h4zm0 0 4-7a2 2 0 0 1 2 2v3h6.4a2 2 0 0 1 2 2.3l-1.3 7.4A2 2 0 0 1 17.1 21H7" />
     </svg>
   );
   const iconeDislike = (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: 'scaleY(-1)' }}>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: 'scaleY(-1)' }}>
       <path d="M7 10v11H3V10h4zm0 0 4-7a2 2 0 0 1 2 2v3h6.4a2 2 0 0 1 2 2.3l-1.3 7.4A2 2 0 0 1 17.1 21H7" />
     </svg>
   );
 
 
   return (
-    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
       {vote(1, iconeLike, likes, "J'aime")}
       {vote(-1, iconeDislike, dislikes, "Je n'aime pas")}
-      <button type="button" aria-label="Plus d'options" style={{ ...pastille, width: 38, padding: 0, justifyContent: 'center' }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+      <button type="button" aria-label="Plus d'options" style={styleBouton}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
       </button>
     </div>
   );
