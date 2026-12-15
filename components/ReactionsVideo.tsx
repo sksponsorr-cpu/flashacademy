@@ -2,7 +2,7 @@
 
 import { reagirModule } from '@/app/espace/reactions-actions';
 
-// Rangée d'actions façon référence : j'aime, je n'aime pas, partager, plus.
+// Rangée d'actions d'une formation payante : j'aime, je n'aime pas, plus. Pas de partage.
 // Les votes sont enregistrés exactement comme avant (même action serveur).
 export default function ReactionsVideo({
   module,
@@ -59,24 +59,11 @@ export default function ReactionsVideo({
     </svg>
   );
 
-  const partager = async () => {
-    const lien = typeof window !== 'undefined' ? window.location.href : '';
-    try {
-      if (navigator.share) await navigator.share({ url: lien, title: document.title });
-      else await navigator.clipboard.writeText(lien);
-    } catch {
-      /* partage annulé */
-    }
-  };
 
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
       {vote(1, iconeLike, likes, "J'aime")}
       {vote(-1, iconeDislike, dislikes, "Je n'aime pas")}
-      <button type="button" onClick={partager} aria-label="Partager" style={pastille}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 5l7 7-7 7M21 12H4" /></svg>
-        Partager
-      </button>
       <button type="button" aria-label="Plus d'options" style={{ ...pastille, width: 38, padding: 0, justifyContent: 'center' }}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
       </button>
