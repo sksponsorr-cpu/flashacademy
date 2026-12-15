@@ -12,7 +12,9 @@ export async function modifierRecette(formData: FormData) {
   const titre = String(formData.get('titre') ?? '').trim().slice(0, 120);
   const description = String(formData.get('description') ?? '').trim().slice(0, 2000);
   if (!titre) return;
-  const { error } = await supabase.from('recettes').update({ titre, description: description || null }).eq('id', id);
+  // Prix en francs CFA : 0 = gratuite, sinon recette payante.
+  const prix = Math.max(0, Math.min(10000000, Math.round(Number(String(formData.get('prix') ?? '0').replace(/\s/g, '')) || 0)));
+  const { error } = await supabase.from('recettes').update({ titre, description: description || null, prix }).eq('id', id);
   if (error) throw new Error('Modification impossible.');
   revalidatePath('/espace/membres');
   revalidatePath('/espace/recettes/videos');

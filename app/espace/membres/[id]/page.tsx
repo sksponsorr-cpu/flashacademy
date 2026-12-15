@@ -176,6 +176,9 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
                 <input type="hidden" name="id" value={r.id} />
                 <input name="titre" defaultValue={r.titre} maxLength={120} required />
                 <textarea name="description" defaultValue={r.description || ''} maxLength={2000} rows={3} />
+                <label style={{ display: 'grid', gap: 4 }}>Prix en FCFA (0 = recette gratuite)
+                  <input name="prix" type="number" min={0} step={1} defaultValue={r.prix || 0} />
+                </label>
                 <button className="btn sm" type="submit">Enregistrer</button>
               </form>
             </details>
