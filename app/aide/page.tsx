@@ -15,21 +15,36 @@ const QUESTIONS = [
 
 export default function Aide() {
   return (
-    <div style={{ maxWidth: 760, margin: '0 auto' }}>
-      <p className="muted" style={{ letterSpacing: '.14em', textTransform: 'uppercase', fontSize: 12, fontWeight: 700, color: 'var(--accent)' }}>Aide</p>
-      <h1>Questions fréquentes</h1>
-      <p className="muted">Les réponses aux questions les plus courantes. Si tu ne trouves pas ce que tu cherches, écris-nous depuis la rubrique Messages.</p>
+    <div style={{ maxWidth: 760, margin: '0 auto', display: 'grid', gap: 18 }}>
+      <style>{`
+        .faq-q { background: rgba(20,24,38,.55); border: 1px solid rgba(255,255,255,.10); border-radius: 18px; padding: 0; overflow: hidden; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+        .faq-q summary { cursor: pointer; list-style: none; padding: 18px 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+        .faq-q summary::-webkit-details-marker { display: none; }
+        .faq-q summary::after { content: '+'; font-size: 24px; line-height: 1; color: var(--accent); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+        .faq-q[open] summary::after { transform: rotate(45deg); }
+        .faq-q p { margin: 0; padding: 0 20px 18px; line-height: 1.6; color: var(--muted); }
+      `}</style>
+      <div>
+        <p style={{ letterSpacing: '.14em', textTransform: 'uppercase', fontSize: 12, fontWeight: 700, color: 'var(--accent)', margin: 0 }}>Aide</p>
+        <h1 style={{ margin: '6px 0 8px' }}>Questions fréquentes</h1>
+        <p className="muted" style={{ margin: 0 }}>Les réponses aux questions les plus courantes. Si tu ne trouves pas ta réponse, écris au support.</p>
+      </div>
 
-      <div style={{ display: 'grid', gap: 10, marginTop: 22 }}>
+      <div style={{ display: 'grid', gap: 10 }}>
         {QUESTIONS.map(([q, r]) => (
-          <details key={q} className="card" style={{ margin: 0 }}>
-            <summary style={{ cursor: 'pointer', fontWeight: 600, listStyle: 'none' }}>{q}</summary>
-            <p className="muted" style={{ margin: '12px 0 0', lineHeight: 1.6 }}>{r}</p>
+          <details key={q} className="faq-q">
+            <summary>{q}</summary>
+            <p>{r}</p>
           </details>
         ))}
       </div>
 
-      <p className="muted" style={{ marginTop: 28, fontSize: 14 }}>
+      <Link href="/espace/support" className="card lift" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'inherit', textDecoration: 'none' }}>
+        <span><strong>Écrire au support</strong><br /><small className="muted">Une question qui n’est pas dans la liste ? Réponse sous 48 heures.</small></span>
+        <span style={{ fontSize: 22, color: 'var(--accent)' }}>›</span>
+      </Link>
+
+      <p className="muted" style={{ fontSize: 14, margin: 0 }}>
         Informations légales : <Link href="/mentions-legales">mentions légales</Link> · <Link href="/confidentialite">confidentialité</Link> · <Link href="/cgu">conditions d’utilisation</Link>
       </p>
     </div>

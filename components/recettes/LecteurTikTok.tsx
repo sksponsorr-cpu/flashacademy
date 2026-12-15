@@ -193,20 +193,29 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
         {info && <span style={{ fontSize: 11, color: '#fff', background: 'rgba(0,0,0,.6)', borderRadius: 999, padding: '4px 8px' }}>{info}</span>}
       </div>
 
-      {/* Commentaires : panneau en bas */}
+      {/* Commentaires : feuille en bas de l'écran, façon TikTok */}
       {panneau && (
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '55%', overflowY: 'auto', background: 'rgba(16,18,28,.97)', borderRadius: '20px 20px 0 0', padding: 16, zIndex: 4, color: '#fff', display: 'grid', gap: 10 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <strong>Commentaires ({commentaires.length})</strong>
-            <button type="button" onClick={() => setPanneau(false)} style={{ border: 0, background: 'transparent', color: '#fff', fontSize: 18, cursor: 'pointer' }}>✕</button>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '62%', background: '#fff', color: '#111', borderRadius: '18px 18px 0 0', zIndex: 4, display: 'grid', gridTemplateRows: 'auto 1fr auto', boxShadow: '0 -10px 30px rgba(0,0,0,.35)' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', padding: '14px 14px 8px', borderBottom: '1px solid #eee' }}>
+            <span />
+            <strong style={{ fontSize: 15 }}>{commentaires.length} commentaire{commentaires.length > 1 ? 's' : ''}</strong>
+            <button type="button" onClick={() => setPanneau(false)} aria-label="Fermer les commentaires" style={{ justifySelf: 'end', border: 0, background: '#f2f2f2', width: 32, height: 32, borderRadius: '50%', cursor: 'pointer', fontSize: 16 }}>✕</button>
           </div>
-          {commentaires.length === 0 && <span style={{ opacity: .7 }}>Soyez le premier à commenter.</span>}
-          {commentaires.map((c, i) => (
-            <div key={i} style={{ fontSize: 14, background: 'rgba(255,255,255,.08)', borderRadius: 14, padding: '8px 12px' }}><strong>{c.auteur}</strong> {c.texte}</div>
-          ))}
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input value={texte} maxLength={150} onChange={(e) => setTexte(e.target.value)} placeholder="Ajouter un commentaire" style={{ flex: 1, borderRadius: 999, border: 0, padding: '10px 14px', font: 'inherit' }} />
-            <button type="button" onClick={envoyerCommentaire} style={{ border: 0, borderRadius: 999, padding: '10px 14px', fontWeight: 700, color: '#fff', background: '#4f8cff', cursor: 'pointer' }}>Envoyer</button>
+          <div style={{ overflowY: 'auto', padding: '8px 14px', display: 'grid', gap: 14, alignContent: 'start' }}>
+            {commentaires.length === 0 && <span style={{ color: '#777', fontSize: 14 }}>Aucun commentaire pour le moment. Sois le premier.</span>}
+            {commentaires.map((c, i) => (
+              <div key={i} style={{ display: 'grid', gridTemplateColumns: '34px 1fr', gap: 10, alignItems: 'start' }}>
+                <span aria-hidden style={{ width: 34, height: 34, borderRadius: '50%', background: '#e9ecf3', display: 'grid', placeItems: 'center', fontWeight: 700, color: '#333' }}>{c.auteur.charAt(0).toUpperCase()}</span>
+                <div>
+                  <strong style={{ fontSize: 13 }}>{c.auteur}</strong>
+                  <p style={{ margin: '2px 0 0', fontSize: 14, lineHeight: 1.4 }}>{c.texte}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '10px 12px calc(10px + env(safe-area-inset-bottom,0px))', borderTop: '1px solid #eee' }}>
+            <input value={texte} maxLength={150} onChange={(e) => setTexte(e.target.value)} placeholder="Ajouter un commentaire…" style={{ flex: 1, minWidth: 0, borderRadius: 999, border: 0, background: '#f2f2f2', padding: '10px 14px', font: 'inherit', fontSize: 14, color: '#111' }} />
+            <button type="button" onClick={envoyerCommentaire} disabled={!texte.trim()} style={{ border: 0, borderRadius: 999, padding: '10px 14px', fontWeight: 700, color: '#fff', background: texte.trim() ? '#fe2c55' : '#f5a3b5', cursor: texte.trim() ? 'pointer' : 'default' }}>Envoyer</button>
           </div>
         </div>
       )}
