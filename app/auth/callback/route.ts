@@ -40,5 +40,10 @@ export async function GET(request: NextRequest) {
   if (error) {
     return NextResponse.redirect(new URL('/connexion/mot-de-passe-oublie?erreur=lien', origin));
   }
+  // Parrainage : si la personne est arrivée par un lien /r/<slug>, on enregistre l'inscrit.
+  const parrain = request.cookies.get('ref')?.value;
+  if (parrain && /^[a-z0-9-]{3,60}$/.test(parrain)) {
+    await supabase.rpc('enregistrer_parrainage', { p_slug: parrain });
+  }
   return reponse;
 }
