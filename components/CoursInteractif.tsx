@@ -121,7 +121,35 @@ export default function CoursInteractif({
 
       <div className="cf-layout">
         <div className="cf-main">
-          {/* Auteur de la vidéo : photo, nom, profil et abonnement, au-dessus de la vidéo */}
+
+          {/* Vidéo */}
+          <div className="cf-video">
+            {mod && !mod.verrouille ? (
+              <LecteurVideo
+                key={mod.id}
+                url={mod.video_url}
+                moduleId={mod.id}
+                courseId={courseId}
+                onFin={() => {
+                  const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
+                  const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
+                  if (f && fait && fait.value === '0') f.requestSubmit();
+                }}
+              />
+            ) : (
+              <div className="cf-verrou">Module réservé aux abonnés</div>
+            )}
+          </div>
+
+          {/* Infos du module en cours */}
+          {mod && (
+            <section className="cf-info">
+              <p className="cf-kicker">
+                Module {index + 1} sur {modules.length}{mod.duration ? ` · ${mod.duration}` : ''} · {suivi} % suivi
+              </p>
+              <h2>{mod.title}</h2>
+
+          {/* Auteur de la vidéo : sous le titre, comme sur la référence */}
           {formateurs.length > 0 || formateurNom ? (
             <div className="cf-formateur" style={{ flexWrap: 'wrap', gap: 12 }}>
               {formateurs.map((f) => (
@@ -157,33 +185,6 @@ export default function CoursInteractif({
               )}
             </div>
           ) : null}
-
-          {/* Vidéo */}
-          <div className="cf-video">
-            {mod && !mod.verrouille ? (
-              <LecteurVideo
-                key={mod.id}
-                url={mod.video_url}
-                moduleId={mod.id}
-                courseId={courseId}
-                onFin={() => {
-                  const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
-                  const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
-                  if (f && fait && fait.value === '0') f.requestSubmit();
-                }}
-              />
-            ) : (
-              <div className="cf-verrou">Module réservé aux abonnés</div>
-            )}
-          </div>
-
-          {/* Infos du module en cours */}
-          {mod && (
-            <section className="cf-info">
-              <p className="cf-kicker">
-                Module {index + 1} sur {modules.length}{mod.duration ? ` · ${mod.duration}` : ''} · {suivi} % suivi
-              </p>
-              <h2>{mod.title}</h2>
 
 
               <div className="cf-actions">
