@@ -16,7 +16,8 @@ export default async function MesGains() {
   const { data: liens } = await supabase.from('affiliation_liens').select('id, nom, slug').eq('formateur_id', user.id).order('created_at', { ascending: false });
   const ids = (liens || []).map((l: any) => l.id);
   const { data: clics } = ids.length ? await supabase.from('affiliation_clics').select('lien_id').in('lien_id', ids) : { data: [] as any[] };
-  const { data: inscrits } = ids.length ? await supabase.from('affiliation_inscrits').select('lien_id, valide, montant_usd').in('lien_id', ids) : { data: [] as any[] };
+  const { data: inscrits } = ids.length ? await supabase.from('affiliation_inscrits').select('lien_id, valide, montant_usd, created_at').in('lien_id', ids) : { data: [] as any[] };
+  const derniers = (inscrits || []).filter((i: any) => i.valide).sort((a: any, b: any) => (a.created_at < b.created_at ? 1 : -1)).slice(0, 10);
 
   const totalClics = (clics || []).length;
   const totalInscrits = (inscrits || []).length;
@@ -32,7 +33,7 @@ export default async function MesGains() {
       </div>
 
       <div style={{ borderRadius: 24, padding: 22, background: 'linear-gradient(135deg,#fde2e2,#f7c9c9)', border: '1px solid #f3a9a9', color: '#7a1d1d' }}>
-        <small style={{ fontWeight: 600 }}>{profil.name} · Formateur</small>
+        <small style={{ fontWeight: 600 }}>{profil.name} · Influenceur</small>
         <p style={{ margin: '12px 0 0', fontSize: 14 }}>À recevoir</p>
         <strong style={{ display: 'block', fontSize: 40, letterSpacing: '-.02em', color: '#c0262d' }}>{dollars(aRecevoir)}</strong>
         <div style={{ display: 'flex', gap: 28, marginTop: 14, color: '#333' }}>
@@ -67,6 +68,17 @@ export default async function MesGains() {
             </div>
           );
         })}
+      </div>
+
+      <div style={{ display: 'grid', gap: 10 }}>
+        <strong>Derniers gains</strong>
+        {derniers.length === 0 && <p style={{ color: '#666', margin: 0 }}>Aucun gain pour le moment.</p>}
+        {derniers.map((g: any, i: number) => (
+          <div key={i} style={{ background: '#fff', color: '#111', borderRadius: 16, padding: '12px 16px', display: 'flex', justifyContent: 'space-between' }}>
+            <span style={{ color: '#666' }}>{new Date(g.created_at).toLocaleDateString('fr-FR')} · inscrit validé</span>
+            <strong style={{ color: '#1a8f3a' }}>+{dollars(Number(g.montant_usd || 0))}</strong>
+          </div>
+        ))}
       </div>
 
       <FormulaireLien />
