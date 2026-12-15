@@ -22,11 +22,21 @@ export default function BoutonAbonnement({
       <input type="hidden" name="cours" value={cours} />
       <button
         type="submit"
-        className={`btn ${moi ? 'ghost' : ''} sm`}
         disabled={!connecte || estSoi}
         title={estSoi ? 'Vous êtes le formateur de cette formation' : undefined}
+        style={{
+          border: 0,
+          borderRadius: 999,
+          padding: '9px 18px',
+          fontWeight: 700,
+          fontSize: 14,
+          cursor: !connecte || estSoi ? 'default' : 'pointer',
+          background: moi ? 'rgba(255,255,255,.14)' : '#fff',
+          color: moi ? 'inherit' : '#0f0f0f',
+          opacity: !connecte && !moi ? 0.6 : 1,
+        }}
       >
-        {estSoi ? 'Votre profil' : moi ? 'Abonné ✓' : "S'abonner"} · {nombre}
+        {estSoi ? 'Votre profil' : moi ? 'Abonné' : "S'abonner"}
       </button>
     </form>
   );
