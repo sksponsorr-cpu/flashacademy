@@ -22,7 +22,7 @@ export default function ReactionsVideo({
   const [etat, setEtat] = useState({ likes, dislikes, mon: monVote });
   const [, demarrer] = useTransition();
 
-  const styleBouton: React.CSSProperties = { border: 0, background: 'transparent', color: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 6, cursor: acces ? 'pointer' : 'default', fontSize: 14, fontWeight: 600 };
+  const styleBouton: React.CSSProperties = { border: 0, background: 'transparent', color: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 6, padding: 6, cursor: acces ? 'pointer' : 'default', fontSize: 13, fontWeight: 600 };
 
   const voter = (valeur: 1 | -1) => {
     if (!acces) return;
@@ -45,12 +45,12 @@ export default function ReactionsVideo({
   };
 
   const iconeLike = (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M7 10v11H3V10h4zm0 0 4-7a2 2 0 0 1 2 2v3h6.4a2 2 0 0 1 2 2.3l-1.3 7.4A2 2 0 0 1 17.1 21H7" />
     </svg>
   );
   const iconeDislike = (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: 'scaleY(-1)' }}>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: 'scaleY(-1)' }}>
       <path d="M7 10v11H3V10h4zm0 0 4-7a2 2 0 0 1 2 2v3h6.4a2 2 0 0 1 2 2.3l-1.3 7.4A2 2 0 0 1 17.1 21H7" />
     </svg>
   );
