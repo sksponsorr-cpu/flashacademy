@@ -21,7 +21,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
 
   const { data: c } = await supabase
     .from('courses')
-    .select('id,title,level,emoji,thumb,niches(id,nom),modules_gratuits,modules(id,position,title,duration,video_url,gratuit,description,ressources)')
+    .select('id,title,level,emoji,thumb,partner_id,niches(id,nom),modules_gratuits,modules(id,position,title,duration,video_url,gratuit,description,ressources)')
     .eq('id', params.id)
     .maybeSingle();
 
@@ -128,7 +128,9 @@ export default async function Cours({ params }: { params: { id: string } }) {
 
   const userIds = [...new Set((com || []).map((x: any) => x.user_id))];
 
-  const idsFormateurs = (liens || []).map((l: any) => l.profile_id);
+  // Formateurs : ceux rattachés au cours ; à défaut, le partenaire qui a publié la formation.
+  const idsFormateurs: string[] = (liens || []).map((l: any) => l.profile_id);
+  if (idsFormateurs.length === 0 && c.partner_id) idsFormateurs.push(c.partner_id);
 
   // Auteurs des commentaires et formateurs chargés ensemble.
   const idsProfils = [...new Set([...userIds, ...idsFormateurs])];
