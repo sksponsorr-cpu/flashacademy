@@ -188,7 +188,7 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
             <span aria-hidden style={{ width: 48, height: 48, borderRadius: '50%', background: 'linear-gradient(135deg,#4f8cff,#8b5cf6)', display: 'grid', placeItems: 'center', color: '#fff', fontWeight: 800, border: '2px solid #fff' }}>{recette.auteur.charAt(0).toUpperCase()}</span>
           )}
         </Link>
-        <button type="button" onClick={async () => { if (!recette.auteurId) return; const avant = suivi; onSuivi(recette.auteurId, !avant); const r = await basculerAbonnement(recette.auteurId, avant); if (!r.ok) onSuivi(recette.auteurId, avant); else onSuivi(recette.auteurId, r.abonne); }} style={{ border: 0, borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 800, color: '#fff', background: suivi ? 'rgba(255,255,255,.25)' : '#ff2d55', cursor: 'pointer' }}>
+        <button type="button" onClick={async () => { if (!recette.auteurId) return; const avant = suivi; onSuivi(recette.auteurId, !avant); const r = await basculerAbonnement(recette.auteurId, avant); if (!r.ok) { onSuivi(recette.auteurId, avant); setInfo('Connexion requise ou abonnement impossible.'); } else { onSuivi(recette.auteurId, r.abonne); setInfo(r.abonne ? 'Abonnement ajouté' : 'Abonnement annulé'); } }} style={{ border: 0, borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 800, color: '#fff', background: suivi ? 'rgba(255,255,255,.25)' : '#ff2d55', cursor: 'pointer' }}>
           {suivi ? 'Abonné' : '+ S’abonner'}
         </button>
         <button type="button" onClick={jaime} aria-pressed={like.aime} style={bouton}>
@@ -199,7 +199,7 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
           <span style={pictogramme}>💬</span>
           {commentaires.length}
         </button>
-        <button type="button" onClick={async () => { const avant = favori; setFavori(!avant); const r = await basculerFavori(recette.id, avant); setFavori(r.ok ? r.favori : avant); }} aria-pressed={favori} style={bouton}>
+        <button type="button" onClick={async () => { const avant = favori; setFavori(!avant); const r = await basculerFavori(recette.id, avant); setFavori(r.ok ? r.favori : avant); setInfo(r.ok ? (r.favori ? 'Ajouté aux favoris' : 'Retiré des favoris') : 'Connexion requise ou ajout aux favoris impossible.'); }} aria-pressed={favori} style={bouton}>
           <span style={{ ...pictogramme, color: favori ? '#ffd60a' : '#fff' }}>{favori ? '★' : '☆'}</span>
           Favoris
         </button>
