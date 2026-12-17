@@ -6,8 +6,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import BoutonEnvoi from '@/components/BoutonEnvoi';
 
-type Module = { titre: string; duree: string; video: string; description: string };
-const VIDE: Module = { titre: '', duree: '', video: '', description: '' };
+type Ressource = { titre: string; type: 'guide' | 'skill'; url: string };
+type Module = { titre: string; duree: string; video: string; description: string; ressources: Ressource[] };
+const VIDE: Module = { titre: '', duree: '', video: '', description: '', ressources: [] };
 const ETAPES = ['Informations', 'Modules', 'Vérification'];
 
 export default function ConstructeurFormation({ action, children }: { action: (fd: FormData) => Promise<void>; children?: ReactNode }) {
@@ -18,6 +19,8 @@ export default function ConstructeurFormation({ action, children }: { action: (f
   const [sens, setSens] = useState<'avance' | 'recule'>('avance');
   const [miniatureEnvoi, setMiniatureEnvoi] = useState(false);
   const [miniatureErreur, setMiniatureErreur] = useState('');
+  const [ressourceEnvoi, setRessourceEnvoi] = useState<Record<number, boolean>>({});
+  const [ressourceErreur, setRessourceErreur] = useState<Record<number, string>>({});
 
   // Miniature choisie dans la galerie : envoyée dans l'espace public des miniatures.
   async function choisirMiniature(f: File | null) {
@@ -42,6 +45,49 @@ export default function ConstructeurFormation({ action, children }: { action: (f
     }
   }
   const [modules, setModules] = useState<Module[]>([{ ...VIDE }]);
+
+  async function ajouterRessource(index: number, fichier: File | null) {
+    if (!fichier) return;
+    const extension = fichier.name.split('.').pop()?.toLowerCase() || '';
+    const estPdf = extension === 'pdf' || fichier.type === 'application/pdf';
+    const estSkill = ['zip', 'md', 'txt'].includes(extension);
+    if (!estPdf && !estSkill) {
+      setRessourceErreur((p) => ({ ...p, [index]: 'Choisis un vrai fichier PDF, ZIP, MD ou TXT.' }));
+      return;
+    }
+    const limite = estPdf ? 100 * 1024 * 1024 : 50 * 1024 * 1024;
+    if (fichier.size > limite) {
+      setRessourceErreur((p) => ({ ...p, [index]: estPdf ? 'PDF limité à 100 Mo.' : 'Fichier Skill limité à 50 Mo.' }));
+      return;
+    }
+    setRessourceErreur((p) => ({ ...p, [index]: '' }));
+    setRessourceEnvoi((p) => ({ ...p, [index]: true }));
+    try {
+      const { supabaseNavigateur } = await import('@/lib/supabase/navigateur');
+      const db = supabaseNavigateur();
+      const { data: auth } = await db.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error('Connecte-toi pour envoyer un fichier.');
+      const nom = fichier.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const chemin = `${uid}/${Date.now()}-${nom}`;
+      const { error } = await db.storage.from('formation-ressources').upload(chemin, fichier, { upsert: false });
+      if (error) throw new Error(error.message);
+      const url = db.storage.from('formation-ressources').getPublicUrl(chemin).data.publicUrl;
+      setModules((liste) => liste.map((m, i) => i === index ? {
+        ...m,
+        ressources: [...m.ressources, { titre: fichier.name, type: estPdf ? 'guide' : 'skill', url }]
+      } : m));
+    } catch (e: any) {
+      setRessourceErreur((p) => ({ ...p, [index]: e?.message || 'Envoi du fichier impossible.' }));
+    } finally {
+      setRessourceEnvoi((p) => ({ ...p, [index]: false }));
+    }
+  }
+
+  const retirerRessource = (index: number, ressourceIndex: number) =>
+    setModules((liste) => liste.map((m, i) => i === index ? {
+      ...m, ressources: m.ressources.filter((_, j) => j !== ressourceIndex)
+    } : m));
 
   const modulesValides = useMemo(() => modules.filter((m) => m.titre.trim()), [modules]);
   const videoOk = (v: string) => !v || /^https?:\/\//i.test(v.trim());
@@ -72,7 +118,7 @@ export default function ConstructeurFormation({ action, children }: { action: (f
         .etape-recule { animation: etape-entree-inverse .55s cubic-bezier(.22,1,.36,1) both; }
         @media (prefers-reduced-motion: reduce) { .etape-avance, .etape-recule { animation: none; } }
       `}</style>
-      <input type="hidden" name="modules" value={JSON.stringify(modulesValides.map((m) => ({ titre: m.titre.trim(), duree: m.duree.trim(), video: m.video.trim(), description: m.description.trim() })))} />
+      <input type="hidden" name="modules" value={JSON.stringify(modulesValides.map((m) => ({ titre: m.titre.trim(), duree: m.duree.trim(), video: m.video.trim(), description: m.description.trim(), ressources: m.ressources })))} />
       <input type="hidden" name="titre" value={titre} />
       <input type="hidden" name="niveau" value={niveau} />
       <input type="hidden" name="miniature" value={miniature} />
@@ -124,6 +170,22 @@ export default function ConstructeurFormation({ action, children }: { action: (f
                 {m.video && !videoOk(m.video) && <small style={{ color: '#ff5f57' }}>Le lien doit commencer par https://</small>}
               </label>
               <label>Description (facultatif)<textarea style={{ ...champ, minHeight: 80 }} value={m.description} onChange={(e) => maj(i, 'description', e.target.value)} /></label>
+              <div style={{ display: 'grid', gap: 8 }}>
+                <strong>Documents et Skills à télécharger</strong>
+                <small className="muted">Ajoute les vrais fichiers PDF ou Skills (ZIP, MD, TXT), pas des liens externes.</small>
+                {m.ressources.map((r, j) => (
+                  <div key={`${r.url}-${j}`} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 10, border: '1px solid var(--line)', borderRadius: 12 }}>
+                    <span>{r.type === 'guide' ? '📄' : '⚡'}</span>
+                    <span style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontSize: 13 }}>{r.titre}</span>
+                    <button type="button" onClick={() => retirerRessource(i, j)} style={{ ...bouton(true), padding: '6px 10px' }}>Retirer</button>
+                  </div>
+                ))}
+                <label style={{ display: 'grid', placeItems: 'center', padding: 14, borderRadius: 14, border: '1px dashed rgba(79,140,255,.55)', cursor: 'pointer', color: 'var(--muted)' }}>
+                  {ressourceEnvoi[i] ? 'Envoi du fichier…' : '+ Ajouter un PDF ou un fichier Skill'}
+                  <input type="file" accept=".pdf,.zip,.md,.txt,application/pdf,application/zip,text/markdown,text/plain" disabled={!!ressourceEnvoi[i]} style={{ display: 'none' }} onChange={(e) => { void ajouterRessource(i, e.target.files?.[0] || null); e.currentTarget.value = ''; }} />
+                </label>
+                {ressourceErreur[i] && <small style={{ color: '#ff5f57' }}>{ressourceErreur[i]}</small>}
+              </div>
             </div>
           ))}
           <button type="button" style={bouton(true)} onClick={() => setModules((l) => [...l, { ...VIDE }])}>+ Ajouter un module</button>
