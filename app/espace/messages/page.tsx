@@ -41,10 +41,10 @@ export default async function Messages({ searchParams }: { searchParams: { avec?
   const avec = searchParams.avec;
 
   const style = `
-    .wa{display:flex;flex-direction:column;height:calc(100dvh - 150px);min-height:460px;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card)}
+    .wa{display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:360px;max-height:760px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
     .wa-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0;font-size:17px}
     .wa-liste{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card)}
-    .wa-ligne{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);transition:background .2s}
+    .wa-ligne{display:flex;gap:12px;align-items:center;padding:11px 13px;border-bottom:1px solid var(--line);transition:background .2s}
     .wa-ligne:last-child{border-bottom:0}
     .wa-ligne:hover{background:rgba(79,140,255,.06)}
     .wa-meta{flex:1;min-width:0}
@@ -56,7 +56,7 @@ export default async function Messages({ searchParams }: { searchParams: { avec?
     .wa-tete small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
     .wa-fil{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(900px 500px at 50% 0%,rgba(79,140,255,.07),transparent 70%),var(--bg)}
     .wa-jour{align-self:center;background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;margin:8px 0}
-    .wa-bulle{max-width:78%;padding:8px 12px 6px;border-radius:18px;font-size:15px;line-height:1.4;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+    .wa-bulle{max-width:78%;padding:8px 12px 6px;border-radius:18px;font-size:14px;line-height:1.45;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.12)}
     .wa-bulle p{margin:0;white-space:pre-wrap}
     .wa-bulle.moi{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:6px}
     .wa-bulle.eux{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
