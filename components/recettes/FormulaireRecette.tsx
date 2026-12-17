@@ -20,6 +20,7 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
   const [ok, setOk] = useState(false);
   const [miniature, setMiniature] = useState('');
   const [liens, setLiens] = useState('');
+  const [prix, setPrix] = useState('0');
   const [miniatureEnvoi, setMiniatureEnvoi] = useState(false);
 
   // Miniature facultative : si elle n'est pas ajoutée, l'aperçu de la vidéo est affiché.
@@ -77,6 +78,7 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
       fd.set('duree', String(duree));
       fd.set('miniature', miniature);
       fd.set('liens', liens);
+      fd.set('prix', prix);
       const r = await publierRecette(fd);
       if (!r.ok) throw new Error(r.message || 'Publication impossible.');
       setOk(true);
@@ -132,6 +134,8 @@ export default function FormulaireRecette({ userId }: { userId: string }) {
         <section style={{ display: 'grid', gap: 12 }}>
           <h1 style={{ margin: 0 }}>Informations</h1>
           <label>Titre<input style={champ} value={titre} maxLength={120} onChange={(e) => setTitre(e.target.value)} /></label>
+          <label>Prix en FCFA (0 = gratuit)<input style={champ} type="number" min="0" max="10000000" step="1" inputMode="numeric" value={prix} onChange={(e) => setPrix(e.target.value)} /></label>
+          <small className="muted">Le prix sera affiché sur la recette. Le paiement et le verrouillage automatique nécessitent encore le branchement du parcours d’achat.</small>
           <div style={{ display: 'grid', gap: 8 }}>
             <span>Miniature (facultatif)</span>
             {miniature ? <img src={miniature} alt="Miniature choisie" style={{ width: '100%', maxWidth: 240, aspectRatio: '3 / 4', objectFit: 'cover', borderRadius: 16 }} /> : <span className="muted" style={{ fontSize: 14 }}>Sans miniature, l’aperçu de la vidéo sera affiché.</span>}
