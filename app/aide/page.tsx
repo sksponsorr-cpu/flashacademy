@@ -15,14 +15,14 @@ const QUESTIONS = [
 
 export default function Aide() {
   return (
-    <div style={{ maxWidth: 760, margin: '0 auto', display: 'grid', gap: 18 }}>
+    <div style={{ maxWidth: 680, margin: '0 auto', display: 'grid', gap: 12 }}>
       <style>{`
-        .faq-q { background: rgba(20,24,38,.55); border: 1px solid rgba(255,255,255,.10); border-radius: 18px; padding: 0; overflow: hidden; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-        .faq-q summary { cursor: pointer; list-style: none; padding: 18px 20px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+        .faq-q { background: rgba(20,24,38,.55); border: 1px solid rgba(255,255,255,.10); border-radius: 14px; padding: 0; overflow: hidden; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+        .faq-q summary { cursor: pointer; list-style: none; padding: 14px 16px; font-size: 15px; line-height: 1.4; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
         .faq-q summary::-webkit-details-marker { display: none; }
-        .faq-q summary::after { content: '+'; font-size: 24px; line-height: 1; color: var(--accent); transition: transform .35s cubic-bezier(.22,1,.36,1); }
+        .faq-q summary::after { content: '+'; font-size: 20px; line-height: 1; color: var(--accent); transition: transform .35s cubic-bezier(.22,1,.36,1); }
         .faq-q[open] summary::after { transform: rotate(45deg); }
-        .faq-q p { margin: 0; padding: 0 20px 18px; line-height: 1.6; color: var(--muted); }
+        .faq-q p { margin: 0; padding: 0 16px 14px; font-size: 14px; line-height: 1.55; color: var(--muted); }
       `}</style>
       <div>
         <p style={{ letterSpacing: '.14em', textTransform: 'uppercase', fontSize: 12, fontWeight: 700, color: 'var(--accent)', margin: 0 }}>Aide</p>
@@ -30,7 +30,7 @@ export default function Aide() {
         <p className="muted" style={{ margin: 0 }}>Les réponses aux questions les plus courantes. Si tu ne trouves pas ta réponse, écris au support.</p>
       </div>
 
-      <div style={{ display: 'grid', gap: 10 }}>
+      <div style={{ display: 'grid', gap: 8 }}>
         {QUESTIONS.map(([q, r]) => (
           <details key={q} className="faq-q">
             <summary>{q}</summary>
