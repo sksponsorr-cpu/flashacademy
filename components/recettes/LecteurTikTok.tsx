@@ -14,6 +14,7 @@ import { enregistrerVue } from '@/app/espace/recettes/modifier-actions';
 
 export type RecetteLecteur = {
   id: number;
+  vues?: number;
   titre: string;
   description: string | null;
   type: string;
@@ -154,6 +155,7 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
         <strong style={{ display: 'block', fontSize: 14 }}>@{recette.auteur}</strong>
         <p style={{ margin: '4px 0 0', fontSize: 14, fontWeight: 600 }}>{recette.titre}</p>
         {recette.description && recette.type === 'video' && <p style={{ margin: '3px 0 0', fontSize: 13, opacity: .92 }}>{recette.description}</p>}
+        <span style={{ display: 'block', marginTop: 4, fontSize: 12, opacity: .85 }}>▶ {recette.vues || 0} vues</span>
         {recette.tags && recette.tags.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{recette.tags.map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 700 }}>{t}</span>)}</div>}
         {recette.liens && recette.liens.length > 0 && (
           <div style={{ display: 'grid', gap: 6, marginTop: 8, pointerEvents: 'auto' }}>
