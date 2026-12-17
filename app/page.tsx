@@ -6,6 +6,7 @@ import VideoRonde from '@/components/VideoRonde';
 import StatsAccueil from '@/components/StatsAccueil';
 import Reveal from '@/components/Reveal';
 import HeroVideo from '@/components/HeroVideo';
+import BandeauAnnonce from '@/components/BandeauAnnonce';
 import { createClient } from '@/lib/supabase/server';
 import { fcfa } from '@/lib/access';
 
@@ -17,13 +18,15 @@ const TITRE_COULEUR = ['pas', 'à', 'pas.'];
 export default async function Accueil() {
   const supabase = createClient();
 
-  const [{ data: reg }, { data: offres }, { data: cours }] = await Promise.all([
+  const [{ data: reg }, { data: offres }, { data: cours }, { data: annonceReg }] = await Promise.all([
     supabase.from('settings').select('value').eq('key', 'accueil').maybeSingle(),
     supabase.from('offers').select('id,name,price,per,feat,best').order('price'),
     supabase.from('courses').select('id,title,level,emoji,thumb').eq('statut','published').order('id').limit(6),
+    supabase.from('settings').select('value').eq('key', 'annonce_accueil').maybeSingle(),
   ]);
 
   const saisi: any = reg?.value || {};
+  const annonce: any = annonceReg?.value || null;
   const video: string = saisi.video || '';
   const compte = saisi.compte_a_rebours || {};
 
@@ -148,6 +151,7 @@ export default async function Accueil() {
       </nav>
 
       <HeroVideo />
+      <BandeauAnnonce annonce={annonce} />
       <header className="hero">
         <div className="glow" />
         <div className="container" style={{ position: 'relative' }}>
