@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { session } from '@/lib/session';
 import { peutAcceder, initiale } from '@/lib/access';
 import { publierPublication } from './actions';
+import BandeauAnnonce from '@/components/BandeauAnnonce';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,10 +17,13 @@ export default async function Flux() {
     .limit(50);
 
   const { data: vr } = await supabase.from('settings').select('value').eq('key', 'video_une').maybeSingle();
+  const { data: annonceReg } = await supabase.from('settings').select('value').eq('key', 'annonce_accueil').maybeSingle();
   const video: any = vr?.value || null;
+  const annonce: any = annonceReg?.value || null;
 
   return (
     <>
+      <BandeauAnnonce annonce={annonce} />
       {video?.titre && (
         <div className="card video-une rv">
           <div style={{ aspectRatio: '16/9', borderRadius: 14, overflow: 'hidden', background: '#000' }}>
