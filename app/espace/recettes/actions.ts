@@ -16,6 +16,7 @@ export async function publierRecette(formData: FormData): Promise<{ ok: boolean;
     const type = String(formData.get('type') || '');
     const fichier = String(formData.get('fichier') || '');
     const duree = Number(formData.get('duree') || 0);
+    const prix = Math.max(0, Math.min(10000000, Math.round(Number(String(formData.get('prix') || '0').replace(/\s/g, '')) || 0)));
     const miniature = String(formData.get('miniature') || '');
     const liens = String(formData.get('liens') || '').split('\n').map((l) => l.trim()).filter((l) => l.startsWith('https://')).slice(0, 5);
 
@@ -33,6 +34,7 @@ export async function publierRecette(formData: FormData): Promise<{ ok: boolean;
       duree_sec: type === 'video' ? Math.round(duree) : null,
       miniature: miniature && miniature.startsWith('https://') ? miniature : null,
       liens,
+      prix,
     });
     if (error) return { ok: false, message: 'Publication impossible : ' + error.message };
 
