@@ -42,10 +42,10 @@ export default function HeroVideo() {
       cible.current = Math.min(1, Math.max(0, y / (h * 2.4)));
       demarrer();
 
-      // Estompage : la vidéo disparaît quand on a dépassé le héros.
-      const sortie = Math.min(1, Math.max(0, (y - h * 1.1) / (h * 0.7)));
-      v.style.opacity = String((window.innerWidth <= 640 ? 0.3 : 0.42) * (1 - sortie));
-      fond.style.opacity = String(1 - sortie);
+      // La vidéo reste visible pendant le défilement de toute la page.
+      // Seule sa lecture évolue avec le scroll ; elle ne s'efface plus après le héros.
+      v.style.opacity = String(window.innerWidth <= 640 ? 0.24 : 0.34);
+      fond.style.opacity = '1';
     };
 
     const onScroll = () => {
@@ -81,10 +81,10 @@ export default function HeroVideo() {
       />
       <div ref={voile} className="hero-veil" aria-hidden="true" />
       <style>{`
-        .hero-video{position:absolute;top:0;left:0;width:100%;height:min(680px,100svh);object-fit:contain;object-position:center top;background:#05060b;z-index:0;pointer-events:none;opacity:.42}
-        .hero-veil{position:absolute;top:0;left:0;width:100%;height:min(680px,100svh);z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.42) 0%,rgba(5,6,11,.62) 58%,#05060b 100%)}
+        .hero-video{position:fixed;inset:0;width:100%;height:100svh;object-fit:cover;object-position:center;background:#05060b;z-index:0;pointer-events:none;opacity:.34}
+        .hero-veil{position:fixed;inset:0;width:100%;height:100svh;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.48) 0%,rgba(5,6,11,.66) 58%,rgba(5,6,11,.88) 100%)}
         .lp .hero{position:relative;z-index:1}
-        @media(max-width:640px){.hero-video,.hero-veil{height:560px}.hero-video{object-fit:contain}}
+        @media(max-width:640px){.hero-video,.hero-veil{height:100svh}.hero-video{object-fit:cover}}
       `}</style>
     </>
   );
