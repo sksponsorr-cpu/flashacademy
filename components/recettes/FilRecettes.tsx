@@ -101,14 +101,14 @@ export default function FilRecettes({ items }: { items: Item[] }) {
           ))}
         </div>
       ) : (onglet === 'tous' || onglet === 'videos') ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 8 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 165px), 1fr))', gap: 12 }}>
           {parType('').map((r) => (
             <article key={r.id} onClick={() => setOuvert(r)} style={{ cursor: 'pointer', borderRadius: 12, overflow: 'hidden', background: 'transparent' }}>
-              <div style={{ aspectRatio: '9 / 13', background: '#111', display: 'grid', placeItems: 'center', position: 'relative', overflow: 'hidden' }}>
+              <div style={{ aspectRatio: '9 / 12', background: '#111', display: 'grid', placeItems: 'center', position: 'relative', overflow: 'hidden' }}>
                 {r.miniature ? (
-                  <img src={r.miniature} alt={r.titre} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={r.miniature} alt={r.titre} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#05060b' }} />
                 ) : r.type === 'video' && r.url ? (
-                  <video src={`${r.url}#t=0.1`} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <video src={`${r.url}#t=0.1`} muted playsInline preload="metadata" style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#05060b' }} />
                 ) : (
                   <span style={{ color: '#fff', fontWeight: 700, fontSize: 13, padding: 10, textAlign: 'center' }}>{r.type === 'pdf' ? 'PDF' : r.titre}</span>
                 )}
