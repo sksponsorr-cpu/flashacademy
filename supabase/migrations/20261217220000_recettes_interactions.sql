@@ -70,7 +70,7 @@ drop policy if exists recettes_publication on public.recettes;
 create policy recettes_publication on public.recettes for insert to authenticated
   with check (auteur_id = auth.uid() and exists (
     select 1 from public.profiles p where p.id = auth.uid()
-      and (p.role in ('partenaire','admin') or p.sub = true)
+      and (recettes.type = 'texte' or p.role in ('partenaire','admin') or p.sub = true)
   ));
 drop policy if exists recettes_modification on public.recettes;
 create policy recettes_modification on public.recettes for update to authenticated
