@@ -72,27 +72,37 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
   const [texte, setTexte] = useState('');
   const [info, setInfo] = useState('');
 
-  // Lecture automatique : la vidéo joue quand la recette est à l'écran, sinon elle se met en pause.
+  const [nombreVues, setNombreVues] = useState(recette.vues || 0);
+
+  // Une vue est comptée dès que la recette est réellement visible, même pour
+  // un PDF ou un texte. Elle ne dépend donc plus du succès de l'autoplay vidéo.
   useEffect(() => {
-    const v = video.current;
     const z = zone.current;
-    if (!v || !z) return;
-    let vue = false;
+    if (!z) return;
+    let vueComptabilisee = false;
     const obs = new IntersectionObserver(
       ([entree]) => {
-        if (entree.isIntersecting && entree.intersectionRatio > 0.6) {
-          v.play().then(() => {
-            // Une vue par recette et par ouverture de la page.
-            if (!vue) { vue = true; enregistrerVue(recette.id); }
-          }).catch(() => {});
+        const visible = entree.isIntersecting && entree.intersectionRatio > 0.6;
+        const v = video.current;
+        if (visible) {
+          if (v) v.play().catch(() => {});
+          if (!vueComptabilisee) {
+            vueComptabilisee = true;
+            enregistrerVue(recette.id).then((resultat) => {
+              if (resultat?.ok && !(resultat as any).dejaComptabilisee) {
+                setNombreVues((n) => n + 1);
+              }
+            }).catch(() => {});
+          }
+        } else if (v) {
+          v.pause();
         }
-        else v.pause();
       },
       { threshold: [0, 0.6] }
     );
     obs.observe(z);
     return () => obs.disconnect();
-  }, []);
+  }, [recette.id]);
 
   // Toucher : lecture ou pause.
   function basculerLecture() {
@@ -155,7 +165,7 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
         <strong style={{ display: 'block', fontSize: 14 }}>@{recette.auteur}</strong>
         <p style={{ margin: '4px 0 0', fontSize: 14, fontWeight: 600 }}>{recette.titre}</p>
         {recette.description && recette.type === 'video' && <p style={{ margin: '3px 0 0', fontSize: 13, opacity: .92 }}>{recette.description}</p>}
-        <span style={{ display: 'block', marginTop: 4, fontSize: 12, opacity: .85 }}>▶ {recette.vues || 0} vues</span>
+        <span style={{ display: 'block', marginTop: 4, fontSize: 12, opacity: .85 }}>▶ {nombreVues} vues</span>
         {recette.tags && recette.tags.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{recette.tags.map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 700 }}>{t}</span>)}</div>}
         {recette.liens && recette.liens.length > 0 && (
           <div style={{ display: 'grid', gap: 6, marginTop: 8, pointerEvents: 'auto' }}>
