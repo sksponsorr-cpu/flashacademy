@@ -6,6 +6,7 @@
 // - Lecture automatique quand la recette est visible ; toucher pour lire / mettre en pause.
 // - Barre d'actions à droite : profil, s'abonner, j'aime, commentaires, favoris, partager.
 import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
@@ -33,6 +34,8 @@ export type RecetteLecteur = {
 
 export default function LecteurTikTok({ items, depart, onFermer }: { items: RecetteLecteur[]; depart: number; onFermer: () => void }) {
   const conteneur = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const fermer = () => { onFermer(); router.refresh(); };
   // Abonnements partagés : un formateur suivi l'est pour toutes ses vidéos.
   const [suivis, setSuivis] = useState<Set<string>>(() => new Set(items.filter((r) => r.abonne && r.auteurId).map((r) => r.auteurId as string)));
   const basculerSuivi = (auteurId: string, nouveau: boolean) =>
@@ -50,7 +53,7 @@ export default function LecteurTikTok({ items, depart, onFermer }: { items: Rece
 
   const contenu = (
     <div role="dialog" aria-label="Recettes" style={{ position: 'fixed', inset: 0, background: '#000', zIndex: 9999 }}>
-      <button type="button" onClick={onFermer} style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer' }}>‹ Fermer</button>
+      <button type="button" onClick={fermer} style={{ position: 'absolute', top: 14, left: 14, zIndex: 5, border: 0, background: 'rgba(0,0,0,.5)', color: '#fff', borderRadius: 999, padding: '8px 14px', fontWeight: 700, cursor: 'pointer' }}>‹ Fermer</button>
       <div ref={conteneur} style={{ height: '100%', overflowY: 'auto', scrollSnapType: 'y mandatory', overscrollBehavior: 'contain' }}>
         {items.map((r) => (
           <Diapositive key={r.id} recette={r} suivi={!!r.auteurId && suivis.has(r.auteurId)} onSuivi={basculerSuivi} />
