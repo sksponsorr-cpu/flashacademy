@@ -458,3 +458,79 @@
     border-radius: 12px;
   }
 }
+
+/* Ajustement mobile de la fiche module : largeur et rythme visuel proches
+   de la page de lecture YouTube de référence. */
+@media (max-width: 899px) {
+  .cf {
+    width: 100%;
+    max-width: 600px;
+    margin-inline: auto;
+    padding: 0;
+    overflow: visible;
+  }
+  .cf-titre {
+    padding: 10px 0 8px;
+  }
+  .cf-video {
+    width: 100%;
+    margin: 0;
+    aspect-ratio: 16 / 9;
+    border-radius: 20px;
+    box-shadow: none;
+  }
+  .cf-info,
+  .cf-tabs,
+  .cf-desc,
+  .cf-res,
+  .cf-avis {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .cf-info {
+    padding: 12px 0 4px;
+  }
+  .cf-info h2 {
+    font-size: 21px;
+    line-height: 1.25;
+    margin: 3px 0 8px;
+  }
+  .cf-formateur {
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .cf-actions {
+    gap: 8px;
+    padding-bottom: 12px;
+  }
+  .cf-actions form {
+    flex: 1 1 42%;
+  }
+  .cf-actions form .cf-btn {
+    width: 100%;
+  }
+  .cf-tabs {
+    margin-top: 12px;
+    gap: 4px;
+  }
+  .cf-tabs button {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .cf-desc {
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  .cf-side {
+    margin-top: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .cf {
+    max-width: 1320px;
+  }
+  .cf-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 370px);
+    gap: 26px;
+  }
+}
