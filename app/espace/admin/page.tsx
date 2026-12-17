@@ -23,6 +23,7 @@ import {
   ajouterNiche,
   supprimerNiche,
   sauverVideoUne,
+  sauverAnnonce,
 } from '../actions';
 
 export const dynamic = 'force-dynamic';
@@ -110,6 +111,8 @@ export default async function Admin({
     .eq('key', 'video_une')
     .maybeSingle();
 
+  const { data: annonceReg } = await supabase.from('settings').select('value').eq('key', 'annonce_accueil').maybeSingle();
+
   const { data: profs } = await supabase
     .from('profiles')
     .select('id,name,role,certifie,reseaux')
@@ -121,6 +124,7 @@ export default async function Admin({
     .select('course_id,profile_id');
 
   const une: any = vu?.value || {};
+  const annonce: any = annonceReg?.value || {};
   const a: any = reg?.value || {};
 
   const faqTxt = (a.faq || [])
@@ -870,6 +874,26 @@ export default async function Admin({
             </div>
           ))}
         </>
+      )}
+
+      {s === 'accueil' && (
+        <div className="card">
+          <h3>Annonces et promotions</h3>
+          <p className="muted" style={{marginTop:0}}>Publiez une réduction, une opération Black Friday ou une nouveauté sur les pages d’accueil.</p>
+          <form action={sauverAnnonce}>
+            <label style={{display:'flex',alignItems:'center',gap:8}}><input name="active" type="checkbox" defaultChecked={!!annonce.active} style={{width:18,height:18,margin:0}} /> Activer l’annonce</label>
+            <label>Titre</label><input name="titre" defaultValue={annonce.titre || ''} placeholder="Offre spéciale — 25 % de réduction" />
+            <label>Description</label><textarea name="texte" rows={2} defaultValue={annonce.texte || ''} placeholder="Profitez de la promotion sur les abonnements." />
+            <MediaInput name="image" label="Image (facultatif)" defaultValue={annonce.image || ''} type="image" />
+            <label>Texte du bouton</label><input name="bouton" defaultValue={annonce.bouton || 'Découvrir'} />
+            <label>Lien du bouton</label><input name="lien" defaultValue={annonce.lien || '/espace/offres'} />
+            <div className="grid">
+              <div><label>Début (facultatif)</label><input name="debut" type="datetime-local" defaultValue={annonce.debut ? String(annonce.debut).slice(0,16) : ''} /></div>
+              <div><label>Fin (facultatif)</label><input name="fin" type="datetime-local" defaultValue={annonce.fin ? String(annonce.fin).slice(0,16) : ''} /></div>
+            </div>
+            <button className="btn block" style={{marginTop:12}} type="submit">Enregistrer l’annonce</button>
+          </form>
+        </div>
       )}
 
       {s === 'accueil' && (
