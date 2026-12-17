@@ -15,6 +15,7 @@ import { enregistrerVue } from '@/app/espace/recettes/modifier-actions';
 
 export type RecetteLecteur = {
   id: number;
+  prix?: number;
   vues?: number;
   titre: string;
   description: string | null;
@@ -167,6 +168,7 @@ function Diapositive({ recette, suivi, onSuivi }: { recette: RecetteLecteur; sui
       <div style={{ position: 'absolute', left: 14, right: 96, bottom: 26, color: '#fff', pointerEvents: 'none', textShadow: '0 1px 6px rgba(0,0,0,.6)' }}>
         <strong style={{ display: 'block', fontSize: 14 }}>@{recette.auteur}</strong>
         <p style={{ margin: '4px 0 0', fontSize: 14, fontWeight: 600 }}>{recette.titre}</p>
+        {!!recette.prix && <span style={{ display: 'inline-block', marginTop: 5, padding: '4px 9px', borderRadius: 999, background: '#f5c542', color: '#171717', fontSize: 12, fontWeight: 800 }}>{recette.prix.toLocaleString('fr-FR')} FCFA</span>}
         {recette.description && recette.type === 'video' && <p style={{ margin: '3px 0 0', fontSize: 13, opacity: .92 }}>{recette.description}</p>}
         <span style={{ display: 'block', marginTop: 4, fontSize: 12, opacity: .85 }}>▶ {nombreVues} vues</span>
         {recette.tags && recette.tags.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>{recette.tags.map((t) => <span key={t} style={{ fontSize: 12, fontWeight: 700 }}>{t}</span>)}</div>}
