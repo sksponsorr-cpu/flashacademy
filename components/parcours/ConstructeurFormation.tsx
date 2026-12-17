@@ -92,7 +92,7 @@ export default function ConstructeurFormation({ action, children }: { action: (f
   const modulesValides = useMemo(() => modules.filter((m) => m.titre.trim()), [modules]);
   const videoOk = (v: string) => !v || /^https?:\/\//i.test(v.trim());
 
-  const maj = (i: number, champ: keyof Module, valeur: string) =>
+  const maj = (i: number, champ: 'titre' | 'duree' | 'video' | 'description', valeur: string) =>
     setModules((liste) => liste.map((m, k) => (k === i ? { ...m, [champ]: valeur } : m)));
   const deplacer = (i: number, sens: -1 | 1) =>
     setModules((liste) => {
