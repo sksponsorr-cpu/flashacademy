@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { basculerLikeRecette, commenterRecette } from '@/app/espace/recettes/actions';
 import LecteurTikTok from '@/components/recettes/LecteurTikTok';
 
-type Item = { id: number; vues?: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null; liens?: string[]; auteurId?: string; auteurPhoto?: string | null; favori?: boolean; abonne?: boolean };
+type Item = { id: number; prix?: number; vues?: number; titre: string; description: string | null; type: string; url: string | null; auteur: string; likes: number; aime: boolean; commentaires: { texte: string; auteur: string }[]; tags?: string[]; date?: string; miniature?: string | null; liens?: string[]; auteurId?: string; auteurPhoto?: string | null; favori?: boolean; abonne?: boolean };
 
 function Like({ id, likes, aime }: { id: number; likes: number; aime: boolean }) {
   const [etat, setEtat] = useState({ likes, aime });
@@ -117,7 +117,7 @@ export default function FilRecettes({ items }: { items: Item[] }) {
                 <strong style={{ display: 'block', fontSize: 13, lineHeight: 1.3, fontWeight: 600 }}>{r.titre}</strong>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 6, fontSize: 12, color: 'var(--muted)' }}>
                   <span>{r.auteur}</span>
-                  <span>▶ {r.vues || 0} · ♡ {r.likes}</span>
+                  <span>{r.prix ? `${r.prix.toLocaleString('fr-FR')} FCFA · ` : ''}▶ {r.vues || 0} · ♡ {r.likes}</span>
                 </div>
               </div>
             </article>
