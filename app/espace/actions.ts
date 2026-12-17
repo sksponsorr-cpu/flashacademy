@@ -687,6 +687,32 @@ export async function sauverVideoUne(formData: FormData) {
   revalidatePath('/espace/admin');
 }
 
+// ---------- Annonce promotionnelle ----------
+export async function sauverAnnonce(formData: FormData) {
+  const { supabase } = await admin();
+  const titre = txt(formData, 'titre').slice(0, 100);
+  const texte = txt(formData, 'texte').slice(0, 260);
+  const debut = txt(formData, 'debut');
+  const fin = txt(formData, 'fin');
+  const annonce = {
+    active: txt(formData, 'active') === 'on',
+    titre,
+    texte,
+    image: txt(formData, 'image').slice(0, 1000),
+    bouton: txt(formData, 'bouton').slice(0, 40) || 'Découvrir',
+    lien: txt(formData, 'lien').slice(0, 500) || '/offres',
+    debut: debut || null,
+    fin: fin || null,
+  };
+  if (annonce.active && (!titre || !texte)) throw new Error('Ajoutez un titre et un texte avant d’activer l’annonce.');
+  if (debut && fin && new Date(fin) < new Date(debut)) throw new Error('La date de fin doit être postérieure à la date de début.');
+  const { error } = await supabase.from('settings').upsert({ key: 'annonce_accueil', value: annonce });
+  verifierErreur(error, 'Enregistrement de l’annonce impossible');
+  revalidatePath('/');
+  revalidatePath('/espace', 'layout');
+  revalidatePath('/espace/admin');
+}
+
 // ---------- Formateurs ----------
 
 export async function sauverFormateurs(formData: FormData) {
