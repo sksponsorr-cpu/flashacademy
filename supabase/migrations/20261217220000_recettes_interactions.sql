@@ -22,6 +22,14 @@ alter table public.recettes add column if not exists tags text[] not null defaul
 alter table public.recettes add column if not exists liens text[] not null default '{}';
 alter table public.recettes add column if not exists miniature text;
 
+create table if not exists public.abonnements_formateurs (
+  follower_id uuid not null references public.profiles(id) on delete cascade,
+  formateur_id uuid not null references public.profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (follower_id, formateur_id),
+  check (follower_id <> formateur_id)
+);
+
 create table if not exists public.recette_likes (
   recette_id bigint not null references public.recettes(id) on delete cascade,
   user_id uuid not null references public.profiles(id) on delete cascade,
@@ -58,11 +66,19 @@ create index if not exists recette_vues_user_recette_created_idx
 create index if not exists recette_commentaires_recette_created_idx
   on public.recette_commentaires (recette_id, created_at desc);
 
-alter table public.recettes enable row level security;
+alter table public.recettes enable row level security;\nalter table public.abonnements_formateurs enable row level security;
 alter table public.recette_likes enable row level security;
 alter table public.recette_favoris enable row level security;
 alter table public.recette_commentaires enable row level security;
 alter table public.recette_vues enable row level security;
+
+drop policy if exists abonnements_formateurs_lecture on public.abonnements_formateurs;
+create policy abonnements_formateurs_lecture on public.abonnements_formateurs
+  for select using (true);
+drop policy if exists abonnements_formateurs_soi on public.abonnements_formateurs;
+create policy abonnements_formateurs_soi on public.abonnements_formateurs
+  for all to authenticated using (follower_id = auth.uid())
+  with check (follower_id = auth.uid() and follower_id <> formateur_id);
 
 drop policy if exists recettes_lecture on public.recettes;
 create policy recettes_lecture on public.recettes for select using (true);
