@@ -44,7 +44,7 @@ export default function HeroVideo() {
 
       // Estompage : la vidéo disparaît quand on a dépassé le héros.
       const sortie = Math.min(1, Math.max(0, (y - h * 1.1) / (h * 0.7)));
-      v.style.opacity = String(0.9 * (1 - sortie));
+      v.style.opacity = String((window.innerWidth <= 640 ? 0.3 : 0.42) * (1 - sortie));
       fond.style.opacity = String(1 - sortie);
     };
 
@@ -81,9 +81,10 @@ export default function HeroVideo() {
       />
       <div ref={voile} className="hero-veil" aria-hidden="true" />
       <style>{`
-        .hero-video{position:fixed;inset:0;width:100%;height:100vh;height:100svh;object-fit:cover;object-position:center 30%;z-index:0;pointer-events:none;opacity:.9}
-        .hero-veil{position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.35) 0%,rgba(5,6,11,.55) 60%,#05060b 100%)}
+        .hero-video{position:absolute;top:0;left:0;width:100%;height:min(680px,100svh);object-fit:contain;object-position:center top;background:#05060b;z-index:0;pointer-events:none;opacity:.42}
+        .hero-veil{position:absolute;top:0;left:0;width:100%;height:min(680px,100svh);z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.42) 0%,rgba(5,6,11,.62) 58%,#05060b 100%)}
         .lp .hero{position:relative;z-index:1}
+        @media(max-width:640px){.hero-video,.hero-veil{height:560px}.hero-video{object-fit:contain}}
       `}</style>
     </>
   );
