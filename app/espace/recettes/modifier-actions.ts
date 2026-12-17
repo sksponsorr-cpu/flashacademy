@@ -24,7 +24,13 @@ export async function modifierRecette(formData: FormData) {
 export async function enregistrerVue(recetteId: number) {
   const { supabase, user } = await session();
   const id = Number(recetteId);
-  if (!Number.isInteger(id) || id <= 0) return { ok: false };
-  const { error } = await supabase.from('recette_vues').insert({ recette_id: id, user_id: user?.id ?? null });
+  if (!user || !Number.isInteger(id) || id <= 0) return { ok: false };
+  // Une vue maximum par membre et par recette sur 24 heures.
+  const depuis = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { data: deja, error: lectureErreur } = await supabase
+    .from('recette_vues').select('id').eq('recette_id', id).eq('user_id', user.id).gte('created_at', depuis).limit(1).maybeSingle();
+  if (lectureErreur) return { ok: false };
+  if (deja) return { ok: true, dejaComptabilisee: true };
+  const { error } = await supabase.from('recette_vues').insert({ recette_id: id, user_id: user.id });
   return { ok: !error };
 }
