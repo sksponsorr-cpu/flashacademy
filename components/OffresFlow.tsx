@@ -52,17 +52,17 @@ export default function OffresFlow({
         .flow-line { width: 36px; height: 2px; background: var(--line); }
         @keyframes monte { from { opacity: 0; transform: translateY(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
         .anim { animation: monte .7s cubic-bezier(.16,1,.3,1) both; animation-delay: var(--d, 0ms); }
-        .cartes { display: grid; gap: 18px; grid-template-columns: 1fr; }
-        @media (min-width: 760px) { .cartes { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); } }
-        .carte-offre { position: relative; text-align: left; border: 1px solid var(--line); border-radius: 22px; padding: 26px; background: var(--card, #fff); cursor: pointer; transition: transform .35s cubic-bezier(.16,1,.3,1), border-color .3s, box-shadow .3s; font: inherit; color: inherit; }
+        .cartes { display: grid; gap: 14px; grid-template-columns: 1fr; align-items: stretch; }
+        @media (min-width: 760px) { .cartes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); } }
+        .carte-offre { position: relative; text-align: left; border: 1px solid var(--line); border-radius: 18px; padding: 20px; min-width: 0; background: var(--card, #fff); cursor: pointer; transition: transform .35s cubic-bezier(.16,1,.3,1), border-color .3s, box-shadow .3s; font: inherit; color: inherit; }
         .carte-offre:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 18px 44px rgba(79,140,255,.18); }
         .carte-offre.best { border: 2px solid var(--accent); }
         .badge { position: absolute; top: -12px; left: 24px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 5px 13px; border-radius: 99px; }
-        .prix { font-size: 40px; font-weight: 850; letter-spacing: -1px; margin: 10px 0 2px; }
+        .prix { font-size: clamp(28px, 7vw, 36px); font-weight: 850; letter-spacing: -1px; margin: 10px 0 2px; }
         .liste-avantages { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
-        .liste-avantages li { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
+        .liste-avantages li { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; line-height: 1.45; }
         .coche { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
-        .bouton-principal { display: block; width: 100%; border: 0; border-radius: 16px; padding: 16px; font: inherit; font-weight: 700; font-size: 16px; color: #fff; background: linear-gradient(135deg, var(--accent), #8b5cf6); box-shadow: 0 12px 30px rgba(79,140,255,.3); cursor: pointer; transition: transform .25s; }
+        .bouton-principal { display: block; width: 100%; max-width: 100%; border: 0; border-radius: 16px; padding: 16px; font: inherit; font-weight: 700; font-size: 16px; color: #fff; background: linear-gradient(135deg, var(--accent), #8b5cf6); box-shadow: 0 12px 30px rgba(79,140,255,.3); cursor: pointer; transition: transform .25s; }
         .bouton-principal:hover { transform: translateY(-2px); }
         .bouton-retour { background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; padding: 10px 0; }
         .champ { display: grid; gap: 6px; margin-bottom: 14px; }
