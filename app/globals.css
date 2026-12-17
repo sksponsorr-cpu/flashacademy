@@ -221,3 +221,12 @@ input,textarea,select{background:rgba(255,255,255,.03);border:1px solid var(--li
 
 /* Mouvement doux, désactivé si l'utilisateur réduit les animations */
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* FlashAcademy responsive refinement */
+html,body{max-width:100%;overflow-x:clip}img,video,iframe{max-width:100%}
+@media(min-width:1024px){main{max-width:1180px}}
+@media(max-width:640px){main,section{padding-left:14px;padding-right:14px}h1{font-size:clamp(25px,7vw,32px)}h2{font-size:clamp(19px,5.2vw,23px)}h3{font-size:16px}.card{padding:15px;border-radius:16px}.tile{padding:17px 15px;border-radius:18px}.tile h3{font-size:17px}.btn{padding:11px 16px;font-size:14px}}
+.wa{width:100%;max-width:900px;margin:0 auto;min-height:0}.wa-bulle{font-size:14px!important;line-height:1.45!important;max-width:min(80%,620px)}
+@media(max-width:640px){.wa{height:calc(100dvh - 190px)!important;min-height:360px!important;border-radius:16px!important}.wa-bulle{max-width:84%}.wa-compo{gap:8px!important;padding:8px!important}.wa-compo button{width:42px!important;height:42px!important}}
+.faq-q{border-radius:14px!important}.faq-q summary{padding:14px 16px!important;font-size:15px!important;line-height:1.4}.faq-q summary:after{font-size:20px!important}.faq-q p{padding:0 16px 14px!important;font-size:14px!important;line-height:1.55!important}
