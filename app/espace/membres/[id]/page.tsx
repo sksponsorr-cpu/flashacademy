@@ -143,11 +143,11 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
 
       <h2>Recettes</h2>
       {recettes.length === 0 && <div className="card muted">Aucune recette publiée.</div>}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 4, marginBottom: 14 }}>
+      <div className="profile-video-grid">
         {recettes.filter((r) => r.type === 'video' && liens[r.id]).map((r) => (
-          <a key={r.id} href={`#rec-${r.id}`} style={{ position: 'relative', aspectRatio: '9 / 13', borderRadius: 8, overflow: 'hidden', background: '#111', display: 'block' }}>
-            <video src={`${liens[r.id]}#t=0.1`} muted playsInline preload="metadata" poster={r.miniature || undefined} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
-            <span style={{ position: 'absolute', left: 4, bottom: 4, fontSize: 11, fontWeight: 700, color: '#fff', textShadow: '0 1px 4px rgba(0,0,0,.7)' }}>▶ {vues[r.id] || 0}</span>
+          <a key={r.id} href={`#rec-${r.id}`} className="profile-video-tile" aria-label={`Voir ${r.titre}`}>
+            <video src={`${liens[r.id]}#t=0.1`} muted playsInline preload="metadata" poster={r.miniature || undefined} />
+            <span className="profile-video-views">▶ {vues[r.id] || 0}</span>
           </a>
         ))}
       </div>
