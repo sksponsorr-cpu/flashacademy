@@ -687,27 +687,43 @@ export async function sauverVideoUne(formData: FormData) {
   revalidatePath('/espace/admin');
 }
 
-// ---------- Annonce promotionnelle ----------
+// ---------- Annonces promotionnelles ----------
+// Trois créations maximum, affichées en carrousel sur la page d'accueil.
 export async function sauverAnnonce(formData: FormData) {
   const { supabase } = await admin();
-  const titre = txt(formData, 'titre').slice(0, 100);
-  const texte = txt(formData, 'texte').slice(0, 260);
-  const debut = txt(formData, 'debut');
-  const fin = txt(formData, 'fin');
-  const annonce = {
-    active: txt(formData, 'active') === 'on',
-    titre,
-    texte,
-    image: txt(formData, 'image').slice(0, 1000),
-    bouton: txt(formData, 'bouton').slice(0, 40) || 'Découvrir',
-    lien: txt(formData, 'lien').slice(0, 500) || '/offres',
-    debut: debut || null,
-    fin: fin || null,
+  const annonces = [0, 1, 2].map((index) => {
+    const titre = txt(formData, `titre_${index}`).slice(0, 100);
+    const texte = txt(formData, `texte_${index}`).slice(0, 260);
+    const debut = txt(formData, `debut_${index}`);
+    const fin = txt(formData, `fin_${index}`);
+    const item = {
+      active: txt(formData, `active_${index}`) === 'on',
+      titre,
+      texte,
+      image: txt(formData, `image_${index}`).slice(0, 1000),
+      bouton: txt(formData, `bouton_${index}`).slice(0, 40) || 'Découvrir',
+      lien: txt(formData, `lien_${index}`).slice(0, 500) || '/offres',
+      debut: debut || null,
+      fin: fin || null,
+    };
+    if (item.active && (!titre || !texte)) {
+      throw new Error(`Annonce ${index + 1} : ajoutez un titre et une description avant de l'activer.`);
+    }
+    if (debut && fin && new Date(fin) < new Date(debut)) {
+      throw new Error(`Annonce ${index + 1} : la date de fin doit être postérieure à la date de début.`);
+    }
+    return item;
+  }).filter((item) => item.titre || item.texte || item.image);
+
+  const premiere = annonces.find((item) => item.active) || annonces[0] || null;
+  const valeur = {
+    active: annonces.some((item) => item.active),
+    annonces,
+    // Compatibilité avec les anciennes versions du bandeau.
+    ...(premiere || {}),
   };
-  if (annonce.active && (!titre || !texte)) throw new Error('Ajoutez un titre et un texte avant d’activer l’annonce.');
-  if (debut && fin && new Date(fin) < new Date(debut)) throw new Error('La date de fin doit être postérieure à la date de début.');
-  const { error } = await supabase.from('settings').upsert({ key: 'annonce_accueil', value: annonce });
-  verifierErreur(error, 'Enregistrement de l’annonce impossible');
+  const { error } = await supabase.from('settings').upsert({ key: 'annonce_accueil', value: valeur });
+  verifierErreur(error, 'Enregistrement des annonces impossible');
   revalidatePath('/');
   revalidatePath('/espace', 'layout');
   revalidatePath('/espace/admin');
