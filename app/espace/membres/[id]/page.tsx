@@ -73,7 +73,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
 
   return (
     <>
-      <div className="card" style={{ padding: 0, overflow: 'hidden', marginTop: 18 }}>
+      <div className="card profile-card" style={{ padding: 0, overflow: 'hidden', marginTop: 18 }}>
         <div className="cover" />
         <div style={{ padding: '0 20px 18px' }}>
           <div
@@ -109,7 +109,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             </a>
           )}
 
-          <div className="row" style={{ gap: 26, marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--line)', flexWrap: 'wrap' }}>
+          <div className="profile-stats" style={{ gap: 18, marginTop: 20, paddingTop: 18, borderTop: '1px solid var(--line)', flexWrap: 'wrap' }}>
             <div><b>{abonnes}</b> <span className="muted">abonné{abonnes > 1 ? 's' : ''}</span></div>
             <div><b>{nbFormations}</b> <span className="muted">formations</span></div>
             <div><b>{recettes.length}</b> <span className="muted">recettes</span></div>
