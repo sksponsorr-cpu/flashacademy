@@ -76,15 +76,17 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
       <div className="card profile-card" style={{ padding: 0, overflow: 'hidden', marginTop: 18 }}>
         <div className="cover"><span className="profile-cover-label">FLASHACADEMY · PROFIL</span><span className="profile-cover-orbit" /></div>
         <div style={{ padding: '0 20px 18px' }}>
-          <div
-            className="avatar"
-            style={{
-              width: 100, height: 100, fontSize: 38, marginTop: -50, border: '5px solid var(--card)',
-              boxShadow: '0 8px 24px rgba(0,0,0,.25)',
-              ...(p.photo ? { backgroundImage: `url('${p.photo}')` } : {}),
-            }}
-          >
-            {p.photo ? '' : initiale(p.name)}
+          <div className="profile-avatar-wrap">
+            <div
+              className="avatar profile-avatar"
+              style={{
+                width: 112, height: 112, fontSize: 38, border: '6px solid var(--card)',
+                boxShadow: '0 12px 35px rgba(0,0,0,.2)',
+                ...(p.photo ? { backgroundImage: `url('${p.photo}')` } : {}),
+              }}
+            >
+              {p.photo ? '' : initiale(p.name)}
+            </div>
           </div>
 
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 12, position: 'relative' }}>

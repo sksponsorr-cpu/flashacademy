@@ -64,6 +64,10 @@ export default async function Accueil() {
         @keyframes lp-clignote{50%{opacity:.4}}
         .lp h1{font-size:clamp(42px,6.4vw,84px);line-height:1.02;letter-spacing:-2.4px;font-weight:750;margin:26px auto 22px;max-width:1000px}
         .lp h1 .mot{display:inline-block;margin-right:.28em;opacity:0;transform:translateY(.35em);filter:blur(8px);animation:lp-mot 1s var(--ease) forwards;animation-delay:var(--d)}
+        /* Le texte principal reste blanc même lorsque le thème global de l'espace est clair. */
+        .lp h1 .mot:not(.grad){color:#f4f5f8!important;-webkit-text-fill-color:#f4f5f8!important}
+        .lp h1 .mot.grad{-webkit-text-fill-color:transparent}
+
         @keyframes lp-mot{to{opacity:1;transform:none;filter:none}}
         .lp .grad{background:linear-gradient(120deg,var(--blue) 0%,#a78bfa 55%,var(--violet) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
         .lp .sub{font-size:clamp(16px,1.6vw,19px);color:var(--muted);line-height:1.6;max-width:640px;margin:0 auto 34px;opacity:0;animation:lp-monte 1s var(--ease) .9s forwards}

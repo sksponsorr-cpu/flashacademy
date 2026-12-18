@@ -258,3 +258,12 @@ details.card{overflow:hidden}details.card>summary{padding:4px 0}
 .profile-edit{border-radius:20px!important;margin-top:16px}.profile-edit summary{padding:5px 0}.profile-edit form{margin-top:16px}
 @media(max-width:520px){.profile-card>div:nth-child(2){padding:0 17px 19px!important}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-stats>div{padding:12px}.profile-cover-orbit{right:-60px}}
 :root[data-theme=light] .profile-stats>div{background:#f7f8fc;border-color:#e8eaf1}
+
+
+/* Correctifs visuels confirmés sur mobile : avatar au-dessus de la couverture et contraste stable. */
+.profile-card .cover{position:relative;z-index:0;height:clamp(142px,20vw,190px)!important}
+.profile-card .cover:after{z-index:0;pointer-events:none}
+.profile-card>div:nth-child(2){position:relative;z-index:1}
+.profile-avatar-wrap{position:relative;z-index:3;height:56px;margin-top:-56px;display:flex;align-items:flex-start}
+.profile-card .profile-avatar{position:relative;z-index:4;display:grid;flex:none;margin:0!important;transform:translateZ(0)}
+@media(max-width:520px){.profile-card .cover{height:132px!important}.profile-avatar-wrap{height:56px;margin-top:-56px}.profile-card .profile-avatar{width:104px!important;height:104px!important}}
