@@ -893,7 +893,7 @@ export default async function Admin({
               const ancienne = Array.isArray(annonce.annonces) ? annonce.annonces[index] : (index === 0 ? annonce : {});
               const item = ancienne || {};
               return (
-                <section className="fa-annonce-slot" key={index}>
+                <div className="fa-annonce-slot" key={index}>
                   <h4>Visuel {index + 1}</h4>
                   <label style={{display:'flex',alignItems:'center',gap:8}}>
                     <input name={`active_${index}`} type="checkbox" defaultChecked={!!item.active} />
@@ -910,7 +910,7 @@ export default async function Admin({
                     <div><label>Début (facultatif)</label><input name={`debut_${index}`} type="datetime-local" defaultValue={item.debut ? String(item.debut).slice(0,16) : ''} /></div>
                     <div><label>Fin (facultatif)</label><input name={`fin_${index}`} type="datetime-local" defaultValue={item.fin ? String(item.fin).slice(0,16) : ''} /></div>
                   </div>
-                </section>
+                </div>
               );
             })}
             <button className="btn block" style={{marginTop:16}} type="submit">Enregistrer les annonces</button>
