@@ -74,7 +74,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
   return (
     <>
       <div className="card profile-card" style={{ padding: 0, overflow: 'hidden', marginTop: 18 }}>
-        <div className="cover" />
+        <div className="cover"><span className="profile-cover-label">FLASHACADEMY · PROFIL</span><span className="profile-cover-orbit" /></div>
         <div style={{ padding: '0 20px 18px' }}>
           <div
             className="avatar"
@@ -137,10 +137,6 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
             <button className="btn block" style={{ marginTop: 16 }} type="submit">Valider mon profil</button>
           </form>
         </details>
-      )}
-
-      {isMe && (
-        <a href="/espace/recettes/publier" className="btn block" style={{ marginBottom: 14, textAlign: 'center', textDecoration: 'none' }}>+ Publier</a>
       )}
 
       <h2>Recettes</h2>
