@@ -877,21 +877,43 @@ export default async function Admin({
       )}
 
       {s === 'accueil' && (
-        <div className="card">
+        <div className="card fa-annonce-admin">
           <h3>Annonces et promotions</h3>
-          <p className="muted" style={{marginTop:0}}>Publiez une réduction, une opération Black Friday ou une nouveauté sur les pages d’accueil.</p>
+          <p className="muted" style={{marginTop:0}}>Créez jusqu'à trois visuels promotionnels. Ils défileront automatiquement sur l'accueil, comme un carrousel publicitaire. Vous pouvez activer, planifier ou désactiver chaque annonce.</p>
+          <style>{`
+            .fa-annonce-admin .fa-annonce-slot{padding:18px 0;border-top:1px solid var(--line);display:grid;gap:8px}
+            .fa-annonce-admin .fa-annonce-slot h4{margin:0 0 4px;font-size:16px}
+            .fa-annonce-admin .fa-annonce-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+            .fa-annonce-admin label{display:block;margin-top:5px}
+            .fa-annonce-admin input[type=checkbox]{width:18px;height:18px;margin:0}
+            @media(max-width:560px){.fa-annonce-admin .fa-annonce-grid{grid-template-columns:1fr}}
+          `}</style>
           <form action={sauverAnnonce}>
-            <label style={{display:'flex',alignItems:'center',gap:8}}><input name="active" type="checkbox" defaultChecked={!!annonce.active} style={{width:18,height:18,margin:0}} /> Activer l’annonce</label>
-            <label>Titre</label><input name="titre" defaultValue={annonce.titre || ''} placeholder="Offre spéciale — 25 % de réduction" />
-            <label>Description</label><textarea name="texte" rows={2} defaultValue={annonce.texte || ''} placeholder="Profitez de la promotion sur les abonnements." />
-            <MediaInput name="image" label="Image (facultatif)" defaultValue={annonce.image || ''} type="image" />
-            <label>Texte du bouton</label><input name="bouton" defaultValue={annonce.bouton || 'Découvrir'} />
-            <label>Lien du bouton</label><input name="lien" defaultValue={annonce.lien || '/espace/offres'} />
-            <div className="grid">
-              <div><label>Début (facultatif)</label><input name="debut" type="datetime-local" defaultValue={annonce.debut ? String(annonce.debut).slice(0,16) : ''} /></div>
-              <div><label>Fin (facultatif)</label><input name="fin" type="datetime-local" defaultValue={annonce.fin ? String(annonce.fin).slice(0,16) : ''} /></div>
-            </div>
-            <button className="btn block" style={{marginTop:12}} type="submit">Enregistrer l’annonce</button>
+            {[0,1,2].map((index) => {
+              const ancienne = Array.isArray(annonce.annonces) ? annonce.annonces[index] : (index === 0 ? annonce : {});
+              const item = ancienne || {};
+              return (
+                <section className="fa-annonce-slot" key={index}>
+                  <h4>Visuel {index + 1}</h4>
+                  <label style={{display:'flex',alignItems:'center',gap:8}}>
+                    <input name={`active_${index}`} type="checkbox" defaultChecked={!!item.active} />
+                    Afficher cette annonce
+                  </label>
+                  <label>Titre</label>
+                  <input name={`titre_${index}`} defaultValue={item.titre || ''} maxLength={100} placeholder="Ex. : Offre spéciale — 25 % de réduction" />
+                  <label>Description courte</label>
+                  <textarea name={`texte_${index}`} rows={2} maxLength={260} defaultValue={item.texte || ''} placeholder="Présentez l'offre en une ou deux phrases." />
+                  <MediaInput name={`image_${index}`} label="Visuel publicitaire (facultatif)" defaultValue={item.image || ''} type="image" />
+                  <div className="fa-annonce-grid">
+                    <div><label>Texte du bouton</label><input name={`bouton_${index}`} defaultValue={item.bouton || 'Découvrir'} /></div>
+                    <div><label>Lien du bouton</label><input name={`lien_${index}`} defaultValue={item.lien || '/offres'} /></div>
+                    <div><label>Début (facultatif)</label><input name={`debut_${index}`} type="datetime-local" defaultValue={item.debut ? String(item.debut).slice(0,16) : ''} /></div>
+                    <div><label>Fin (facultatif)</label><input name={`fin_${index}`} type="datetime-local" defaultValue={item.fin ? String(item.fin).slice(0,16) : ''} /></div>
+                  </div>
+                </section>
+              );
+            })}
+            <button className="btn block" style={{marginTop:16}} type="submit">Enregistrer les annonces</button>
           </form>
         </div>
       )}
