@@ -32,6 +32,7 @@ export default function HeroVideo() {
       if (disposed || !duration || seeking) return;
       const target = getTarget();
       if (Math.abs(target - lastApplied) < 0.06) return;
+      if (Math.abs(el.currentTime - target) < 0.08) { lastApplied = target; return; }
 
       // Ne pas utiliser fastSeek : sur mobile il saute aux keyframes et donne
       // l'impression que la vidéo est bloquée ou qu'elle avance par à-coups.
@@ -96,7 +97,7 @@ export default function HeroVideo() {
       />
       <div className="hero-veil" aria-hidden="true" />
       <style>{`
-        .hero-video{position:fixed;inset:0;width:100%;height:100svh;object-fit:cover;object-position:center 32%;z-index:0;pointer-events:none;opacity:.72;filter:saturate(.98) contrast(1.04);contain:strict;will-change:transform}
+        .hero-video{position:fixed;inset:0;width:100%;height:100svh;object-fit:cover;object-position:center 32%;z-index:0;pointer-events:none;opacity:.72;contain:strict}
         .hero-veil{position:fixed;inset:0;width:100%;height:100svh;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.08),rgba(5,6,11,.2) 48%,rgba(5,6,11,.68))}
         .lp .hero{position:relative;z-index:1}
         @media(max-width:640px){.hero-video{opacity:.66;object-position:54% center}.hero-veil{background:linear-gradient(180deg,rgba(5,6,11,.12),rgba(5,6,11,.28) 52%,rgba(5,6,11,.74))}}
