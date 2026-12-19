@@ -1,8 +1,8 @@
 'use client';
 
-// Fiche formation : deux colonnes sur ordinateur (vidéo + onglets à gauche, modules à droite),
-// une colonne sur téléphone. Mêmes props que page.tsx : aucune modification nécessaire.
-// Aucune donnée fictive : tout vient des props (base réelle).
+// Visionneuse de formation façon YouTube :
+// - Mobile : lecteur 16:9 bord à bord, titre compact, métadonnées en 1 ligne, barre créateur + pilules d'action scrollable.
+// - Ordinateur : lecteur + onglets à gauche, liste des modules collante à droite.
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
@@ -45,8 +45,8 @@ type Commentaire = {
 type Formateur = { id: string; name: string; role?: string; certifie?: boolean; reseaux?: Record<string, string>; photo?: string | null };
 type Onglet = 'description' | 'ressources' | 'avis' | 'notes';
 
-const icone = (t: string) => (t === 'video' ? '▶' : t === 'skill' ? '⚡' : t === 'guide' ? '≡' : '↗');
-const libelle = (t: string) => (t === 'video' ? 'Vidéo' : t === 'skill' ? 'Skill' : t === 'guide' ? 'Guide' : 'Lien');
+const icone = (t: string) => (t === 'video' ? '▶' : t === 'skill' ? '⚡' : t === 'guide' ? 'PDF' : '↗');
+const libelle = (t: string) => (t === 'video' ? 'Vidéo' : t === 'skill' ? 'Skill' : t === 'guide' ? 'PDF / Guide' : 'Lien');
 
 export default function CoursInteractif({
   courseId,
@@ -90,6 +90,7 @@ export default function CoursInteractif({
   const premier = modules.find((m) => !m.verrouille) || modules[0];
   const [choisi, setChoisi] = useState<number | null>(premier ? premier.id : null);
   const [onglet, setOnglet] = useState<Onglet>('description');
+  const [descOuverte, setDescOuverte] = useState(false);
 
   const index = modules.findIndex((m) => m.id === choisi);
   const mod = index >= 0 ? modules[index] : null;
@@ -106,12 +107,18 @@ export default function CoursInteractif({
   const avisDuModule = commentaires.filter((c) => c.module_id === choisi);
   const toutesRessources = modules.flatMap((m) => (m.ressources || []).map((r) => ({ ...r, module: m.title })));
 
+  const formateurPrincipal = formateurs[0];
+  const handle = `@${String(formateurPrincipal?.name || formateurNom || 'formateur')
+    .toLowerCase()
+    .replace(/\s+/g, '')
+    .replace(/[^a-z0-9._-]/g, '') || 'formateur'}`;
+  const nbLikesMod = mod ? (reactions[String(mod.id)]?.likes || 0) : 0;
+
   return (
     <div className="cf">
-      {/* En-tête de la formation */}
       {titre && (
         <div className="cf-titre">
-          <Link href="/espace/formations" className="cf-retour">←</Link>
+          <Link href="/espace/formations" className="cf-retour" aria-label="Retour aux formations">←</Link>
           <div>
             <p className="cf-kicker">Formation</p>
             <h1>{titre}</h1>
@@ -121,8 +128,7 @@ export default function CoursInteractif({
 
       <div className="cf-layout">
         <div className="cf-main">
-
-          {/* Vidéo */}
+          {/* Lecteur vidéo 16:9 bord à bord façon YouTube */}
           <div className="cf-video">
             {mod && !mod.verrouille ? (
               <LecteurVideo
@@ -141,91 +147,104 @@ export default function CoursInteractif({
             )}
           </div>
 
-          {/* Infos du module en cours */}
           {mod && (
-            <section className="cf-info">
-              <p className="cf-kicker">
-                Module {index + 1} sur {modules.length}{mod.duration ? ` · ${mod.duration}` : ''} · {suivi} % suivi
-              </p>
-              <h2>{mod.title}</h2>
-              <p className="cf-meta" style={{ margin: '6px 0 14px', fontSize: 14, color: 'var(--muted, #9aa1b5)', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                <span>{formateurs[0]?.name || formateurNom}</span>
-                <span aria-hidden>·</span>
-                <span>{reactions[String(mod.id)]?.likes || 0} j'aime</span>
-              </p>
+            <section className="yt-info">
+              <h2 className="yt-title">{mod.title}</h2>
 
-          {/* Auteur de la vidéo : sous le titre, comme sur la référence */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, margin: '0 0 14px' }}>
-          {formateurs.length > 0 || formateurNom ? (
-            <div className="cf-formateur" style={{ flexWrap: 'wrap', gap: 12 }}>
-              {formateurs.map((f) => (
-                <div key={f.id} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <Link href={`/espace/membres/${f.id}`} className="cf-avatar">
-                    {f.photo ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={f.photo} alt={f.name} loading="lazy" decoding="async" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
-                    ) : (
-                      f.name.charAt(0).toUpperCase()
-                    )}
-                  </Link>
-                  <div className="cf-who">
-                    <Link href={`/espace/membres/${f.id}`}>
-                      <strong>{f.name}</strong> <Certifie certifie={f.certifie} role={f.role} />
-                    </Link>
-                    <small>Voir le profil</small>
-                  </div>
-                  {abonnement && abonnement.formateurId === f.id && (
-                    <BoutonAbonnement
-                      formateur={abonnement.formateurId}
-                      cours={String(courseId)}
-                      nombre={abonnement.nombre}
-                      moi={abonnement.moi}
-                      connecte={acces}
-                      estSoi={abonnement.estSoi}
-                    />
-                  )}
+              {/* Ligne de métadonnées compacte façon YouTube */}
+              <div className="yt-meta-line">
+                <span className="yt-meta-handle">{handle}</span>
+                <span>{nbLikesMod} &quot;J&apos;aime&quot;</span>
+                <span>Module {index + 1}/{modules.length}</span>
+                {mod.duration && <span>{mod.duration}</span>}
+                <span>{suivi} % suivi</span>
+                <button
+                  type="button"
+                  className="yt-more-btn"
+                  onClick={() => {
+                    setOnglet('description');
+                    setDescOuverte((v) => !v);
+                  }}
+                >
+                  {descOuverte ? 'moins' : 'plus'}
+                </button>
+              </div>
+
+              {/* Barre horizontale unique : Avatar + S'abonner à gauche, icônes nues YouTube à droite */}
+              <div className="yt-action-bar">
+                <div className="yt-creator">
+                  {formateurPrincipal ? (
+                    <>
+                      <Link href={`/espace/membres/${formateurPrincipal.id}`} className="yt-avatar" aria-label={formateurPrincipal.name}>
+                        {formateurPrincipal.photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={formateurPrincipal.photo} alt={formateurPrincipal.name} loading="lazy" decoding="async" />
+                        ) : (
+                          formateurPrincipal.name.charAt(0).toUpperCase()
+                        )}
+                      </Link>
+                      {abonnement && abonnement.formateurId === formateurPrincipal.id && (
+                        <BoutonAbonnement
+                          formateur={abonnement.formateurId}
+                          cours={String(courseId)}
+                          nombre={abonnement.nombre}
+                          moi={abonnement.moi}
+                          connecte={acces}
+                          estSoi={abonnement.estSoi}
+                        />
+                      )}
+                    </>
+                  ) : formateurNom ? (
+                    <span className="yt-avatar">{formateurNom.charAt(0).toUpperCase()}</span>
+                  ) : null}
                 </div>
-              ))}
-              {formateurs.length === 0 && (
-                <span className="cf-who"><strong>{formateurNom}</strong></span>
-              )}
-            </div>
-          ) : null}
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <ReactionsVideo
-                  module={mod.id}
-                  cours={String(courseId)}
-                  likes={reactions[String(mod.id)]?.likes || 0}
-                  dislikes={reactions[String(mod.id)]?.dislikes || 0}
-                  monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
-                  acces={acces}
-                />
-          </div>
-          </div>
 
+                <div className="yt-icons-right">
+                  <ReactionsVideo
+                    module={mod.id}
+                    cours={String(courseId)}
+                    likes={nbLikesMod}
+                    dislikes={reactions[String(mod.id)]?.dislikes || 0}
+                    monVote={((reactions[String(mod.id)]?.mon || 0) as 1 | -1 | 0)}
+                    acces={acces}
+                  />
+                </div>
+              </div>
 
-              <div className="cf-actions">
+              {/* Actions du cours discrètes sous la ligne d'icônes */}
+              <div className="yt-course-actions">
                 {acces && (
                   <form id={`fin-${mod.id}`} action={marquerModule}>
                     <input type="hidden" name="module" value={mod.id} />
                     <input type="hidden" name="cours" value={courseId} />
                     <input type="hidden" name="fait" value={mod.fait ? '1' : '0'} />
-                    <button className={`cf-btn ${mod.fait ? 'ok' : 'primary'}`} type="submit">
-                      {mod.fait ? '✓ Terminé' : 'Marquer comme terminé'}
+                    <button className={`yt-chip-btn ${mod.fait ? 'ok' : 'primary'}`} type="submit">
+                      {mod.fait ? '✓ Terminé' : 'Marquer terminé'}
                     </button>
                   </form>
                 )}
+
                 {suivant && (
-                  <button className="cf-btn" type="button" onClick={() => setChoisi(suivant.id)}>Module suivant →</button>
+                  <button
+                    className="yt-chip-btn"
+                    type="button"
+                    onClick={() => {
+                      setChoisi(suivant.id);
+                      setOnglet('description');
+                      setDescOuverte(false);
+                    }}
+                  >
+                    Module suivant →
+                  </button>
                 )}
+
                 {barreFavori}
               </div>
             </section>
           )}
 
-          {/* Onglets : Description, Ressources, Avis, Notes */}
           {acces && etapeAvis && (
-            <div style={{ margin: '18px 0' }}>
+            <div style={{ margin: '14px 16px' }}>
               <AvisFormation
                 courseId={courseId}
                 etape={etapeAvis}
@@ -239,33 +258,48 @@ export default function CoursInteractif({
               Description
             </button>
             <button role="tab" aria-selected={onglet === 'ressources'} className={onglet === 'ressources' ? 'on' : ''} onClick={() => setOnglet('ressources')}>
-              Ressources
+              Ressources ({(acces ? toutesRessources : ressourcesModule).length})
             </button>
             <button role="tab" aria-selected={onglet === 'avis'} className={onglet === 'avis' ? 'on' : ''} onClick={() => setOnglet('avis')}>
               Commentaires ({commentaires.length})
             </button>
             {notes && (
               <button role="tab" aria-selected={onglet === 'notes'} className={onglet === 'notes' ? 'on' : ''} onClick={() => setOnglet('notes')}>
-                Mes notes
+                Notes
               </button>
             )}
           </nav>
 
-          {onglet === 'description' && <DescriptionDepliable texte={mod?.description || 'Aucune description pour ce module.'} />}
+          {onglet === 'description' && (
+            <DescriptionDepliable
+              texte={mod?.description || 'Aucune description pour ce module.'}
+              ouvertForce={descOuverte}
+            />
+          )}
 
           {onglet === 'ressources' && (
             <ul className="cf-res">
               {(acces ? toutesRessources : ressourcesModule).length === 0 && (
-                <li className="cf-empty">Aucune ressource pour cette formation.</li>
+                <li className="cf-empty">Aucune ressource (PDF ou skill) pour cette formation.</li>
               )}
               {(acces ? toutesRessources : ressourcesModule).map((r: any, i: number) => (
                 <li key={`${r.url}-${i}`}>
-                  <span className="cf-res-ico">{icone(r.type)}</span>
+                  <span className={`cf-res-ico ${r.type === 'guide' ? 'pdf' : r.type === 'skill' ? 'skill' : ''}`}>
+                    {icone(r.type)}
+                  </span>
                   <span className="cf-rowtxt">
                     <b>{r.titre}</b>
                     <small>{libelle(r.type)}{r.module ? ` · ${r.module}` : ''}</small>
                   </span>
-                  <a className="cf-link" href={r.url} target="_blank" rel="noopener noreferrer nofollow">Ouvrir</a>
+                  <a
+                    className="cf-link"
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    download={r.type === 'skill' || /\.pdf(\?|$)/i.test(r.url) ? '' : undefined}
+                  >
+                    {r.type === 'skill' ? 'Télécharger' : 'Ouvrir'}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -301,10 +335,10 @@ export default function CoursInteractif({
           )}
         </div>
 
-        {/* Colonne des modules : toujours visible sur ordinateur */}
+        {/* Colonne des modules : liste façon « À suivre » de YouTube */}
         <aside className="cf-side">
           <div className="cf-progress">
-            <span>{nbFaits} / {total} terminées</span>
+            <span>{nbFaits} / {total} modules terminés · {suivi} %</span>
             <div className="cf-bar"><i style={{ width: `${suivi}%` }} /></div>
           </div>
           <ol className="cf-list">
@@ -317,6 +351,7 @@ export default function CoursInteractif({
                   onClick={() => {
                     setChoisi(m.id);
                     setOnglet('description');
+                    setDescOuverte(false);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                 >
@@ -339,15 +374,15 @@ export default function CoursInteractif({
   );
 }
 
-// Description : aperçu court, puis « Voir plus » pour tout afficher, comme sur la référence.
-function DescriptionDepliable({ texte }: { texte: string }) {
+function DescriptionDepliable({ texte, ouvertForce = false }: { texte: string; ouvertForce?: boolean }) {
   const [ouvert, setOuvert] = useState(false);
+  const affiche = ouvert || ouvertForce;
   const longue = texte.length > 180;
-  const apercu = longue && !ouvert ? texte.slice(0, 180).trimEnd() + '…' : texte;
+  const apercu = longue && !affiche ? texte.slice(0, 180).trimEnd() + '…' : texte;
   return (
     <div className="cf-desc" style={{ whiteSpace: 'pre-line' }}>
       <p style={{ margin: 0 }}>{apercu}</p>
-      {longue && (
+      {longue && !ouvertForce && (
         <button type="button" onClick={() => setOuvert(!ouvert)} style={{ border: 0, background: 'transparent', color: 'inherit', fontWeight: 700, padding: '6px 0 0', cursor: 'pointer' }}>
           {ouvert ? 'Voir moins' : 'Voir plus'}
         </button>
