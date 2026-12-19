@@ -41,35 +41,36 @@ export default async function Messages({ searchParams }: { searchParams: { avec?
   const avec = searchParams.avec;
 
   const style = `
-    .wa{display:flex;flex-direction:column;height:calc(100dvh - 190px);min-height:360px;max-height:760px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
-    .wa-av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0;font-size:17px}
-    .wa-liste{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--card)}
-    .wa-ligne{display:flex;gap:12px;align-items:center;padding:11px 13px;border-bottom:1px solid var(--line);transition:background .2s}
+    .wa-wrap{max-width:720px;margin:0 auto}
+    .wa{display:flex;flex-direction:column;height:clamp(420px,calc(100dvh - 210px),620px);border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--card)}
+    .wa-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:grid;place-items:center;font-weight:700;flex-shrink:0;font-size:15px}
+    .wa-liste{max-width:720px;margin:0 auto;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+    .wa-ligne{display:flex;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);transition:background .2s}
     .wa-ligne:last-child{border-bottom:0}
     .wa-ligne:hover{background:rgba(79,140,255,.06)}
     .wa-meta{flex:1;min-width:0}
-    .wa-nom{font-weight:700;font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .wa-apercu{display:block;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-    .wa-heure{font-size:12px;color:var(--muted);align-self:flex-start;margin-top:3px}
-    .wa-tete{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--card)}
-    .wa-retour{font-size:30px;line-height:1;color:var(--accent);padding:0 8px 0 0;text-decoration:none}
+    .wa-nom{font-weight:600;font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .wa-apercu{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+    .wa-heure{font-size:11.5px;color:var(--muted);align-self:flex-start;margin-top:2px}
+    .wa-tete{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+    .wa-retour{font-size:24px;line-height:1;color:var(--accent);padding:0 6px 0 0;text-decoration:none}
     .wa-tete small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
-    .wa-fil{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(900px 500px at 50% 0%,rgba(79,140,255,.07),transparent 70%),var(--bg)}
-    .wa-jour{align-self:center;background:var(--soft);color:var(--muted);font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;margin:8px 0}
-    .wa-bulle{max-width:78%;padding:8px 12px 6px;border-radius:18px;font-size:14px;line-height:1.45;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+    .wa-fil{flex:1;overflow-y:auto;padding:12px 14px 8px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(900px 500px at 50% 0%,rgba(79,140,255,.06),transparent 70%),var(--bg)}
+    .wa-jour{align-self:center;background:var(--soft);color:var(--muted);font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:99px;margin:6px 0}
+    .wa-bulle{max-width:min(74%,440px);padding:8px 12px 6px;border-radius:16px;font-size:13.5px;line-height:1.42;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08)}
     .wa-bulle p{margin:0;white-space:pre-wrap}
-    .wa-bulle.moi{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:6px}
-    .wa-bulle.eux{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
-    .wa-h{display:block;text-align:right;font-size:11px;opacity:.72;margin-top:3px}
-    .wa-compo{display:flex;gap:10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--card);margin:0}
-    .wa-compo input{margin:0;border-radius:99px;flex:1;padding:11px 16px}
-    .wa-compo button{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:18px;flex-shrink:0;padding:0;margin:0;box-shadow:0 6px 16px rgba(79,140,255,.35);cursor:pointer}
-    .wa-vide{text-align:center;color:var(--muted);padding:30px 16px}
+    .wa-bulle.moi{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:5px}
+    .wa-bulle.eux{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+    .wa-h{display:block;text-align:right;font-size:10.5px;opacity:.7;margin-top:3px}
+    .wa-compo{display:flex;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line);background:var(--card);margin:0}
+    .wa-compo input{margin:0;border-radius:99px;flex:1;padding:9px 14px;font-size:14px}
+    .wa-compo button{width:38px;height:38px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:15px;flex-shrink:0;padding:0;margin:0;box-shadow:0 4px 12px rgba(79,140,255,.3);cursor:pointer}
+    .wa-vide{max-width:720px;margin:0 auto;text-align:center;color:var(--muted);padding:24px 16px}
   `;
 
   if (!avec) {
     return (
-      <>
+      <div className="wa-wrap">
         <style>{style}</style>
         <h1 style={{ marginBottom: 14 }}>Messages</h1>
         {ids.length === 0 && (
@@ -94,7 +95,7 @@ export default async function Messages({ searchParams }: { searchParams: { avec?
             })}
           </div>
         )}
-      </>
+      </div>
     );
   }
 

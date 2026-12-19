@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import NavPublique from '@/components/NavPublique';
 import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
@@ -15,7 +16,8 @@ export default async function Catalogue() {
   const nombre = (id: any) => (modules || []).filter((m: any) => String(m.course_id) === String(id)).length;
 
   return (
-    <div className="lp" style={{ background: '#05060b', color: '#f4f5f8', minHeight: '100vh', margin: 0, padding: 'clamp(40px,6vw,72px) clamp(20px,5vw,48px) 80px' }}>
+    <div className="lp" style={{ background: '#05060b', color: '#f4f5f8', minHeight: '100vh', margin: 0, padding: 'clamp(92px,11vw,120px) clamp(16px,5vw,48px) 80px' }}>
+      <NavPublique />
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
         <p style={{ letterSpacing: '.16em', textTransform: 'uppercase', fontSize: 12, fontWeight: 700, color: '#4f8cff', margin: 0 }}>Catalogue</p>
         <h1 style={{ fontSize: 'clamp(30px,5vw,44px)', letterSpacing: '-.02em', margin: '10px 0 10px' }}>Toutes les formations</h1>

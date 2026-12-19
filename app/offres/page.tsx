@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import NavPublique from '@/components/NavPublique';
 import { createClient } from '@/lib/supabase/server';
 import { avantagesAffiches } from '@/lib/offres-avantages';
 
@@ -13,7 +14,8 @@ export default async function Offres() {
   const { data: offres } = await supabase.from('offers').select('id, name, price, per, feat, best').order('price');
 
   return (
-    <div className="lp" style={{ background: '#05060b', color: '#f4f5f8', minHeight: '100vh', margin: 0, padding: 'clamp(40px,6vw,72px) clamp(20px,5vw,48px) 80px' }}>
+    <div className="lp" style={{ background: '#05060b', color: '#f4f5f8', minHeight: '100vh', margin: 0, padding: 'clamp(92px,11vw,120px) clamp(16px,5vw,48px) 80px' }}>
+      <NavPublique />
       <div style={{ maxWidth: 1080, margin: '0 auto', textAlign: 'center' }}>
         <p style={{ letterSpacing: '.16em', textTransform: 'uppercase', fontSize: 12, fontWeight: 700, color: '#4f8cff', margin: 0 }}>Offres</p>
         <h1 style={{ fontSize: 'clamp(30px,5vw,46px)', letterSpacing: '-.02em', margin: '10px 0 12px' }}>Une formule pour chaque étape.</h1>

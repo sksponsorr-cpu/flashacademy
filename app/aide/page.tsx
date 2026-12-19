@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import NavPublique from '@/components/NavPublique';
 
 export const metadata = { title: 'Aide et questions fréquentes' };
 
@@ -15,7 +16,9 @@ const QUESTIONS = [
 
 export default function Aide() {
   return (
-    <div style={{ maxWidth: 680, margin: '0 auto', display: 'grid', gap: 12 }}>
+    <div style={{ minHeight: '100vh', padding: 'clamp(92px,11vw,116px) clamp(16px,4vw,32px) 80px' }}>
+      <NavPublique />
+      <div style={{ maxWidth: 720, margin: '0 auto', display: 'grid', gap: 14 }}>
       <style>{`
         .faq-q { background: rgba(20,24,38,.55); border: 1px solid rgba(255,255,255,.10); border-radius: 14px; padding: 0; overflow: hidden; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
         .faq-q summary { cursor: pointer; list-style: none; padding: 14px 16px; font-size: 15px; line-height: 1.4; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 14px; }
@@ -47,6 +50,7 @@ export default function Aide() {
       <p className="muted" style={{ fontSize: 14, margin: 0 }}>
         Informations légales : <Link href="/mentions-legales">mentions légales</Link> · <Link href="/confidentialite">confidentialité</Link> · <Link href="/cgu">conditions d’utilisation</Link>
       </p>
+      </div>
     </div>
   );
 }

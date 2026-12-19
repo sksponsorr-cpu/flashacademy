@@ -97,10 +97,10 @@ export default function HeroVideo() {
       />
       <div className="hero-veil" aria-hidden="true" />
       <style>{`
-        .hero-video{position:fixed;inset:0;width:100%;height:100svh;object-fit:cover;object-position:center 32%;z-index:0;pointer-events:none;opacity:.72;contain:strict}
-        .hero-veil{position:fixed;inset:0;width:100%;height:100svh;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.08),rgba(5,6,11,.2) 48%,rgba(5,6,11,.68))}
+        .hero-video{position:fixed;inset:0;width:100%;height:100svh;object-fit:cover;object-position:center 4%;z-index:0;pointer-events:none;opacity:.72;contain:strict}
+        .hero-veil{position:fixed;inset:0;width:100%;height:100svh;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,6,11,.36) 0%,rgba(5,6,11,.2) 42%,rgba(5,6,11,.76) 100%)}
         .lp .hero{position:relative;z-index:1}
-        @media(max-width:640px){.hero-video{opacity:.66;object-position:54% center}.hero-veil{background:linear-gradient(180deg,rgba(5,6,11,.12),rgba(5,6,11,.28) 52%,rgba(5,6,11,.74))}}
+        @media(max-width:640px){.hero-video{opacity:.66;object-position:52% 10%}.hero-veil{background:linear-gradient(180deg,rgba(5,6,11,.32) 0%,rgba(5,6,11,.26) 48%,rgba(5,6,11,.78) 100%)}}
         @media(prefers-reduced-motion:reduce){.hero-video{display:none}}
       `}</style>
     </>

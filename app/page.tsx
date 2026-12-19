@@ -7,6 +7,7 @@ import StatsAccueil from '@/components/StatsAccueil';
 import Reveal from '@/components/Reveal';
 import HeroVideo from '@/components/HeroVideo';
 import BandeauAnnonce from '@/components/BandeauAnnonce';
+import NavPublique from '@/components/NavPublique';
 import { createClient } from '@/lib/supabase/server';
 import { fcfa } from '@/lib/access';
 
@@ -131,28 +132,33 @@ export default async function Accueil() {
         .lp footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:14px}
         .lp footer .container{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         .lp .video-une{margin:0 auto;max-width:960px;padding:0 20px}
+        @media(max-width:1024px) and (min-width:861px){
+          .lp .scene{height:480px}
+          .lp .ordi{width:min(760px,88%)}
+          .lp .tel{width:200px;height:410px;right:2%;bottom:-24px}
+        }
         @media(max-width:860px){
           .lp .links{display:none}
-          .lp .hero{padding-top:120px}
-          .lp .scene{height:430px}
+          .lp .hero{padding-top:116px}
+          .lp .scene{height:410px;margin-top:46px}
+          .lp .ordi{width:100%}
           .lp .dash{grid-template-columns:1fr}
           .lp .side{display:none}
-          .lp .tel{width:180px;height:370px;right:50%;transform:translateX(50%);bottom:-70px}
+          .lp .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+          .lp .kpi{padding:10px}
+          .lp .kpi strong{font-size:15px}
+          .lp .tel{width:176px;height:356px;right:50%;transform:translateX(50%);bottom:-54px}
+        }
+        @media(max-width:480px){
+          .lp .scene{height:380px}
+          .lp .kpis{grid-template-columns:1fr 1fr}
+          .lp .kpis .kpi:last-child{display:none}
+          .lp .tel{width:162px;height:330px;bottom:-46px;border-width:6px;border-radius:32px}
         }
         @media (prefers-reduced-motion:reduce){.lp *{animation:none!important;transition:none!important}.lp .sub,.lp .ctas,.lp .scene,.lp h1 .mot{opacity:1!important;transform:none!important;filter:none!important}}
       `}</style>
 
-      <nav className="nav" id="lp-nav">
-        <div className="container nav-in">
-          <Link className="logo" href="/"><img src="/logo-512.png" alt="" width={34} height={34} style={{ borderRadius: 10, objectFit: 'cover' }} />Flash Academy</Link>
-          <div className="links">
-            <a href="/formations">Formations</a>
-            <a href="/offres">Offres</a>
-            <Link href="/connexion">Connexion</Link>
-          </div>
-          <Link className="btn btn-main btn-sm" href="/connexion">Rejoindre</Link>
-        </div>
-      </nav>
+      <NavPublique />
 
       <HeroVideo />
       <BandeauAnnonce annonce={annonce} />
@@ -319,7 +325,14 @@ export default async function Accueil() {
       <footer>
         <div className="container">
           <span>© Flash Academy</span>
-          <span>Paiement mobile money sécurisé avec FlashPay</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 18px' }}>
+            <Link href="/formations">Formations</Link>
+            <Link href="/offres">Offres</Link>
+            <Link href="/aide">Aide</Link>
+            <Link href="/cgu">CGU</Link>
+            <Link href="/confidentialite">Confidentialité</Link>
+            <Link href="/mentions-legales">Mentions légales</Link>
+          </div>
         </div>
       </footer>
     </div>

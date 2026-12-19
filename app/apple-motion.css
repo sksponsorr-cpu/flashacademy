@@ -220,8 +220,27 @@ main, .espace-contenu { animation: page-entree .55s cubic-bezier(.22,1,.36,1) bo
 }
 .tabbar a:active span { transform: scale(.88) !important; }
 
-/* En-tête : il défile avec la page au lieu de rester collé en haut et de recouvrir les menus. */
-.bar { position: relative !important; top: auto !important; }
+/* En-tête : barre supérieure translucide style Apple, collée en haut avec verre dépoli. */
+.bar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 40 !important;
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+  backdrop-filter: saturate(180%) blur(22px);
+}
+
+/* Barre du bas : dock centré façon macOS sur PC, pleine largeur façon iOS sur mobile */
+@media (min-width: 860px) {
+  .tabbar {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    width: min(560px, calc(100% - 32px)) !important;
+    bottom: 16px !important;
+    padding: 6px 14px !important;
+    gap: 6px;
+  }
+}
 
 /* Animations au défilement (accueil) */
 .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
@@ -254,8 +273,7 @@ body.mode-espace main { padding-top: 16px; }
   will-change: auto;
 }
 
-/* En-tête : uniquement sur la page d'accueil. */
-body.hors-accueil .bar { display: none !important; }
+/* En-tête : reste accessible partout dans l'espace membre et sur connexion. */
 
 
 /* Tableaux : défilement horizontal sur téléphone au lieu de déborder */

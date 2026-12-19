@@ -27,19 +27,19 @@ export default async function VueEnsemble() {
       </div>
 
       <div className="grille trois">
-        <div className="card" style={{ padding: 18 }}><small className="muted">Formations</small><strong style={{ display: 'block', fontSize: 28 }}>{formations.length}</strong></div>
-        <div className="card" style={{ padding: 18 }}><small className="muted">Publiées</small><strong style={{ display: 'block', fontSize: 28 }}>{publiees}</strong></div>
-        <div className="card" style={{ padding: 18 }}><small className="muted">En attente</small><strong style={{ display: 'block', fontSize: 28 }}>{formations.length - publiees}</strong></div>
+        <div className="card" style={{ padding: 15 }}><small className="muted">Formations</small><strong style={{ display: 'block', fontSize: 22, marginTop: 4 }}>{formations.length}</strong></div>
+        <div className="card" style={{ padding: 15 }}><small className="muted">Publiées</small><strong style={{ display: 'block', fontSize: 22, marginTop: 4 }}>{publiees}</strong></div>
+        <div className="card" style={{ padding: 15 }}><small className="muted">En attente</small><strong style={{ display: 'block', fontSize: 22, marginTop: 4 }}>{formations.length - publiees}</strong></div>
       </div>
 
       <div className="grille deux">
-        <Link href="/espace/partenaire/revenus" className="card lift" style={{ color: 'inherit', textDecoration: 'none', padding: 20 }}>
-          <strong>Revenus</strong>
-          <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Période en cours et montants validés.</p>
+        <Link href="/espace/partenaire/revenus" className="card lift" style={{ color: 'inherit', textDecoration: 'none', padding: 16 }}>
+          <strong style={{ fontSize: 15 }}>Revenus</strong>
+          <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>Période en cours et montants validés.</p>
         </Link>
-        <Link href="/espace/partenaire/retraits" className="card lift" style={{ color: 'inherit', textDecoration: 'none', padding: 20 }}>
-          <strong>Retraits</strong>
-          <p className="muted" style={{ margin: '6px 0 0', fontSize: 14 }}>Demander un retrait, suivre son statut.</p>
+        <Link href="/espace/partenaire/retraits" className="card lift" style={{ color: 'inherit', textDecoration: 'none', padding: 16 }}>
+          <strong style={{ fontSize: 15 }}>Retraits</strong>
+          <p className="muted" style={{ margin: '4px 0 0', fontSize: 13 }}>Demander un retrait, suivre son statut.</p>
         </Link>
       </div>
 
