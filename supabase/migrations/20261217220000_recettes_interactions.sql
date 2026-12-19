@@ -66,7 +66,8 @@ create index if not exists recette_vues_user_recette_created_idx
 create index if not exists recette_commentaires_recette_created_idx
   on public.recette_commentaires (recette_id, created_at desc);
 
-alter table public.recettes enable row level security;\nalter table public.abonnements_formateurs enable row level security;
+alter table public.recettes enable row level security;
+alter table public.abonnements_formateurs enable row level security;
 alter table public.recette_likes enable row level security;
 alter table public.recette_favoris enable row level security;
 alter table public.recette_commentaires enable row level security;

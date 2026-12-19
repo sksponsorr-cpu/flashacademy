@@ -279,6 +279,22 @@ function parseModules(t: string) {
   });
 }
 
+
+// Sauvegarde la durée d'aperçu gratuit (en secondes) d'une formation dans settings ('apercu_formations').
+async function sauverApercuFormation(supabase: any, courseId: number | string, formData: FormData) {
+  const brut = txt(formData, 'apercu_secondes');
+  if (brut === '') return;
+  const secondes = Math.max(0, Math.min(3600, Math.round(Number(brut) || 0)));
+  const { data: exist } = await supabase
+    .from('settings')
+    .select('value')
+    .eq('key', 'apercu_formations')
+    .maybeSingle();
+  const carte = exist?.value && typeof exist.value === 'object' ? { ...exist.value } : {};
+  carte[String(courseId)] = secondes;
+  await supabase.from('settings').upsert({ key: 'apercu_formations', value: carte }, { onConflict: 'key' });
+}
+
 // ---------- Enregistrement formation ----------
 
 async function enregistrerFormation(
@@ -332,6 +348,8 @@ async function enregistrerFormation(
       'La formation existe, mais les modules n’ont pas été enregistrés'
     );
   }
+
+  await sauverApercuFormation(supabase, data.id, formData);
 
   revalidatePath('/espace/formations');
   revalidatePath('/espace/admin');
@@ -952,6 +970,7 @@ export async function modifierFormation(formData: FormData) {
   }
 
   revalidatePath('/espace/formations');
+  await sauverApercuFormation(supabase, id, formData);
   revalidatePath(`/espace/formations/${id}`);
   revalidatePath('/espace/admin');
       }

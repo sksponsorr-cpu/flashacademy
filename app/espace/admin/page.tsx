@@ -93,7 +93,7 @@ export default async function Admin({
 
     supabase
       .from('profiles')
-      .select('id,name,role,sub,banned')
+      .select('id,name,role,sub,banned,certifie,reseaux')
       .order('name'),
 
     supabase.from('offers').select('*').order('price'),
@@ -112,6 +112,8 @@ export default async function Admin({
     .maybeSingle();
 
   const { data: annonceReg } = await supabase.from('settings').select('value').eq('key', 'annonce_accueil').maybeSingle();
+  const { data: apercuReg } = await supabase.from('settings').select('value').eq('key', 'apercu_formations').maybeSingle();
+  const apercuMap: Record<string, number> = (apercuReg?.value && typeof apercuReg.value === 'object') ? apercuReg.value : {};
 
   const { data: profs } = await supabase
     .from('profiles')
@@ -140,6 +142,18 @@ export default async function Admin({
   return (
     <>
       <h1>Bureau administrateur</h1>
+
+      <nav className="steps" aria-label="Rubriques du bureau administrateur" style={{ marginTop: 10, marginBottom: 14 }}>
+        {etapes.map((e) => (
+          <Link key={e.k} href={`/espace/admin?s=${e.k}`} className={s === e.k ? 'on' : ''}>
+            {e.icone} {e.label}
+          </Link>
+        ))}
+        <Link href="/espace/live">🔴 Live</Link>
+        <Link href="/espace/admin/commissions">💰 Revenus</Link>
+        <Link href="/espace/admin/retraits">💸 Retraits</Link>
+        <Link href="/espace/admin/support">💬 Support</Link>
+      </nav>
 
       <div className="adm">
         <style>{`
@@ -395,10 +409,23 @@ export default async function Admin({
               </tbody>
             </table>
           </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(145px,1fr))', gap: 10, marginBottom: 14 }}>
+            {[
+              ['1', 'Infos & niche', 'Catégorie, titre et niveau'],
+              ['2', 'Aperçu gratuit', 'Durée en secondes avant blocage'],
+              ['3', 'Modules & fichiers', 'Vidéo, PDF et Skills verrouillés'],
+              ['4', 'Formateurs', 'Associer les créateurs'],
+            ].map(([num, t, d]) => (
+              <div key={num} className="card" style={{ margin: 0, padding: '12px 14px', display: 'grid', gap: 2 }}>
+                <span style={{ fontSize: 11, fontWeight: 750, color: 'var(--accent)' }}>ÉTAPE {num}</span>
+                <strong style={{ fontSize: 14 }}>{t}</strong>
+                <small className="muted" style={{ fontSize: 12 }}>{d}</small>
+              </div>
+            ))}
+          </div>
           <Etape n={3} titre="Publier une formation">
             <p className="muted" style={{ marginTop: 0 }}>
-              Rattachez la formation à une niche, puis ajoutez ses modules
-              (un par ligne : titre | durée).
+              Rattachez la formation à une niche, puis ajoutez vos modules, vidéos, PDF et Skills (fichiers importés et réservés automatiquement aux abonnés).
             </p>
 
             <form action={ajouterFormation}>
@@ -434,6 +461,19 @@ export default async function Admin({
                 label="Miniature de la formation (galerie ou lien)"
                 type="image"
               />
+
+              <label>Durée de l’aperçu gratuit pour les non-abonnés (en secondes)</label>
+              <input
+                name="apercu_secondes"
+                type="number"
+                min={0}
+                max={3600}
+                defaultValue={60}
+                placeholder="Ex : 60 (1 minute) · 0 = bloqué immédiatement"
+              />
+              <small className="muted" style={{ display: 'block', marginTop: 4, fontSize: 12 }}>
+                Après ce délai, la vidéo se bloque et invite l’utilisateur gratuit à choisir une offre. Les PDF et Skills restent toujours réservés aux abonnés.
+              </small>
 
               <label>Modules</label>
               <ModulesEditor />
@@ -490,6 +530,15 @@ export default async function Admin({
                   </select>
 
                   <ChoixModulesGratuits defaut={c.modules_gratuits ?? 1} />
+
+                  <label>Durée de l’aperçu gratuit (en secondes)</label>
+                  <input
+                    name="apercu_secondes"
+                    type="number"
+                    min={0}
+                    max={3600}
+                    defaultValue={Number.isFinite(Number(apercuMap[String(c.id)])) ? Number(apercuMap[String(c.id)]) : 60}
+                  />
 
                   <label>Titre de la formation</label>
                   <input name="titre" required defaultValue={c.title} />
@@ -906,7 +955,7 @@ export default async function Admin({
                   <MediaInput name={`image_${index}`} label="Visuel publicitaire (facultatif)" defaultValue={item.image || ''} type="image" />
                   <div className="fa-annonce-grid">
                     <div><label>Texte du bouton</label><input name={`bouton_${index}`} defaultValue={item.bouton || 'Découvrir'} /></div>
-                    <div><label>Lien du bouton</label><input name={`lien_${index}`} defaultValue={item.lien || '/offres'} /></div>
+                    <div><label>Lien du bouton</label><input name={`lien_${index}`} defaultValue={item.lien || '/espace/offres'} /></div>
                     <div><label>Début (facultatif)</label><input name={`debut_${index}`} type="datetime-local" defaultValue={item.debut ? String(item.debut).slice(0,16) : ''} /></div>
                     <div><label>Fin (facultatif)</label><input name={`fin_${index}`} type="datetime-local" defaultValue={item.fin ? String(item.fin).slice(0,16) : ''} /></div>
                   </div>
@@ -1073,7 +1122,7 @@ export default async function Admin({
                     <td style={{ padding: '12px 14px', fontWeight: 600 }}>{m.name}</td>
                     <td style={{ padding: '12px 14px' }}>
                       <span style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: m.role === 'partenaire' ? 'rgba(48,209,88,.14)' : 'rgba(255,255,255,.07)', color: m.role === 'partenaire' ? 'var(--green)' : 'var(--muted)' }}>
-                        {m.role === 'partenaire' ? 'Partenaire' : 'Membre'}
+                        {m.role === 'admin' ? 'Admin' : m.role === 'partenaire' ? 'Partenaire' : 'Membre'}
                       </span>
                     </td>
                     <td style={{ padding: '12px 14px', textAlign: 'right' }}>

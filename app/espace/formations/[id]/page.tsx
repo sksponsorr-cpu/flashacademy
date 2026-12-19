@@ -87,10 +87,13 @@ export default async function Cours({ params }: { params: { id: string } }) {
     title: m.title,
     duration: m.duration,
     description: m.description,
-    ressources: acces || estGratuit(m, i) ? (m.ressources || []) : [],
+    // Sécurité : les liens PDF et Skills ne sont JAMAIS envoyés aux comptes gratuits.
+    ressources: acces ? (m.ressources || []) : [],
+    ressourcesCount: (m.ressources || []).length,
     // L'URL vidéo n'est jamais envoyée au navigateur pour un module verrouillé.
     video_url: acces || estGratuit(m, i) ? m.video_url : null,
     verrouille: !acces && !estGratuit(m, i),
+    estGratuitComplet: estGratuit(m, i),
     fait: faits.has(m.id),
   }));
 
@@ -181,6 +184,15 @@ export default async function Cours({ params }: { params: { id: string } }) {
     aime: aimeDe.has(x.id),
   }));
 
+  const { data: apercuReg } = await supabase
+    .from('settings')
+    .select('value')
+    .eq('key', 'apercu_formations')
+    .maybeSingle();
+  const apercuMap = (apercuReg?.value && typeof apercuReg.value === 'object') ? apercuReg.value : {};
+  const rawApercu = apercuMap[String(c.id)];
+  const apercuSecondes = Number.isFinite(Number(rawApercu)) ? Number(rawApercu) : 60;
+
   return (
     <>
 
@@ -212,6 +224,7 @@ export default async function Cours({ params }: { params: { id: string } }) {
       {/* Modules interactifs */}
       <CoursInteractif
         courseId={c.id}
+        apercuSecondes={apercuSecondes}
         modules={modulesUI}
         commentaires={commentaires}
         acces={acces}

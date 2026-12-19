@@ -47,8 +47,9 @@ export default function Menu({ categories, acces, admin, partenaire, nom, photo 
         {lien('/espace/formations', '🔎', 'Rechercher une niche')}
 
 
-        <h4>Ressources</h4>
-        {lien('/espace/recettes/videos', '🍲', 'Recettes')}
+        <h4>Ressources &amp; Direct</h4>
+        {lien('/espace/live', '🔴', 'Live & Rendez-vous')}
+        {lien('/espace/recettes/videos', '🍲', 'Recettes (bientôt)')}
 
         <h4>Agence Ami</h4>
         {lien('/espace/ami', '🤖', 'Poser une question', true)}

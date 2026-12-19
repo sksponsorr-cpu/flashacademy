@@ -21,6 +21,7 @@ export default function LayoutAdmin({ children }: { children: React.ReactNode })
           { href: '/espace/admin/commissions', libelle: 'Clôture des revenus', icone: '💰' },
           { href: '/espace/admin/retraits', libelle: 'Retraits', icone: '💸' },
           { href: '/espace/admin/support', libelle: 'Messages du support', icone: '💬' },
+          { href: '/espace/live', libelle: 'Live & Rendez-vous', icone: '🔴' },
         ]}
       />
       <div style={{ minWidth: 0, maxWidth: '100%', overflowX: 'hidden' }}>{children}</div>

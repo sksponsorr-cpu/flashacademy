@@ -83,39 +83,26 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
     .replace(/[^a-z0-9._-]/g, '') || 'membre'}`;
 
   const grilleVideos = (
-    <>
-      {recettes.length === 0 ? (
-        <div className="tk-empty">
-          <strong>Aucune vidéo ou recette publiée</strong>
-          <p>{isMe ? 'Partagez votre première recette ou vidéo pour remplir votre grille.' : 'Ce membre n’a pas encore publié de contenu.'}</p>
-        </div>
-      ) : (
-        <div className="tk-grid">
-          {recettes.map((r) => (
-            <a key={r.id} href={`#rec-${r.id}`} className="tk-tile" aria-label={`Voir ${r.titre}`}>
-              {r.type === 'video' && liens[r.id] ? (
-                <video src={`${liens[r.id]}#t=0.1`} muted playsInline preload="metadata" poster={r.miniature || undefined} />
-              ) : r.miniature ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={r.miniature} alt={r.titre} loading="lazy" decoding="async" />
-              ) : (
-                <div className="tk-tile-text">
-                  <span className="tk-tile-type">{libelleType(r.type)}</span>
-                  <strong>{r.titre}</strong>
-                </div>
-              )}
-              {r.prix > 0 && <span className="tk-pin">{montant(r.prix)}</span>}
-              <span className="tk-views">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                {formatCompact(vues[r.id] || 0)}
-              </span>
-            </a>
-          ))}
-        </div>
-      )}
-    </>
+    <div className="tk-empty" style={{ padding: '44px 20px' }}>
+      <span
+        style={{
+          display: 'inline-block',
+          padding: '4px 10px',
+          borderRadius: 999,
+          fontSize: 11,
+          fontWeight: 700,
+          letterSpacing: '0.05em',
+          textTransform: 'uppercase',
+          background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
+          color: 'var(--accent)',
+          marginBottom: 10,
+        }}
+      >
+        Bientôt disponible
+      </span>
+      <strong>Recettes &amp; vidéos en préparation</strong>
+      <p>La publication et le fil vidéo arrivent dans la prochaine mise à jour de FlashAcademy.</p>
+    </div>
   );
 
   const blocPublications = (
@@ -220,15 +207,7 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </Link>
-          <div className="tk-banner-right">
-            {isMe && (
-              <Link href="/espace/recettes/publier" className="tk-circle-btn" aria-label="Publier">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </Link>
-            )}
-          </div>
+          <div className="tk-banner-right" />
         </div>
 
         <div className="tk-body">
@@ -286,9 +265,13 @@ export default async function ProfilMembre({ params }: { params: { id: string } 
               </>
             ) : (
               <>
-                <Link className="tk-btn-soft" href="/espace/recettes/publier">
-                  + Publier
-                </Link>
+                <span
+                  className="tk-btn-soft"
+                  aria-disabled="true"
+                  style={{ opacity: 0.65, cursor: 'default' }}
+                >
+                  Vidéos · Bientôt
+                </span>
                 <Link className="tk-btn-soft" href="/espace/progression">
                   Progression
                 </Link>

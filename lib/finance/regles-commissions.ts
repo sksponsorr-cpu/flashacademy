@@ -3,7 +3,8 @@
 
 export const REGLES = {
   partPlateforme: 0.6, // 60 % du revenu net pour FlashAcademy
-  partFormateurs: 0.4, // 40 % du revenu net : enveloppe commune
+  partFormateurs: 0.4, // 40 % du revenu net : enveloppe commune (formations et recettes)
+  sourcesRevenus: ['formation', 'recette'] as const, // même modèle de calcul pour les formations et les recettes
   // Poids du document, uniquement pour les indicateurs retenus (visionnages validés, avis, likes).
   // Les poids sont normalisés : la somme utilisée est 55, donc chacun est divisé par 55.
   poids: { visionnages: 40, avis: 10, likes: 5 },

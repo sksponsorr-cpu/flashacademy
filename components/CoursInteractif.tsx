@@ -4,7 +4,7 @@
 // - Mobile : lecteur 16:9 bord à bord, titre compact, métadonnées en 1 ligne, barre créateur + pilules d'action scrollable.
 // - Ordinateur : lecteur + onglets à gauche, liste des modules collante à droite.
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import './cours-fiche.css';
 import './cours-pro.css';
@@ -28,6 +28,7 @@ type Module = {
   fait: boolean;
   description?: string | null;
   ressources?: Ressource[];
+  ressourcesCount?: number;
 };
 type Commentaire = {
   id: string;
@@ -64,6 +65,7 @@ export default function CoursInteractif({
   reactions = {},
   abonnement = null,
   suivi = 0,
+  apercuSecondes = 60,
   notes,
   moiId,
   estAdmin = false,
@@ -83,6 +85,7 @@ export default function CoursInteractif({
   reactions?: Record<string, { likes: number; dislikes: number; mon: number }>;
   abonnement?: { formateurId: string; nombre: number; moi: boolean; estSoi?: boolean } | null;
   suivi?: number;
+  apercuSecondes?: number;
   moiId?: string;
   estAdmin?: boolean;
   notes?: Record<string, string>;
@@ -91,6 +94,10 @@ export default function CoursInteractif({
   const [choisi, setChoisi] = useState<number | null>(premier ? premier.id : null);
   const [onglet, setOnglet] = useState<Onglet>('description');
   const [descOuverte, setDescOuverte] = useState(false);
+  const [apercuBloque, setApercuBloque] = useState(false);
+  const [finModule, setFinModule] = useState(false);
+  const [compteARebours, setCompteARebours] = useState(3);
+  const [replayKey, setReplayKey] = useState(0);
 
   const index = modules.findIndex((m) => m.id === choisi);
   const mod = index >= 0 ? modules[index] : null;
@@ -106,6 +113,28 @@ export default function CoursInteractif({
   const ressourcesModule = mod?.ressources || [];
   const avisDuModule = commentaires.filter((c) => c.module_id === choisi);
   const toutesRessources = modules.flatMap((m) => (m.ressources || []).map((r) => ({ ...r, module: m.title })));
+  const totalRessourcesAffiche = acces
+    ? toutesRessources.length
+    : (mod?.ressourcesCount ?? ressourcesModule.length);
+
+  useEffect(() => {
+    setApercuBloque(!acces && apercuSecondes === 0);
+    setFinModule(false);
+    setCompteARebours(3);
+  }, [choisi]);
+
+  useEffect(() => {
+    if (!finModule || !suivant) return;
+    if (compteARebours <= 0) {
+      setFinModule(false);
+      setChoisi(suivant.id);
+      setOnglet('description');
+      setDescOuverte(false);
+      return;
+    }
+    const t = window.setTimeout(() => setCompteARebours((s) => s - 1), 1000);
+    return () => window.clearTimeout(t);
+  }, [finModule, compteARebours, suivant]);
 
   const formateurPrincipal = formateurs[0];
   const handle = `@${String(formateurPrincipal?.name || formateurNom || 'formateur')
@@ -131,19 +160,152 @@ export default function CoursInteractif({
           {/* Lecteur vidéo 16:9 bord à bord façon YouTube */}
           <div className="cf-video">
             {mod && !mod.verrouille ? (
-              <LecteurVideo
-                key={mod.id}
-                url={mod.video_url}
-                moduleId={mod.id}
-                courseId={courseId}
-                onFin={() => {
-                  const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
-                  const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
-                  if (f && fait && fait.value === '0') f.requestSubmit();
-                }}
-              />
+              <>
+                <LecteurVideo
+                  key={`${mod.id}-${replayKey}`}
+                  url={mod.video_url}
+                  moduleId={mod.id}
+                  courseId={courseId}
+                  apercuSecondes={!acces ? apercuSecondes : undefined}
+                  onApercuFin={() => setApercuBloque(true)}
+                  onFin={() => {
+                    const f = document.getElementById(`fin-${mod.id}`) as HTMLFormElement | null;
+                    const fait = f?.querySelector<HTMLInputElement>('input[name="fait"]');
+                    if (f && fait && fait.value === '0') f.requestSubmit();
+                    setCompteARebours(3);
+                    setFinModule(true);
+                  }}
+                />
+
+                {apercuBloque && !acces && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      zIndex: 6,
+                      background: 'rgba(8, 10, 18, 0.92)',
+                      backdropFilter: 'blur(12px)',
+                      color: '#fff',
+                      display: 'grid',
+                      placeItems: 'center',
+                      textAlign: 'center',
+                      padding: 20,
+                    }}
+                  >
+                    <div style={{ maxWidth: 340, display: 'grid', gap: 10 }}>
+                      <strong style={{ fontSize: 18, letterSpacing: '-0.02em' }}>Aperçu gratuit terminé</strong>
+                      <p style={{ margin: 0, fontSize: 13.5, color: 'rgba(255,255,255,0.78)', lineHeight: 1.45 }}>
+                        Passez à l’abonnement pour débloquer la suite de cette formation, les PDF et les Skills.
+                      </p>
+                      <Link
+                        href="/espace/offres"
+                        style={{
+                          marginTop: 4,
+                          display: 'inline-flex',
+                          justifyContent: 'center',
+                          padding: '11px 20px',
+                          borderRadius: 999,
+                          background: '#fff',
+                          color: '#0f0f0f',
+                          fontWeight: 700,
+                          fontSize: 14,
+                          textDecoration: 'none',
+                        }}
+                      >
+                        Choisir votre offre →
+                      </Link>
+                    </div>
+                  </div>
+                )}
+
+                {finModule && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      zIndex: 6,
+                      background: 'rgba(8, 10, 18, 0.88)',
+                      backdropFilter: 'blur(12px)',
+                      color: '#fff',
+                      display: 'grid',
+                      placeItems: 'center',
+                      textAlign: 'center',
+                      padding: 20,
+                    }}
+                  >
+                    <div style={{ maxWidth: 340, display: 'grid', gap: 12 }}>
+                      <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#8fb4ff' }}>
+                        Module terminé
+                      </span>
+                      <strong style={{ fontSize: 18, letterSpacing: '-0.02em' }}>
+                        {suivant ? `Module suivant dans ${compteARebours} s…` : 'Vous avez terminé cette formation !'}
+                      </strong>
+                      <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFinModule(false);
+                            setReplayKey((k) => k + 1);
+                          }}
+                          style={{
+                            border: '1px solid rgba(255,255,255,0.28)',
+                            background: 'rgba(255,255,255,0.1)',
+                            color: '#fff',
+                            borderRadius: 999,
+                            padding: '10px 18px',
+                            fontWeight: 650,
+                            fontSize: 13.5,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          ↺ Recommencer
+                        </button>
+                        {suivant && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFinModule(false);
+                              setChoisi(suivant.id);
+                              setOnglet('description');
+                              setDescOuverte(false);
+                            }}
+                            style={{
+                              border: 0,
+                              background: '#fff',
+                              color: '#0f0f0f',
+                              borderRadius: 999,
+                              padding: '10px 18px',
+                              fontWeight: 700,
+                              fontSize: 13.5,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            Passer maintenant →
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="cf-verrou">Module réservé aux abonnés</div>
+              <div className="cf-verrou" style={{ display: 'grid', gap: 10, textAlign: 'center', padding: 20 }}>
+                <span>Module réservé aux abonnés</span>
+                <Link
+                  href="/espace/offres"
+                  style={{
+                    padding: '9px 18px',
+                    borderRadius: 999,
+                    background: '#fff',
+                    color: '#0f0f0f',
+                    fontWeight: 700,
+                    fontSize: 13.5,
+                    textDecoration: 'none',
+                  }}
+                >
+                  Choisir votre offre →
+                </Link>
+              </div>
             )}
           </div>
 
@@ -258,7 +420,7 @@ export default function CoursInteractif({
               Description
             </button>
             <button role="tab" aria-selected={onglet === 'ressources'} className={onglet === 'ressources' ? 'on' : ''} onClick={() => setOnglet('ressources')}>
-              Ressources ({(acces ? toutesRessources : ressourcesModule).length})
+              Ressources ({totalRessourcesAffiche}){!acces ? ' 🔒' : ''}
             </button>
             <button role="tab" aria-selected={onglet === 'avis'} className={onglet === 'avis' ? 'on' : ''} onClick={() => setOnglet('avis')}>
               Commentaires ({commentaires.length})
@@ -277,12 +439,36 @@ export default function CoursInteractif({
             />
           )}
 
-          {onglet === 'ressources' && (
+          {onglet === 'ressources' && !acces && (
+            <div
+              style={{
+                marginTop: 12,
+                padding: '24px 18px',
+                borderRadius: 16,
+                border: '1px solid var(--line)',
+                background: 'var(--card)',
+                textAlign: 'center',
+                display: 'grid',
+                gap: 10,
+                justifyItems: 'center',
+              }}
+            >
+              <strong style={{ fontSize: 16 }}>🔒 PDF et Skills réservés aux abonnés</strong>
+              <p className="muted" style={{ margin: 0, maxWidth: 380 }}>
+                Les utilisateurs gratuits ne peuvent pas télécharger les fichiers. Choisissez une offre pour débloquer tous les PDF et Skills.
+              </p>
+              <Link href="/espace/offres" className="btn" style={{ marginTop: 4 }}>
+                Choisir votre offre →
+              </Link>
+            </div>
+          )}
+
+          {onglet === 'ressources' && acces && (
             <ul className="cf-res">
-              {(acces ? toutesRessources : ressourcesModule).length === 0 && (
+              {toutesRessources.length === 0 && (
                 <li className="cf-empty">Aucune ressource (PDF ou skill) pour cette formation.</li>
               )}
-              {(acces ? toutesRessources : ressourcesModule).map((r: any, i: number) => (
+              {toutesRessources.map((r: any, i: number) => (
                 <li key={`${r.url}-${i}`}>
                   <span className={`cf-res-ico ${r.type === 'guide' ? 'pdf' : r.type === 'skill' ? 'skill' : ''}`}>
                     {icone(r.type)}

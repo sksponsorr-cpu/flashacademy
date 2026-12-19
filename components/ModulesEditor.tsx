@@ -158,7 +158,7 @@ export default function ModulesEditor({ name = 'modules', initial }: { name?: st
           <label>Description (texte et liens, affichés sous la vidéo)</label>
           <textarea rows={3} value={m.description || ''} onChange={(e) => modifier(i, 'description', e.target.value)} placeholder="Ex : Ressources et étapes du module..." />
 
-          <label>Ressources : PDF, Skills (fichier) et liens</label>
+          <label>Ressources : PDF, Skills (fichier) et liens — réservés aux abonnés (verrouillés pour les gratuits)</label>
           <div style={{ display: 'grid', gap: 10 }}>
             {(m.ressources || []).map((r, j) => {
               const cle = `${i}-${j}`;
