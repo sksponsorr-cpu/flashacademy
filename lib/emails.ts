@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Envoi d'e-mails automatiques via Resend (variables : RESEND_API_KEY, EMAIL_FROM).
+// Envoi d'e-mails automatiques via Brevo (variables : BREVO_API_KEY, EMAIL_FROM).
 // Sans clé ou si l'interrupteur est désactivé, rien n'est envoyé. Ne lève jamais d'erreur.
 
 function serviceDb() {
@@ -15,14 +15,19 @@ export async function emailActif(cle: string): Promise<boolean> {
 }
 
 export async function envoyerEmail(a: string, sujet: string, html: string): Promise<boolean> {
-  const cle = process.env.RESEND_API_KEY;
-  const expediteur = process.env.EMAIL_FROM;
+  const cle = process.env.BREVO_API_KEY;
+  const expediteur = process.env.EMAIL_FROM; // ex. no-reply@flasshpay.my (domaine déjà vérifié chez Brevo)
   if (!cle || !expediteur || !a) return false;
   try {
-    const r = await fetch('https://api.resend.com/emails', {
+    const r = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: expediteur, to: [a], subject: sujet, html }),
+      headers: { 'api-key': cle, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        sender: { email: expediteur, name: 'Flash Academy' },
+        to: [{ email: a }],
+        subject: sujet,
+        htmlContent: html,
+      }),
     });
     if (!r.ok) console.error('envoi e-mail échoué', r.status, await r.text());
     return r.ok;
