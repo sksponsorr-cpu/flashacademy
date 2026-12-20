@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { session } from '@/lib/session';
 import { estAdmin } from '@/lib/access';
-import { basculerReglage } from './actions';
+import { basculerReglage, inviterPartenaire } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +22,11 @@ export default async function Interrupteurs() {
           <button className={r.actif ? 'btn' : 'btn ghost'} type="submit">{r.actif ? 'Activé' : 'Désactivé'}</button>
         </form>
       ))}
+      <form action={inviterPartenaire} className="card" style={{ display: 'grid', gap: 10 }}>
+        <strong>Inviter un partenaire</strong>
+        <input name="adresse" type="email" required placeholder="adresse e-mail du futur partenaire" />
+        <button className="btn" type="submit" style={{ justifySelf: 'end' }}>Envoyer l'invitation</button>
+      </form>
     </div>
   );
 }

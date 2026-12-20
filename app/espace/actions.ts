@@ -5,6 +5,7 @@ import { peutCommenterModule } from '@/lib/commentaires-acces';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { session } from '@/lib/session';
+import { emailActif, emailDuMembre, envoyerEmailFormationPubliee } from '@/lib/emails';
 import { supabaseService } from '@/lib/supabase/service';
 import { estAdmin, estPartenaire, lignes } from '@/lib/access';
 
@@ -221,6 +222,15 @@ export async function activerAccesDemo() {
 
 // ---------- Vérification administrateur ----------
 
+// Formateurs (partenaires) et administrateur peuvent créer catégories et niches.
+async function formateurOuAdmin() {
+  const s = await session();
+  if (!(s.profil?.role === 'partenaire' || estAdmin(s.profil))) {
+    throw new Error("Accès réservé aux formateurs et à l'administrateur.");
+  }
+  return s;
+}
+
 async function admin() {
   const s = await session();
 
@@ -403,6 +413,16 @@ export async function creerFormationPartenaire(formData: FormData) {
   }
 
   await enregistrerFormation(formData, profil.id);
+
+  // E-mail au formateur (seulement si l'interrupteur « formation_publiee » est activé).
+  try {
+    if (await emailActif('formation_publiee')) {
+      const adresse = await emailDuMembre(profil.id);
+      if (adresse) await envoyerEmailFormationPubliee(adresse, txt(formData, 'titre'));
+    }
+  } catch (e) {
+    console.error('e-mail de publication non envoyé', e);
+  }
 
   revalidatePath('/espace/partenaire');
 }
@@ -593,7 +613,7 @@ const slugifier = (t: string) =>
     .replace(/(^-|-$)/g, '');
 
 export async function ajouterCategorie(formData: FormData) {
-  const { supabase } = await admin();
+  const { supabase } = await formateurOuAdmin();
 
   const nom = txt(formData, 'nom');
 
@@ -632,7 +652,7 @@ export async function supprimerCategorie(formData: FormData) {
 }
 
 export async function ajouterNiche(formData: FormData) {
-  const { supabase } = await admin();
+  const { supabase } = await formateurOuAdmin();
 
   const nom = txt(formData, 'nom');
   const categorie = Number(txt(formData, 'categorie'));

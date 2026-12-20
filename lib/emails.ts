@@ -64,3 +64,14 @@ export async function emailDuMembre(userId: string): Promise<string | null> {
   const { data } = await serviceDb().auth.admin.getUserById(userId);
   return data?.user?.email || null;
 }
+
+export async function envoyerEmailInvitation(adresse: string) {
+  const site = process.env.NEXT_PUBLIC_SITE_URL || '';
+  const html = `<p>Bonjour,</p><p>Tu es invité(e) à rejoindre le programme partenaire de Flash Academy : publie tes formations et partage tes connaissances.</p><p><a href="${site}/espace/devenir-partenaire">Découvrir le partenariat</a></p><p>— Flash Academy</p>`;
+  return envoyerEmail(adresse, 'Invitation au programme partenaire Flash Academy', html);
+}
+
+export async function envoyerEmailFormationPubliee(adresse: string, titre: string) {
+  const html = `<p>Bonjour,</p><p>Ta formation <strong>${titre}</strong> est publiée sur Flash Academy.</p><p>Tu peux la retrouver dans ton espace formateur.</p><p>— Flash Academy</p>`;
+  return envoyerEmail(adresse, 'Ta formation est publiée', html);
+}
