@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'crypto';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { envoyerEmailAchat } from '@/lib/emails';
 import { statutCollecte } from '@/lib/flasshpay';
 
 export const runtime = 'nodejs';
@@ -69,6 +70,14 @@ export async function POST(req: Request) {
   if (activationError) {
     console.error('webhook flashpay : activation échouée', activationError, monId);
     return new NextResponse('Activation échouée', { status: 500 });
+  }
+
+  // E-mail de confirmation (seulement si l'interrupteur « achat » est activé). Une erreur n'annule pas l'accès.
+  try {
+    const { data: paiement } = await db.from('paiements').select('user_id, montant, offre_id').eq('transaction_id', monId).maybeSingle();
+    if (paiement?.user_id) await envoyerEmailAchat(paiement.user_id, Number(paiement.montant || 0), 'votre accès Flash Academy');
+  } catch (e) {
+    console.error('webhook flashpay : e-mail d\'achat non envoyé', e);
   }
 
   console.log('webhook flashpay : accès activé', monId);
