@@ -2,6 +2,8 @@
 
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { emailActif } from '@/lib/emails';
+import { envoyerCodeVerification } from '@/lib/codes';
 
 const txt = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 
@@ -12,11 +14,16 @@ export async function seConnecter(formData: FormData) {
   const supabase = createClient();
   const email = txt(formData, 'email');
   const suite = cheminSur(txt(formData, 'next'));
-  const { error } = await supabase.auth.signInWithPassword({ email, password: txt(formData, 'motdepasse') });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password: txt(formData, 'motdepasse') });
   if (error) {
     const retour = suite !== '/espace' ? `&next=${encodeURIComponent(suite)}` : '';
     if (/confirm/i.test(error.message)) redirect('/connexion?info=confirme');
     redirect(`/connexion?erreur=identifiants${retour}`);
+  }
+  // Code à chaque connexion, si l'interrupteur est activé.
+  if (data?.user && (await emailActif('code_connexion'))) {
+    await envoyerCodeVerification(data.user.id);
+    redirect('/connexion/code');
   }
   redirect(suite);
 }
@@ -32,6 +39,11 @@ export async function creerCompte(formData: FormData) {
     options: { data: { name: txt(formData, 'nom') || 'Membre' } },
   });
   if (error) redirect('/connexion?onglet=inscription&erreur=inscription');
+  // Code à l'inscription, si l'interrupteur est activé.
+  if (data?.user && (await emailActif('code_connexion'))) {
+    await envoyerCodeVerification(data.user.id);
+    redirect('/connexion/code');
+  }
   // Si la confirmation par email est désactivée dans Supabase, l'utilisateur est déjà connecté.
   if (data?.session) redirect('/espace');
   redirect('/connexion?info=confirme');

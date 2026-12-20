@@ -1,6 +1,7 @@
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
+import { emailActif } from '@/lib/emails';
 
 // Retourne la connexion, la personne connectée et son profil.
 // cache() : une même requête ne refait pas l'appel d'authentification (layout + page).
@@ -17,5 +18,7 @@ export const session = cache(async () => {
     );
     ({ data: profil } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle());
   }
+  // Code de vérification : si l'interrupteur est activé et que le code n'a pas été validé, on bloque l'espace.
+  if (profil && profil.code_verifie === false && (await emailActif('code_connexion'))) redirect('/connexion/code');
   return { supabase, user, profil: profil as any };
 });
