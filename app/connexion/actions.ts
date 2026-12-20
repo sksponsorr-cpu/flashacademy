@@ -49,20 +49,13 @@ export async function creerCompte(formData: FormData) {
   redirect('/connexion?info=confirme');
 }
 
-export async function verifierCode(formData: FormData) {
-  const supabase = createClient();
-  const email = txt(formData, 'email');
-  const token = txt(formData, 'code').replace(/\s/g, '');
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'signup' });
-  if (error) redirect(`/connexion/verifier?email=${encodeURIComponent(email)}&erreur=code`);
-  redirect('/espace');
+// Plus de confirmation par Supabase : le code de vérification est géré par l'application (lib/codes.ts).
+export async function verifierCode(_formData: FormData) {
+  redirect('/connexion');
 }
 
-export async function renvoyerCode(formData: FormData) {
-  const supabase = createClient();
-  const email = txt(formData, 'email');
-  await supabase.auth.resend({ type: 'signup', email });
-  redirect(`/connexion/verifier?email=${encodeURIComponent(email)}&info=renvoye`);
+export async function renvoyerCode(_formData: FormData) {
+  redirect('/connexion');
 }
 
 export async function demanderReinitialisation(formData: FormData) {
