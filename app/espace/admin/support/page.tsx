@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { session } from '@/lib/session';
 import { estAdmin } from '@/lib/access';
-import { marquerTraite } from '@/app/espace/support/actions';
+import { marquerTraite, repondreSupport } from '@/app/espace/support/actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,7 +10,7 @@ export default async function MessagesSupport() {
   if (!estAdmin(profil)) redirect('/espace');
   const { data } = await supabase
     .from('support_messages')
-    .select('id, sujet, message, traite, created_at, profiles(name)')
+    .select('id, sujet, message, traite, reponse, created_at, profiles(name)')
     .order('created_at', { ascending: false })
     .limit(100);
 
@@ -31,6 +31,14 @@ export default async function MessagesSupport() {
             <span className="muted" style={{ fontSize: 13 }}>{(m as any).profiles?.name || 'Membre'} · {new Date(m.created_at).toLocaleDateString('fr-FR')}</span>
           </header>
           <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6 }}>{m.message}</p>
+          {m.reponse && <p style={{ margin: 0, whiteSpace: 'pre-line', lineHeight: 1.6, borderLeft: '3px solid #3b82f6', paddingLeft: 10 }}><strong>Réponse :</strong> {m.reponse}</p>}
+          {!m.reponse && (
+            <form action={repondreSupport} style={{ display: 'grid', gap: 8 }}>
+              <input type="hidden" name="id" value={m.id} />
+              <textarea name="reponse" required maxLength={4000} rows={3} placeholder="Ta réponse au membre" />
+              <button className="btn" type="submit" style={{ justifySelf: 'end' }}>Envoyer la réponse</button>
+            </form>
+          )}
           {!m.traite && (
             <form action={marquerTraite} style={{ justifySelf: 'end' }}>
               <input type="hidden" name="id" value={m.id} />

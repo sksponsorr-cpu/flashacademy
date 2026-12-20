@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { genererPdf } from '@/lib/pdf';
 
 // Envoi d'e-mails automatiques via Brevo (variables : BREVO_API_KEY, EMAIL_FROM).
 // Sans clé ou si l'interrupteur est désactivé, rien n'est envoyé. Ne lève jamais d'erreur.
@@ -14,7 +15,7 @@ export async function emailActif(cle: string): Promise<boolean> {
   return data?.actif === true;
 }
 
-export async function envoyerEmail(a: string, sujet: string, html: string): Promise<boolean> {
+export async function envoyerEmail(a: string, sujet: string, html: string, pieces?: { nom: string; contenu: Uint8Array }[]): Promise<boolean> {
   const cle = process.env.BREVO_API_KEY;
   const expediteur = process.env.EMAIL_FROM; // ex. no-reply@flasshpay.my (domaine déjà vérifié chez Brevo)
   if (!cle || !expediteur || !a) return false;
@@ -27,6 +28,7 @@ export async function envoyerEmail(a: string, sujet: string, html: string): Prom
         to: [{ email: a }],
         subject: sujet,
         htmlContent: html,
+        ...(pieces && pieces.length ? { attachment: pieces.map((p) => ({ name: p.nom, content: Buffer.from(p.contenu).toString('base64') })) } : {}),
       }),
     });
     if (!r.ok) console.error('envoi e-mail échoué', r.status, await r.text());
@@ -44,5 +46,21 @@ export async function envoyerEmailAchat(userId: string, montant: number, titre: 
   const adresse = data?.user?.email;
   if (!adresse) return;
   const html = `<p>Bonjour,</p><p>Ton achat de <strong>${titre}</strong> (${montant.toLocaleString('fr-FR')} FCFA) est confirmé.</p><p>Tu peux accéder à ta formation depuis ton espace membre.</p><p>— Flash Academy</p>`;
-  await envoyerEmail(adresse, 'Achat confirmé', html);
+  const date = new Date().toLocaleDateString('fr-FR');
+  const pdf = genererPdf([
+    'Flash Academy - Recu d\'achat',
+    '',
+    `Date : ${date}`,
+    `Client : ${adresse}`,
+    `Produit : ${titre}`,
+    `Montant : ${montant.toLocaleString('fr-FR')} FCFA`,
+    '',
+    'Merci pour votre confiance.',
+  ]);
+  await envoyerEmail(adresse, 'Achat confirmé', html, [{ nom: 'recu-flash-academy.pdf', contenu: pdf }]);
+}
+
+export async function emailDuMembre(userId: string): Promise<string | null> {
+  const { data } = await serviceDb().auth.admin.getUserById(userId);
+  return data?.user?.email || null;
 }
